@@ -1,4 +1,4 @@
-# Balkan Ladder
+# AoE Balkan Ladder
 
 Live rankings for the AoE Balkan community's custom lobby games (Age of Empires II: DE).
 Static site: everything is computed in the browser.
