@@ -228,12 +228,6 @@ tr.detail td { background: rgba(255, 250, 235, .85); padding: 14px 18px; text-al
 .side li .civ { color: var(--ink-soft); font-size: 12px; font-style: italic; }
 .side li.guest { opacity: .7; }
 
-/* ---------- Rules ---------- */
-.rules { margin-top: 28px; border-top: 2px solid var(--parch-edge); padding-top: 12px; }
-.rules summary { font-family: var(--display); font-weight: 700; color: var(--blood); cursor: pointer; font-size: 17px; }
-.rules p, .rules li { color: var(--ink-soft); }
-.rules code { font-family: var(--serif); font-weight: 700; color: var(--ink); background: rgba(255, 255, 255, .45); padding: 0 4px; border-radius: 3px; }
-
 /* ---------- Splitter placeholder ---------- */
 .coming { text-align: center; padding: 50px 0 30px; color: var(--ink-soft); font-style: italic; }
 .coming svg { width: 90px; color: var(--gold-lo); animation: sway 3s ease-in-out infinite; transform-origin: 50% 10%; }

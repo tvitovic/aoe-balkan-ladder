@@ -238,18 +238,9 @@ function renderBattles(list) {
   }).join('') || '<p class="sub">No battles yet.</p>';
 }
 
-function renderRules() {
+function renderSeasonLine() {
   const w = cfg.startWeights;
   $('#season-line').textContent = `Season from ${new Date(cfg.seasonStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${players.length} players`;
-  $('#rules-body').innerHTML = `
-    <p><b>Starting rating:</b> ${Math.round(w.rm1v1 * 100)}% of the official ranked 1v1 elo and ${Math.round(w.rmTeam * 100)}% of the ranked Team Game elo.
-    A ladder with fewer than ${cfg.fullConfidenceGames} games counts proportionally less.</p>
-    <p><b>Which games count:</b> lobby name contains “Balkan”, two even teams, at least ${Math.round(cfg.minListedShare * 100)}% of the players are on the list,
-    a winner is recorded and the game lasted at least 5 minutes. Guests play at the average rating of the listed players in that game.</p>
-    <p><b>Each game:</b> <code>change = ${cfg.k} × (result − expected)</code>, where result is 1 for a win and 0 for a loss and
-    <code>expected = 1 / (1 + 10^((opponent team average − effective) / 400))</code>.
-    Effective rating is <code>team average + ${cfg.strengthSplit} × (own rating − team average)</code>,
-    so stronger players gain a little less and lose a little more than their teammates.</p>`;
 }
 
 // ---------- Tabs ----------
@@ -311,7 +302,7 @@ async function main() {
   [cfg, { players }] = await Promise.all([getJSON('data/config.json'), getJSON('data/players.json')]);
   const snap = await getJSON('data/games.json').catch(() => ({ games: [] }));
   for (const g of snap.games) games.set(g.id, g);
-  renderRules();
+  renderSeasonLine();
   if (location.hash.startsWith('#split')) showTab('splitter');
   render();
   initSplitter(() => ladder);
