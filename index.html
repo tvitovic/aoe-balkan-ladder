@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balkan Ladder · AoE II Community Rankings</title>
+  <meta name="description" content="Live rankings of the AoE Balkan community's custom lobby games.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 56 12v18c0 15-10 26-24 30C18 56 8 45 8 30V12z' fill='%238a1c1c' stroke='%23d9b45a' stroke-width='4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="embers" aria-hidden="true"></canvas>
+
+  <header class="hero">
+    <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6e3a1"/><stop offset=".5" stop-color="#d4a73f"/><stop offset="1" stop-color="#8a6420"/>
+        </linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#8b939c"/>
+        </linearGradient>
+      </defs>
+      <g class="swords">
+        <path d="M22 18 L84 80 L78 86 L16 24 Z" fill="url(#steel)"/>
+        <path d="M98 18 L36 80 L42 86 L104 24 Z" fill="url(#steel)"/>
+        <rect x="74" y="80" width="22" height="7" rx="2" transform="rotate(45 85 83.5)" fill="url(#gold)"/>
+        <rect x="24" y="80" width="22" height="7" rx="2" transform="rotate(-45 35 83.5)" fill="url(#gold)"/>
+        <circle cx="94" cy="94" r="5" fill="url(#gold)"/><circle cx="26" cy="94" r="5" fill="url(#gold)"/>
+      </g>
+      <path class="shield" d="M60 30 82 38v20c0 14-9 24-22 28-13-4-22-14-22-28V38z" fill="#7d1616" stroke="url(#gold)" stroke-width="3.5"/>
+      <path d="M60 44 l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="url(#gold)"/>
+    </svg>
+    <div class="hero-text">
+      <p class="eyebrow">Age of Empires II · Definitive Edition</p>
+      <h1>Balkan Ladder</h1>
+      <p class="tagline">Rankings of the AoE Balkan community, forged in custom lobbies</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="ranking">⚔ Rankings</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="splitter">⚖ Team Splitter</button>
+  </nav>
+
+  <main>
+    <section id="ranking" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Hall of Champions</h2>
+          <p class="sub" id="season-line">Season from 1 September 2026</p>
+        </div>
+        <div class="head-tools">
+          <label class="switch"><input type="checkbox" id="inactive-toggle"><span class="track"></span><span id="inactive-label">Show inactive</span></label>
+          <div class="live" id="live"><span class="dot"></span><span id="live-text">Loading…</span></div>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="table-wrap">
+        <table class="ladder" id="ladder">
+          <thead>
+            <tr>
+              <th class="c-rank">#</th>
+              <th class="c-player">Player</th>
+              <th class="c-rating">Rating</th>
+              <th class="c-delta" title="Change since the season started">Season</th>
+              <th class="c-num">Games</th>
+              <th class="c-wl">W–L</th>
+              <th class="c-num">Win %</th>
+              <th class="c-form">Last 5</th>
+              <th class="c-last" title="Rating change in the last game">Last</th>
+            </tr>
+          </thead>
+          <tbody id="ladder-body">
+            <tr><td colspan="9" class="loading">Gathering the armies…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Recent Battles</h2>
+      <div class="battles" id="battles"></div>
+
+      <details class="rules">
+        <summary>How ratings work</summary>
+        <div id="rules-body"></div>
+      </details>
+    </section>
+
+    <section id="splitter" class="panel" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div><h2>Team Splitter</h2><p class="sub">Paste the lobby link. Players are picked up from the lobby, and the fairest teams are shown by ladder rating.</p></div>
+        <svg class="scales" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10v80M20 30h60M20 30l-12 28h24zM80 30l-12 28h24zM35 90h30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <form id="lobby-form" class="lobby-form" autocomplete="off">
+        <input id="lobby-input" type="text" inputmode="url" placeholder="aoe2de://0/123456789" aria-label="Lobby link">
+        <button type="submit">Summon lobby</button>
+      </form>
+      <p id="lobby-status" class="lobby-status" role="status"></p>
+
+      <div class="roster-head">
+        <h3>In the lobby</h3>
+        <span id="roster-note" class="sub"></span>
+        <button type="button" id="clear-lobby" class="link-btn" hidden>Clear</button>
+      </div>
+      <div id="roster" class="roster"></div>
+      <select id="add-player" class="add-player" aria-label="Add a player by hand"></select>
+
+      <div id="options" class="options"></div>
+      <button type="button" id="more-options" class="more" hidden>Show 2 more options</button>
+    </section>
+  </main>
+
+  <footer>
+    Game data from <a href="https://www.aoe2companion.com" target="_blank" rel="noopener">aoe2companion</a>.
+    Fan-made community page, not affiliated with Microsoft or World's Edge. Age of Empires is a trademark of Microsoft.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

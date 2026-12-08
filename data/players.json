@@ -1,0 +1,498 @@
+{
+ "approved": "2026-12-08",
+ "note": "Official elos as fetched 2026-12-08; site refreshes them live.",
+ "players": [
+  {
+   "nickname": "Acke",
+   "profileIds": [
+    3173736
+   ],
+   "mainProfileId": 3173736,
+   "inGameName": "AckeLegenda",
+   "country": "rs",
+   "rm1v1": 1203,
+   "rm1v1Games": 149,
+   "rmTeam": 1374,
+   "rmTeamGames": 1319,
+   "manualFactor": null
+  },
+  {
+   "nickname": ".assisT",
+   "profileIds": [
+    1743862
+   ],
+   "mainProfileId": 1743862,
+   "inGameName": ".assisT",
+   "country": "si",
+   "rm1v1": 1468,
+   "rm1v1Games": 785,
+   "rmTeam": 1566,
+   "rmTeamGames": 3612,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Athena",
+   "profileIds": [
+    3027097
+   ],
+   "mainProfileId": 3027097,
+   "inGameName": "Athenaeis",
+   "country": "ba",
+   "rm1v1": 1605,
+   "rm1v1Games": 7,
+   "rmTeam": 1649,
+   "rmTeamGames": 4083,
+   "manualFactor": null
+  },
+  {
+   "nickname": "BlekSon",
+   "profileIds": [
+    4378709
+   ],
+   "mainProfileId": 4378709,
+   "inGameName": "BlekSon",
+   "country": "ch",
+   "rm1v1": 1136,
+   "rm1v1Games": 2059,
+   "rmTeam": 1306,
+   "rmTeamGames": 1248,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Brinouc",
+   "profileIds": [
+    262572
+   ],
+   "mainProfileId": 262572,
+   "inGameName": "brinouc",
+   "country": "si",
+   "rm1v1": 1588,
+   "rm1v1Games": 986,
+   "rmTeam": 1519,
+   "rmTeamGames": 1656,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Ceepki",
+   "profileIds": [
+    770700
+   ],
+   "mainProfileId": 770700,
+   "inGameName": "ceepki",
+   "country": "hr",
+   "rm1v1": 2120,
+   "rm1v1Games": 5487,
+   "rmTeam": 1729,
+   "rmTeamGames": 1539,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Ceki",
+   "profileIds": [
+    16252903
+   ],
+   "mainProfileId": 16252903,
+   "inGameName": "Ceki",
+   "country": "rs",
+   "rm1v1": 1346,
+   "rm1v1Games": 116,
+   "rmTeam": 1633,
+   "rmTeamGames": 359,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Datalore",
+   "profileIds": [
+    2846675
+   ],
+   "mainProfileId": 2846675,
+   "inGameName": "Datalore",
+   "country": "hr",
+   "rm1v1": 1605,
+   "rm1v1Games": 695,
+   "rmTeam": 1608,
+   "rmTeamGames": 2043,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Dejan",
+   "profileIds": [
+    1082286
+   ],
+   "mainProfileId": 1082286,
+   "inGameName": "dejan",
+   "country": "si",
+   "rm1v1": 1234,
+   "rm1v1Games": 470,
+   "rmTeam": 1486,
+   "rmTeamGames": 1219,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Deskter",
+   "profileIds": [
+    5103165
+   ],
+   "mainProfileId": 5103165,
+   "inGameName": "dekster",
+   "country": "rs",
+   "rm1v1": 1120,
+   "rm1v1Games": 529,
+   "rmTeam": 1371,
+   "rmTeamGames": 2550,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Dino",
+   "profileIds": [
+    17603674
+   ],
+   "mainProfileId": 17603674,
+   "inGameName": "Dino igra za popizdit",
+   "country": "hr",
+   "rm1v1": 1074,
+   "rm1v1Games": 163,
+   "rmTeam": 1106,
+   "rmTeamGames": 871,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Dobar_Covjek_Dario",
+   "profileIds": [
+    24308915
+   ],
+   "mainProfileId": 24308915,
+   "inGameName": "K1llaCapPilla",
+   "country": "us",
+   "rm1v1": null,
+   "rm1v1Games": null,
+   "rmTeam": 1373,
+   "rmTeamGames": 407,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Emro",
+   "profileIds": [
+    22963494
+   ],
+   "mainProfileId": 22963494,
+   "inGameName": "Saiyan97",
+   "country": "hr",
+   "rm1v1": 1100,
+   "rm1v1Games": 253,
+   "rmTeam": 1144,
+   "rmTeamGames": 607,
+   "manualFactor": null
+  },
+  {
+   "nickname": "eXvision",
+   "profileIds": [
+    4794734
+   ],
+   "mainProfileId": 4794734,
+   "inGameName": "eXvision",
+   "country": "si",
+   "rm1v1": 1501,
+   "rm1v1Games": 296,
+   "rmTeam": 1637,
+   "rmTeamGames": 936,
+   "manualFactor": null
+  },
+  {
+   "nickname": "fajerflaj",
+   "profileIds": [
+    21521478
+   ],
+   "mainProfileId": 21521478,
+   "inGameName": "fajerflaj",
+   "country": "se",
+   "rm1v1": 1280,
+   "rm1v1Games": 231,
+   "rmTeam": 1339,
+   "rmTeamGames": 340,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Falcon",
+   "profileIds": [
+    273986
+   ],
+   "mainProfileId": 273986,
+   "inGameName": "Falconbih",
+   "country": "ba",
+   "rm1v1": 1152,
+   "rm1v1Games": 2903,
+   "rmTeam": 1234,
+   "rmTeamGames": 319,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Filip Vegetarijanac",
+   "profileIds": [
+    11018970
+   ],
+   "mainProfileId": 11018970,
+   "inGameName": "Filip_jede_Meso",
+   "country": "hr",
+   "rm1v1": 1317,
+   "rm1v1Games": 975,
+   "rmTeam": 1421,
+   "rmTeamGames": 776,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Flynorc",
+   "profileIds": [
+    1331303
+   ],
+   "mainProfileId": 1331303,
+   "inGameName": "flynorc",
+   "country": "at",
+   "rm1v1": 1605,
+   "rm1v1Games": 3928,
+   "rmTeam": 1509,
+   "rmTeamGames": 4657,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Hajduk",
+   "profileIds": [
+    10017475
+   ],
+   "mainProfileId": 10017475,
+   "inGameName": "Hajduk",
+   "country": "ca",
+   "rm1v1": 1480,
+   "rm1v1Games": 1519,
+   "rmTeam": 1439,
+   "rmTeamGames": 2525,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Haro",
+   "profileIds": [
+    1558796
+   ],
+   "mainProfileId": 1558796,
+   "inGameName": "harooooo",
+   "country": "ba",
+   "rm1v1": 1876,
+   "rm1v1Games": 2304,
+   "rmTeam": 1561,
+   "rmTeamGames": 3129,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Jasar",
+   "profileIds": [
+    3032139
+   ],
+   "mainProfileId": 3032139,
+   "inGameName": "BLKN Jasar",
+   "country": "ba",
+   "rm1v1": 1465,
+   "rm1v1Games": 632,
+   "rmTeam": 1392,
+   "rmTeamGames": 1306,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Jimmy",
+   "profileIds": [
+    9397142
+   ],
+   "mainProfileId": 9397142,
+   "inGameName": "Jimmy",
+   "country": "hr",
+   "rm1v1": 1708,
+   "rm1v1Games": 81,
+   "rmTeam": 1556,
+   "rmTeamGames": 2997,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Kreten",
+   "profileIds": [
+    1389289
+   ],
+   "mainProfileId": 1389289,
+   "inGameName": "Kreten",
+   "country": "de",
+   "rm1v1": 1824,
+   "rm1v1Games": 683,
+   "rmTeam": 1723,
+   "rmTeamGames": 910,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Mihac",
+   "profileIds": [
+    15698916
+   ],
+   "mainProfileId": 15698916,
+   "inGameName": "Mihoviliam",
+   "country": "hr",
+   "rm1v1": 1712,
+   "rm1v1Games": 914,
+   "rmTeam": 1636,
+   "rmTeamGames": 2621,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Pudjo",
+   "profileIds": [
+    9568821
+   ],
+   "mainProfileId": 9568821,
+   "inGameName": "Pudjo",
+   "country": "hr",
+   "rm1v1": 1316,
+   "rm1v1Games": 20,
+   "rmTeam": 1461,
+   "rmTeamGames": 1079,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Sale",
+   "profileIds": [
+    26255033,
+    7376435
+   ],
+   "mainProfileId": 26255033,
+   "inGameName": "s413_m4js70r",
+   "country": "ba",
+   "rm1v1": 1363,
+   "rm1v1Games": 157,
+   "rmTeam": 1495,
+   "rmTeamGames": 128,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Sarma",
+   "profileIds": [
+    21430492
+   ],
+   "mainProfileId": 21430492,
+   "inGameName": "velikasarma122",
+   "country": "it",
+   "rm1v1": 1386,
+   "rm1v1Games": 120,
+   "rmTeam": 1623,
+   "rmTeamGames": 718,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Sinatra",
+   "profileIds": [
+    1291643
+   ],
+   "mainProfileId": 1291643,
+   "inGameName": "Fsinatra",
+   "country": "hr",
+   "rm1v1": 1832,
+   "rm1v1Games": 484,
+   "rmTeam": 1725,
+   "rmTeamGames": 1743,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Stojko",
+   "profileIds": [
+    6160265
+   ],
+   "mainProfileId": 6160265,
+   "inGameName": "xPawno",
+   "country": "rs",
+   "rm1v1": 1265,
+   "rm1v1Games": 292,
+   "rmTeam": 1349,
+   "rmTeamGames": 556,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Tomo",
+   "profileIds": [
+    2061303,
+    5988503
+   ],
+   "mainProfileId": 2061303,
+   "inGameName": "Tomo Žeznati",
+   "country": "hr",
+   "rm1v1": 2043,
+   "rm1v1Games": 968,
+   "rmTeam": 1661,
+   "rmTeamGames": 1430,
+   "manualFactor": null
+  },
+  {
+   "nickname": "uux",
+   "profileIds": [
+    2315473
+   ],
+   "mainProfileId": 2315473,
+   "inGameName": "[BLKN] uux",
+   "country": "rs",
+   "rm1v1": 1480,
+   "rm1v1Games": 805,
+   "rmTeam": 1314,
+   "rmTeamGames": 401,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Valanar",
+   "profileIds": [
+    1192947
+   ],
+   "mainProfileId": 1192947,
+   "inGameName": "Valanar",
+   "country": "me",
+   "rm1v1": 1424,
+   "rm1v1Games": 1,
+   "rmTeam": 1424,
+   "rmTeamGames": 616,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Zevonja",
+   "profileIds": [
+    2316439
+   ],
+   "mainProfileId": 2316439,
+   "inGameName": "zevonja",
+   "country": "rs",
+   "rm1v1": 1046,
+   "rm1v1Games": 23,
+   "rmTeam": 1353,
+   "rmTeamGames": 1031,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Zlatni židov",
+   "profileIds": [
+    11969057
+   ],
+   "mainProfileId": 11969057,
+   "inGameName": "g0ldenJew",
+   "country": null,
+   "rm1v1": 1245,
+   "rm1v1Games": 40,
+   "rmTeam": 1492,
+   "rmTeamGames": 2436,
+   "manualFactor": null
+  },
+  {
+   "nickname": "Zupa",
+   "profileIds": [
+    286476
+   ],
+   "mainProfileId": 286476,
+   "inGameName": "zupa",
+   "country": null,
+   "rm1v1": 1690,
+   "rm1v1Games": 2661,
+   "rmTeam": 1562,
+   "rmTeamGames": 1566,
+   "manualFactor": null
+  }
+ ]
+}
