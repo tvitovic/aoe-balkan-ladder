@@ -185,7 +185,7 @@ function toggleDetail(tr, s, forceOpen = false) {
   if (isOpen && !forceOpen) { openRow = null; return; }
   openRow = s.nickname;
   tr.setAttribute('aria-expanded', 'true');
-  const links = s.player.profileIds.map((id) => `<a href="https://www.aoe2companion.com/profile/${id}" target="_blank" rel="noopener">${id}</a>`).join(', ');
+  const links = s.player.profileIds.map((id) => `<a href="https://www.aoe2companion.com/players/${id}" target="_blank" rel="noopener">${id}</a>`).join(', ');
   const d = document.createElement('tr');
   d.className = 'detail';
   d.innerHTML = `<td colspan="9"><div class="detail-grid">
