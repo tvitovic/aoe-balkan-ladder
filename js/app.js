@@ -1,5 +1,5 @@
-import { computeLadder } from './ladder.js';
-import { initSplitter, refreshSplitter } from './splitter.js';
+import { computeLadder } from './ladder.js?v=20261208222709';
+import { initSplitter, refreshSplitter } from './splitter.js?v=20261208222709';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;

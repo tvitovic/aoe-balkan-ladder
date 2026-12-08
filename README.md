@@ -24,6 +24,12 @@ Then open http://127.0.0.1:8611/ (the page cannot load its data from `file://`).
 ## Maintenance
 
 ```powershell
+python tools/stamp.py
+```
+
+Run before committing any change to the site: it gives the page's scripts and styles a new version, so visitors never mix new and old cached files.
+
+```powershell
 python tools/build_snapshot.py
 ```
 
