@@ -33,7 +33,8 @@ Run before committing any change to the site: it gives the page's scripts and st
 python tools/build_snapshot.py
 ```
 
-Refreshes `data/games.json` (do this now and then so the live fetch stays short).
+Refreshes `data/games.json`. A GitHub Actions job (`.github/workflows/refresh-games.yml`) does this every hour
+and commits the file when there are new games; it can also be started by hand from the repository's Actions tab.
 
 ```powershell
 node tools/check.mjs

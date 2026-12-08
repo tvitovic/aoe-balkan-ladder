@@ -1,0 +1,48 @@
+name: Refresh games
+
+# Every hour, download the season's Balkan lobby games again and commit data/games.json
+# when something changed. GitHub Pages then republishes the site.
+on:
+  schedule:
+    - cron: "7 * * * *"   # minute 7 of every hour (UTC)
+  workflow_dispatch:       # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-games
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download games
+        run: python tools/build_snapshot.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/games.json; then
+            echo "No new games."
+            exit 0
+          fi
+          # The file always gets a new build time; commit only when the games themselves changed.
+          old=$(git show HEAD:data/games.json | python -c "import json,sys; print(json.dumps(json.load(sys.stdin)['games']))" | sha1sum)
+          new=$(python -c "import json; print(json.dumps(json.load(open('data/games.json'))['games']))" | sha1sum)
+          if [ "$old" = "$new" ]; then
+            echo "No new games."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/games.json
+          git commit -m "Refresh games snapshot"
+          git push
