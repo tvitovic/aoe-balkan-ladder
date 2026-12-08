@@ -1,5 +1,5 @@
-import { computeLadder } from './ladder.js?v=20261208223350';
-import { initSplitter, refreshSplitter } from './splitter.js?v=20261208223350';
+import { computeLadder } from './ladder.js?v=20261208223637';
+import { initSplitter, refreshSplitter } from './splitter.js?v=20261208223637';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -99,13 +99,14 @@ function renderStats(table, counted) {
   const active = table.filter((s) => s.wins + s.losses > 0);
   const top = table[0];
   if (!top) { $('#stats').innerHTML = ''; return; }
-  const climber = [...active].sort((a, b) => (b.rating - b.start) - (a.rating - a.start))[0];
+  const winPct = (s) => s.wins / (s.wins + s.losses);
+  const sharp = [...active].filter((s) => s.wins + s.losses >= 20).sort((a, b) => winPct(b) - winPct(a))[0];
   const streaker = [...active].sort((a, b) => b.streak - a.streak)[0];
   const veteran = [...active].sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))[0];
   const card = (label, value, note) => `<div class="stat"><div class="label">${label}</div><div class="value">${esc(value)}</div><div class="note">${esc(note)}</div></div>`;
   $('#stats').innerHTML = [
     card('Champion', top.nickname, `${r0(top.rating)} rating`),
-    card('Biggest climber', climber.nickname, `${signed(climber.rating - climber.start)} this season`),
+    sharp ? card('Best win rate', sharp.nickname, `${Math.round(100 * winPct(sharp))}% of ${sharp.wins + sharp.losses} games`) : '',
     streaker.streak > 1 ? card('On fire', streaker.nickname, `${streaker.streak} wins in a row`) : card('Battles fought', counted.length, 'this season'),
     card('Most battles', veteran.nickname, `${veteran.wins + veteran.losses} games`),
   ].join('');
@@ -128,7 +129,6 @@ function renderTable(table, prevRank) {
       <td class="c-rank"><span class="rank-badge">${s.rank}</span>${move}</td>
       <td class="c-player"><span class="pname">${esc(s.nickname)}</span><span class="ign">${esc(s.player.inGameName)}</span></td>
       <td class="c-rating"><span class="rating" data-to="${s.rating}">${r0(shown.get(s.nickname) ?? s.start)}</span></td>
-      <td class="c-delta ${cls(s.rating - s.start)}">${signed(s.rating - s.start)}</td>
       <td class="c-num">${games}</td>
       <td class="c-wl">${s.wins}–${s.losses}</td>
       <td class="c-num">${games ? Math.round((100 * s.wins) / games) + '%' : '–'}</td>
@@ -188,13 +188,13 @@ function toggleDetail(tr, s, forceOpen = false) {
   const links = s.player.profileIds.map((id) => `<a href="https://www.aoe2companion.com/players/${id}" target="_blank" rel="noopener">${id}</a>`).join(', ');
   const d = document.createElement('tr');
   d.className = 'detail';
-  d.innerHTML = `<td colspan="9"><div class="detail-grid">
+  d.innerHTML = `<td colspan="8"><div class="detail-grid">
     ${sparkline(s.history, s.start)}
     <ul class="facts">
       <li><span>Season start</span><b>${r0(s.start)}</b></li>
       <li><span>Peak</span><b>${r0(s.peak)}</b></li>
       <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
-      <li><span>Official 1v1 / Team</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
+      <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
       <li><span>Last game</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
       <li><span>Profile</span><span>${links}</span></li>
     </ul></div></td>`;
@@ -313,6 +313,6 @@ async function main() {
 
 main().catch((e) => {
   console.error(e);
-  $('#ladder-body').innerHTML = `<tr><td colspan="9" class="loading">Could not load the ladder: ${esc(e.message)}</td></tr>`;
+  $('#ladder-body').innerHTML = `<tr><td colspan="8" class="loading">Could not load the ladder: ${esc(e.message)}</td></tr>`;
 });
 

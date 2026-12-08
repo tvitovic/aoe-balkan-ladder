@@ -35,6 +35,8 @@ python tools/build_snapshot.py
 
 Refreshes `data/games.json`. A GitHub Actions job (`.github/workflows/refresh-games.yml`) does this every hour
 and commits the file when there are new games; it can also be started by hand from the repository's Actions tab.
+The same job refreshes the current official elos once a day (`python tools/refresh_elos.py`). The season's
+starting ratings use the frozen `start` values in `data/players.json`, so they never move.
 
 ```powershell
 node tools/check.mjs

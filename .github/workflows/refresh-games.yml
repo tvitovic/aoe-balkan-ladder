@@ -1,23 +1,25 @@
-name: Refresh games
+name: Refresh data
 
-# Every hour, download the season's Balkan lobby games again and commit data/games.json
-# when something changed. GitHub Pages then republishes the site.
+# Hourly: download the season's Balkan lobby games again (data/games.json).
+# Daily: also refresh players' current official elos (data/players.json).
+# Commits only when something changed; GitHub Pages then republishes the site.
 on:
   schedule:
-    - cron: "7 * * * *"   # minute 7 of every hour (UTC)
-  workflow_dispatch:       # "Run workflow" button in the Actions tab
+    - cron: "7 * * * *"    # games, minute 7 of every hour (UTC)
+    - cron: "37 4 * * *"   # official elos, 04:37 UTC every day
+  workflow_dispatch:        # "Run workflow" button in the Actions tab: does both
 
 permissions:
   contents: write
 
 concurrency:
-  group: refresh-games
+  group: refresh-data
   cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -25,24 +27,34 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Refresh official elos (daily)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 4 * * *'
+        run: python tools/refresh_elos.py
+
       - name: Download games
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
         run: python tools/build_snapshot.py
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- data/games.json; then
-            echo "No new games."
-            exit 0
+          # games.json always gets a new build time: undo it when the games themselves are the same.
+          if ! git diff --quiet -- data/games.json; then
+            old=$(git show HEAD:data/games.json | python -c "import json,sys; print(json.dumps(json.load(sys.stdin)['games']))" | sha1sum)
+            new=$(python -c "import json; print(json.dumps(json.load(open('data/games.json', encoding='utf-8'))['games']))" | sha1sum)
+            [ "$old" = "$new" ] && git checkout -- data/games.json
           fi
-          # The file always gets a new build time; commit only when the games themselves changed.
-          old=$(git show HEAD:data/games.json | python -c "import json,sys; print(json.dumps(json.load(sys.stdin)['games']))" | sha1sum)
-          new=$(python -c "import json; print(json.dumps(json.load(open('data/games.json'))['games']))" | sha1sum)
-          if [ "$old" = "$new" ]; then
-            echo "No new games."
+          # players.json always gets a new date: undo it when no elo changed.
+          if ! git diff --quiet -- data/players.json; then
+            changes=$(git diff -U0 -- data/players.json | grep -E '^[+-] ' | grep -vc 'elosUpdated' || true)
+            [ "$changes" = "0" ] && git checkout -- data/players.json
+          fi
+          if git diff --quiet; then
+            echo "Nothing new."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/games.json
-          git commit -m "Refresh games snapshot"
+          git add data/games.json data/players.json
+          git commit -m "Refresh data (games / official elos)"
+          git pull --rebase
           git push

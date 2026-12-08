@@ -1,10 +1,13 @@
 // Rating engine. Pure functions, no DOM: runs in the browser and in Node (for checks).
 
+// Uses the official elos frozen at the season start (p.start), not the daily-refreshed ones,
+// so the ladder's starting point never moves.
 export function startRating(p, cfg) {
+  const e = p.start || p;
   const parts = [];
   const ladders = [
-    [p.rm1v1, p.rm1v1Games, cfg.startWeights.rm1v1],
-    [p.rmTeam, p.rmTeamGames, cfg.startWeights.rmTeam],
+    [e.rm1v1, e.rm1v1Games, cfg.startWeights.rm1v1],
+    [e.rmTeam, e.rmTeamGames, cfg.startWeights.rmTeam],
   ];
   for (const [rating, games, weight] of ladders) {
     if (rating == null) continue;
