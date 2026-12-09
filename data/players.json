@@ -92,8 +92,8 @@
    "country": "si",
    "rm1v1": 1588,
    "rm1v1Games": 986,
-   "rmTeam": 1519,
-   "rmTeamGames": 1656,
+   "rmTeam": 1528,
+   "rmTeamGames": 1657,
    "manualFactor": null,
    "start": {
     "rm1v1": 1588,
@@ -330,8 +330,8 @@
    "mainProfileId": 11018970,
    "inGameName": "Filip_jede_Meso",
    "country": "hr",
-   "rm1v1": 1317,
-   "rm1v1Games": 975,
+   "rm1v1": 1299,
+   "rm1v1Games": 976,
    "rmTeam": 1421,
    "rmTeamGames": 776,
    "manualFactor": null,
@@ -472,8 +472,8 @@
    "country": "hr",
    "rm1v1": 1728,
    "rm1v1Games": 915,
-   "rmTeam": 1636,
-   "rmTeamGames": 2621,
+   "rmTeam": 1672,
+   "rmTeamGames": 2626,
    "manualFactor": null,
    "start": {
     "rm1v1": 1712,
@@ -551,8 +551,8 @@
    "mainProfileId": 1291643,
    "inGameName": "Fsinatra",
    "country": "hr",
-   "rm1v1": 1832,
-   "rm1v1Games": 484,
+   "rm1v1": 1865,
+   "rm1v1Games": 486,
    "rmTeam": 1725,
    "rmTeamGames": 1743,
    "manualFactor": null,
@@ -705,5 +705,5 @@
    }
   }
  ],
- "elosUpdated": "2026-12-08"
+ "elosUpdated": "2026-12-09"
 }
