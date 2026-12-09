@@ -332,3 +332,25 @@ h3 { font-family: var(--display); color: var(--blood); margin: 0; font-size: 19p
 .switch input:checked + .track { background: var(--blood); }
 .switch input:checked + .track::after { transform: translateX(18px); }
 .switch input:focus-visible + .track { outline: 2px solid var(--blood); outline-offset: 2px; }
+
+/* ---------- Games in progress ---------- */
+.ongoing { display: grid; gap: 14px; margin-top: 18px; }
+.ongoing:empty { display: none; }
+.ongoing-card {
+  border: 2px solid var(--blood); border-radius: 8px; padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(255, 236, 200, .85), rgba(255, 248, 230, .7));
+  box-shadow: 0 0 0 3px rgba(138, 28, 28, .15), 0 6px 18px rgba(90, 20, 10, .25);
+  animation: rise .5s ease-out both, glow 2.4s ease-in-out infinite;
+}
+@keyframes glow { 50% { box-shadow: 0 0 0 3px rgba(181, 42, 34, .35), 0 6px 22px rgba(181, 42, 34, .35); } }
+.ongoing-card header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; color: var(--ink-soft); font-size: 14px; }
+.ongoing-card header b { font-family: var(--display); color: var(--ink); }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 900; font-size: 13px;
+  letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--blood); padding: 4px 12px; border-radius: 99px;
+}
+.live-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff6b5e; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.live-side { background: rgba(255, 255, 255, .45); }
+.live-side .result { color: var(--blood); }
+.stake { margin-top: 6px; font-size: 13px; color: var(--ink-soft); text-align: right; }
