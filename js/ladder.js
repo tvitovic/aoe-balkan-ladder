@@ -69,7 +69,7 @@ export function computeLadder(players, games, cfg) {
         const effective = avg[i] + cfg.strengthSplit * (before - avg[i]);
         const expected = 1 / (1 + 10 ** ((opp - effective) / 400));
         const change = cfg.k * ((won ? 1 : 0) - expected);
-        detail.rows.push({ team: i, nickname: nickOf(p) || null, name: p.name, civ: p.civ, won, before, change, expected });
+        detail.rows.push({ team: i, nickname: nickOf(p) || null, name: p.name, civ: p.civ, civKey: p.civKey, won, before, change, expected });
       }
     });
     for (const row of detail.rows) {

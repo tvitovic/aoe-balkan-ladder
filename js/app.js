@@ -1,7 +1,7 @@
-import { computeLadder } from './ladder.js?v=20261209220120';
-import { initSplitter, refreshSplitter } from './splitter.js?v=20261209220120';
-import { fetchOngoing, teamsOf } from './live.js?v=20261209220120';
-import { expectedWin } from './split.js?v=20261209220120';
+import { computeLadder } from './ladder.js?v=20261209220342';
+import { initSplitter, refreshSplitter } from './splitter.js?v=20261209220342';
+import { fetchOngoing, teamsOf } from './live.js?v=20261209220342';
+import { expectedWin } from './split.js?v=20261209220342';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -13,6 +13,10 @@ const signed = (x, digits = 0) => {
   const v = Number(x.toFixed(digits));
   return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 };
+const CIV_ICONS = 'https://backend.cdn.aoe2companion.com/public/aoe2/de/civilizations/';
+const civIcon = (key, name) => (key || name
+  ? `<img class="civ-icon" src="${CIV_ICONS}${encodeURIComponent(key || String(name).toLowerCase())}.png" alt="" title="${esc(name || key)}" loading="lazy" onerror="this.remove()">`
+  : '');
 const cls = (x) => (x > 0.05 ? 'pos' : x < -0.05 ? 'neg' : '');
 const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -34,7 +38,7 @@ async function getJSON(url) {
 function slim(m) {
   return {
     id: m.matchId, started: m.started, finished: m.finished, name: m.name, map: m.mapName,
-    teams: m.teams.map((t) => t.players.map((p) => ({ id: p.profileId, name: p.name, civ: p.civName, won: p.won }))),
+    teams: m.teams.map((t) => t.players.map((p) => ({ id: p.profileId, name: p.name, civ: p.civName, civKey: p.civ, won: p.won }))),
   };
 }
 
@@ -231,7 +235,7 @@ function renderBattles(list) {
       const won = rows[0].won;
       return `<div class="side ${won ? 'won' : 'lost'}">
         <div class="result">${won ? 'VICTORY' : 'DEFEAT'} · ${r0(g.avg[t])}</div>
-        <ul>${rows.map((r) => `<li class="${r.nickname ? '' : 'guest'}"><span>${esc(r.nickname || r.name)} <span class="civ">${esc(r.civ || '')}</span></span>
+        <ul>${rows.map((r) => `<li class="${r.nickname ? '' : 'guest'}"><span class="who">${civIcon(r.civKey, r.civ)}${esc(r.nickname || r.name)} <span class="civ">${esc(r.civ || '')}</span></span>
           <span class="${r.nickname ? cls(r.change) : ''}">${r.nickname ? signed(r.change, 1) : 'guest'}</span></li>`).join('')}</ul></div>`;
     };
     return `<article class="battle" style="animation-delay:${i * 60}ms">
@@ -299,7 +303,7 @@ async function checkOngoing() {
   $('#ongoing').innerHTML = list.map((m) => {
     const teams = teamsOf(m).map((t) => t.map((p) => {
       const nick = byProfile.get(p.profileId);
-      return { nick, name: p.name, civ: p.civName, rating: nick ? rating.get(nick) : null };
+      return { nick, name: p.name, civ: p.civName, civKey: p.civ, rating: nick ? rating.get(nick) : null };
     }));
     // Guests count at the average of listed players, as in the ladder.
     const known = teams.flat().filter((p) => p.rating != null);
@@ -310,7 +314,7 @@ async function checkOngoing() {
     const mins = Math.max(0, Math.round((Date.now() - Date.parse(m.started)) / 60000));
     const side = (t, i) => `<div class="side live-side">
         <div class="result">TEAM ${i + 1}${two ? ` · ${r0(avg[i])}` : ''}</div>
-        <ul>${t.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span>${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span>${p.rating != null ? r0(p.rating) : 'guest'}</span></li>`).join('')}</ul>
+        <ul>${t.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span>${p.rating != null ? r0(p.rating) : 'guest'}</span></li>`).join('')}</ul>
         ${two ? `<div class="stake">win <b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b></div>` : ''}
       </div>`;
     return `<article class="ongoing-card">

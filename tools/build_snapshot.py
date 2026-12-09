@@ -45,6 +45,7 @@ def slim(m):
                     "id": p["profileId"],
                     "name": p.get("name"),
                     "civ": p.get("civName"),
+                    "civKey": p.get("civ"),
                     "won": p.get("won"),
                 }
                 for p in t["players"]
