@@ -1,4 +1,4 @@
-import { rankSplits, parseLobbyId } from './split.js?v=20261209220620';
+import { rankSplits, parseLobbyId } from './split.js?v=20261209220832';
 
 const SOCKET = 'wss://socket.aoe2companion.com/listen?handler=lobbies';
 const FIND_TIMEOUT_MS = 6000;
@@ -38,6 +38,33 @@ export function initSplitter(ladderGetter) {
 }
 
 export function refreshSplitter() { renderAll(); }
+
+// Open a lobby by id (used by the lobby shortcuts and the "Split teams" links).
+export function openLobby(id) {
+  if (id === lobbyId && ws) return;
+  $('#lobby-input').value = `aoe2de://0/${id}`;
+  history.replaceState(null, '', `#split=${id}`);
+  watchLobby(id);
+  document.querySelectorAll('#lobby-shortcuts .shortcut').forEach((b) => b.classList.toggle('active', Number(b.dataset.id) === id));
+}
+
+// Buttons for the Balkan lobbies open right now.
+export function setLobbyShortcuts(list) {
+  const box = $('#lobby-shortcuts');
+  if (!box) return;
+  box.innerHTML = list.length
+    ? `<span class="sub">Open Balkan lobbies:</span>` + list.map((l) => {
+      const total = l.totalSlotCount || 8;
+      return `<button type="button" class="shortcut ${l.matchId === lobbyId ? 'active' : ''}" data-id="${l.matchId}">${esc(l.name)} · ${l.players.length}/${total}</button>`;
+    }).join('')
+    : '';
+  for (const b of box.querySelectorAll('.shortcut')) {
+    b.addEventListener('click', () => {
+      openLobby(Number(b.dataset.id));
+      box.querySelectorAll('.shortcut').forEach((x) => x.classList.toggle('active', x === b));
+    });
+  }
+}
 
 function status(kind, text) {
   const el = $('#lobby-status');

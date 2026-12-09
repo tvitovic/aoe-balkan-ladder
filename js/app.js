@@ -1,7 +1,7 @@
-import { computeLadder } from './ladder.js?v=20261209220620';
-import { initSplitter, refreshSplitter } from './splitter.js?v=20261209220620';
-import { fetchOngoing, teamsOf } from './live.js?v=20261209220620';
-import { expectedWin } from './split.js?v=20261209220620';
+import { computeLadder } from './ladder.js?v=20261209220832';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261209220832';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261209220832';
+import { expectedWin } from './split.js?v=20261209220832';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -329,9 +329,34 @@ async function checkOngoing() {
   }).join('');
 }
 
+// ---------- Open lobbies (shown only; a lobby counts once its game is finished with a result) ----------
+async function checkLobbies() {
+  let list;
+  try { list = await fetchOpenLobbies(cfg.lobbyMatch); } catch (e) { console.warn(e); return; }
+  const byProfile = new Map();
+  for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
+  const rating = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
+  list.sort((a, b) => b.players.length - a.players.length);
+  setLobbyShortcuts(list);
+  $('#lobbies').innerHTML = list.map((l) => {
+    const total = l.totalSlotCount || 8;
+    const chips = l.players.map((p) => {
+      const nick = byProfile.get(p.profileId);
+      return `<span class="lchip ${nick ? '' : 'guest'}">${esc(nick || p.name)}${nick ? ` <b>${r0(rating.get(nick))}</b>` : ''}</span>`;
+    }).join('');
+    return `<article class="lobby-card">
+      <header><span class="lobby-badge">⚑ Gathering</span>
+        <span><b>${esc(l.name)}</b> · ${esc(l.mapName || '')} · ${l.players.length}/${total} players${l.password ? ' · 🔒' : ''}</span>
+        <a class="split-link" href="#split=${l.matchId}">⚖ Split teams</a></header>
+      <div class="lchips">${chips}</div>
+    </article>`;
+  }).join('');
+}
+
 // ---------- Start ----------
 async function refresh() {
   checkOngoing();
+  checkLobbies();
   try {
     const added = await fetchLive();
     if (added) render();
@@ -351,6 +376,11 @@ async function main() {
   if (location.hash.startsWith('#split')) showTab('splitter');
   render();
   initSplitter(() => ladder);
+  // "Split teams" links on lobby cards point to #split=<id>.
+  addEventListener('hashchange', () => {
+    const m = location.hash.match(/^#split=(\d+)/);
+    if (m) { showTab('splitter'); openLobby(Number(m[1])); scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
   $('#inactive-toggle').addEventListener('change', (e) => { showInactive = e.target.checked; lastRanks = null; render(); });
   await refresh();
   setInterval(refresh, cfg.refreshSeconds * 1000);
