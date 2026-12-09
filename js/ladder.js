@@ -26,7 +26,8 @@ export function skipReason(game, byProfile, cfg) {
   if (!(game.name || '').toLowerCase().includes(cfg.lobbyMatch)) return 'lobby name';
   if (game.started < cfg.seasonStart) return 'before season';
   const sizes = game.teams.map((t) => t.length);
-  if (sizes.length !== 2 || sizes[0] !== sizes[1] || sizes[0] < 2) return 'not an even team game';
+  const size = cfg.teamSize ?? 4;
+  if (sizes.length !== 2 || sizes[0] !== size || sizes[1] !== size) return `not a ${size}v${size}`;
   const all = game.teams.flat();
   const listed = all.filter((p) => byProfile.has(p.id)).length;
   if (listed < cfg.minListedShare * all.length) return 'too many guests';

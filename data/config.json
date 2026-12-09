@@ -2,6 +2,7 @@
   "seasonStart": "2026-09-01T00:00:00.000Z",
   "lobbyMatch": "balkan",
   "minListedShare": 0.75,
+  "teamSize": 4,
   "k": 32,
   "strengthSplit": 0.05,
   "startWeights": { "rm1v1": 0.9, "rmTeam": 0.1 },

@@ -1,7 +1,7 @@
-import { computeLadder } from './ladder.js?v=20261209220342';
-import { initSplitter, refreshSplitter } from './splitter.js?v=20261209220342';
-import { fetchOngoing, teamsOf } from './live.js?v=20261209220342';
-import { expectedWin } from './split.js?v=20261209220342';
+import { computeLadder } from './ladder.js?v=20261209220620';
+import { initSplitter, refreshSplitter } from './splitter.js?v=20261209220620';
+import { fetchOngoing, teamsOf } from './live.js?v=20261209220620';
+import { expectedWin } from './split.js?v=20261209220620';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -299,7 +299,10 @@ async function checkOngoing() {
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
   const rating = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
   // Only games our players are in.
-  list = list.filter((m) => (m.players || []).some((p) => byProfile.has(p.profileId)));
+  // Only games that will count: our players in it, and a 4v4 (cfg.teamSize).
+  const size = cfg.teamSize ?? 4;
+  list = list.filter((m) => (m.players || []).some((p) => byProfile.has(p.profileId))
+    && teamsOf(m).length === 2 && teamsOf(m).every((t) => t.length === size));
   $('#ongoing').innerHTML = list.map((m) => {
     const teams = teamsOf(m).map((t) => t.map((p) => {
       const nick = byProfile.get(p.profileId);
