@@ -47,6 +47,8 @@ def slim(m):
                     "civ": p.get("civName"),
                     "civKey": p.get("civ"),
                     "won": p.get("won"),
+                    "slot": p.get("slot"),
+                    "color": p.get("colorHex"),
                 }
                 for p in t["players"]
             ]

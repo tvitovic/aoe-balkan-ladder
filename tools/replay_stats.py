@@ -1,0 +1,371 @@
+"""Download replays of counted Balkan games and save per-player stats from them.
+
+For every 4v4 Balkan game in data/games.json that has no stats yet, the replay is downloaded
+from Microsoft's replay service (aoe.ms, any player's copy), read with the `mgz` library
+(pip install mgz) and summarised into:
+
+  data/replays/<matchId>.json  full stats of one game (timeline every 5 min, units, buildings)
+  data/replays.json            short per-player stats of every game (for season facts)
+
+A DE replay holds the commands players gave (build, train, research, market, tribute, flare,
+resign...), not the game state, so kills, score and gathered resources are not available.
+Times are in-game time (as on the in-game clock). Unit counts are units put in a queue, so
+cancelled units are counted too.
+
+Usage:  python tools/replay_stats.py [--limit N]
+"""
+import argparse
+import collections
+import io
+import json
+import pathlib
+import struct
+import sys
+import time
+import urllib.error
+import urllib.request
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+GAMES = ROOT / "data" / "games.json"
+OUT_DIR = ROOT / "data" / "replays"
+INDEX = ROOT / "data" / "replays.json"
+CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
+VERSION = 3  # bump to re-parse all replays after changing the stats
+
+BUCKET_MS = 5 * 60 * 1000
+NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
+ARMY = 3              # units in one command to count it as an army move (a lone scout is not an attack)
+VILL_MS = 25_000      # villager train time
+LOOM_MS = 25_000      # Loom research time
+TECHS = {             # technology id -> key
+    101: "feudal", 102: "castle", 103: "imperial", 22: "loom", 213: "wheelbarrow", 249: "handCart",
+    202: "doubleBit", 203: "bowSaw", 14: "horseCollar", 13: "heavyPlow", 55: "goldMining", 278: "stoneMining",
+}
+VILLAGER = {83, 293}
+NOT_MILITARY = VILLAGER | {128, 13, 2356, 17, 545, 125}  # trade cart, fishing ships, trade cog, transport, monk
+CASTLES = {82, 1251, 1665}
+TOWERS = {79, 566, 234, 235, 236}
+TOWN_CENTERS = {71, 109, 141, 142, 481, 482, 483, 484, 597, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621}
+
+
+def names():
+    """Unit / building / technology names from the reference data that comes with mgz."""
+    import aocref
+    path = pathlib.Path(aocref.__file__).parent / "data" / "datasets" / "100.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    return {int(k): v for k, v in d["objects"].items()}, {int(k): v for k, v in d["technologies"].items()}
+
+
+def download(match_id, profile_ids):
+    """Replay file bytes (the .aoe2record inside the zip), or None if no copy is available."""
+    for pid in profile_ids:
+        url = f"https://aoe.ms/replay/?gameId={match_id}&profileId={pid}"
+        req = urllib.request.Request(url, headers={"User-Agent": "aoe-balkan-ladder"})
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    data = r.read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    data = None
+                    break
+                if e.code in (429, 500, 502, 503) and attempt < 2:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                data = None
+                break
+            except (urllib.error.URLError, TimeoutError):
+                data = None
+                time.sleep(5)
+        if data and data[:2] == b"PK":
+            z = zipfile.ZipFile(io.BytesIO(data))
+            return z.read(z.namelist()[0])
+        time.sleep(0.5)
+    return None
+
+
+def read_actions(record):
+    """(game ms, action name, payload) for every player command, and the game length."""
+    from mgz import fast
+    f = io.BytesIO(record)
+    header_len = struct.unpack("<I", f.read(4))[0]
+    f.seek(header_len)
+    fast.meta(f)
+    t = 0
+    actions = []
+    while True:
+        try:
+            op, payload = fast.operation(f)
+        except EOFError:
+            break
+        except Exception:  # a newer patch can add unknown data at the end; keep what was read
+            break
+        if op == fast.Operation.SYNC:
+            t += payload[0]
+        elif op == fast.Operation.ACTION:
+            actions.append((t, payload[0].name, payload[1]))
+    return actions, t
+
+
+def summarise(game, record, objects, technologies):
+    actions, length = read_actions(record)
+    players = {}
+    for team_no, team in enumerate(game["teams"]):
+        for p in team:
+            if p.get("slot") is None:
+                return None
+            players[p["slot"] + 1] = {"id": p["id"], "name": p["name"], "civ": p["civ"], "team": team_no, "won": p["won"]}
+    buckets = int(length // BUCKET_MS) + 1
+    st = {pid: {
+        "actions": 0, "tech": {}, "units": collections.Counter(), "buildings": collections.Counter(),
+        "villagers": 0, "military": 0, "firstMilitary": None, "firstMilitaryUnit": None,
+        "firstCastle": None, "castles": 0, "towers": 0, "townCenters": 0, "walls": 0, "farms": 0,
+        "techs": 0, "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
+        "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
+        "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
+        "moves": [], "placed": [],
+        "tcQueue": [],
+        "timeline": {"villagers": [0] * buckets, "military": [0] * buckets, "buildings": [0] * buckets,
+                     "techs": [0] * buckets, "apm": [0] * buckets},
+    } for pid in players}
+
+    for ms, name, a in actions:
+        pid = a.get("player_id")
+        if pid not in st:
+            continue
+        s = st[pid]
+        b = int(ms // BUCKET_MS)
+        if name != "GAME":
+            s["actions"] += 1
+            s["timeline"]["apm"][b] += 1
+        if name in ("MOVE", "ORDER", "PATROL", "DE_ATTACK_MOVE") and a.get("x") is not None and a["x"] >= 0:
+            s["moves"].append((ms, a["x"], a["y"], a.get("object_ids") or []))
+        if name == "DE_QUEUE":
+            uid, n = a["unit_id"], max(1, a.get("amount") or 1)
+            s["units"][objects.get(uid, str(uid))] += n
+            if uid in VILLAGER:
+                s["villagers"] += n
+                s["timeline"]["villagers"][b] += n
+                s["firstVillager"] = s["firstVillager"] if s["firstVillager"] is not None else ms
+                if "feudal" not in s["tech"]:
+                    s["tcQueue"].append((ms, n * VILL_MS))
+            elif uid not in NOT_MILITARY:
+                s["military"] += n
+                s["timeline"]["military"][b] += n
+                if s["firstMilitary"] is None:
+                    s["firstMilitary"], s["firstMilitaryUnit"] = ms, objects.get(uid, str(uid))
+        elif name == "BUILD":
+            bid = a["building_id"]
+            s["builders"].update(a.get("object_ids") or [])
+            s["placed"].append((ms, a["x"], a["y"], bid))
+            if ms < 8 * 60000:
+                s["early"].append((a["x"], a["y"]))
+            if bid in TOWN_CENTERS and s["tcPos"] is None:
+                s["tcPos"] = (a["x"], a["y"])
+            s["buildings"][objects.get(bid, str(bid))] += 1
+            s["timeline"]["buildings"][b] += 1
+            if bid in CASTLES:
+                s["castles"] += 1
+                s["firstCastle"] = s["firstCastle"] if s["firstCastle"] is not None else ms
+            elif bid in TOWERS:
+                s["towers"] += 1
+            elif bid in TOWN_CENTERS:
+                s["townCenters"] += 1
+                s["firstTc"] = s["firstTc"] if s["firstTc"] is not None else ms
+            elif bid == 50:
+                s["farms"] += 1
+        elif name == "RESEARCH":
+            tid = a["technology_id"]
+            s["techs"] += 1
+            s["timeline"]["techs"][b] += 1
+            key = TECHS.get(tid)
+            if key == "loom" and "feudal" not in s["tech"] and "loom" not in s["tech"]:
+                s["tcQueue"].append((ms, LOOM_MS))
+            if key and key not in s["tech"]:
+                s["tech"][key] = ms
+        elif name == "WALL":
+            s["walls"] += 1
+            s["builders"].update(a.get("object_ids") or [])
+            tiles = max(abs(a["x_end"] - a["x"]), abs(a["y_end"] - a["y"])) + 1
+            if a.get("building_id") == 117:
+                s["stone"] += tiles
+            else:
+                s["palisade"] += tiles
+        elif name == "SELL":
+            s["sold"] += a.get("amount", 1)
+        elif name == "BUY":
+            s["bought"] += a.get("amount", 1)
+        elif name == "DE_TRIBUTE":
+            total = sum(a.get(k, 0) for k in ("food", "wood", "stone", "gold"))
+            target = a.get("target_player_id")
+            target = target[0] if isinstance(target, (bytes, bytearray)) else target
+            if total > 0:
+                s["tributeSent"] += total
+                s["tributeTo"][target] += total
+        elif name == "FLARE":
+            s["flares"] += 1
+        elif name == "DELETE":
+            s["deletes"] += 1
+            s["deleted"].extend(a.get("object_ids") or [])
+        elif name == "RESIGN":
+            s["resign"] = s["resign"] if s["resign"] is not None else ms
+
+    # Base of each player: first Town Center placed (nomad), else the middle of buildings placed
+    # in the first 8 minutes. Used for attacks, forward buildings and nomad TC spots.
+    def median(xs):
+        xs = sorted(xs)
+        return xs[len(xs) // 2] if xs else None
+    base = {}
+    for pid in players:
+        s = st[pid]
+        if s["tcPos"] and s["firstTc"] is not None and s["firstTc"] < 5 * 60000:
+            base[pid] = s["tcPos"]
+        elif s["early"]:
+            base[pid] = (median([p[0] for p in s["early"]]), median([p[1] for p in s["early"]]))
+    dist = lambda a, b: ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+    enemies = {pid: [q for q in players if players[q]["team"] != players[pid]["team"] and q in base] for pid in players}
+    allies = {pid: [q for q in players if players[q]["team"] == players[pid]["team"] and q != pid and q in base] for pid in players}
+
+    def near_enemy(pid, x, y):
+        own = base.get(pid)
+        for q in enemies[pid]:
+            d = dist((x, y), base[q])
+            if d <= NEAR and (own is None or d < dist((x, y), own)):
+                return True
+        return False
+
+    out_players = []
+    for pid, info in sorted(players.items()):
+        s = st[pid]
+        feudal = s["tech"].get("feudal")
+        # Dark Age idle TC time, only when the TC was there from the start (villager queued in the
+        # first 30 s, before any TC was placed). The TC queue is replayed: each villager takes 25 s,
+        # Loom 25 s; whenever the queue is empty before the next click, the TC stands idle.
+        # Ends at the Feudal click. Cancelled villagers are not in the replay, so idle can be a bit low.
+        idle = None
+        started_with_tc = s["firstVillager"] is not None and s["firstVillager"] < 30_000 and (s["firstTc"] is None or s["firstTc"] > s["firstVillager"])
+        if feudal and started_with_tc:
+            idle, busy_until = 0, 0
+            for ms, dur in sorted(s["tcQueue"]):
+                if ms >= feudal:
+                    break
+                idle += max(0, ms - busy_until)
+                busy_until = max(busy_until, ms) + dur
+            idle += max(0, feudal - busy_until)
+        # Army moves near an enemy base: 3+ units that never built anything (so not villagers).
+        attacks = [ms for ms, x, y, ids in s["moves"] if len([i for i in ids if i not in s["builders"]]) >= ARMY and near_enemy(pid, x, y)]
+        forward = [p for p in s["placed"] if p[3] not in (50,) and near_enemy(pid, p[1], p[2])]
+        # Nomad start: no starting TC, the player placed one. How close was it to enemies?
+        nomad = s["firstTc"] is not None and not started_with_tc
+        tc_enemy = tc_ally = None
+        if nomad and s["tcPos"]:
+            de = [dist(s["tcPos"], st[q]["tcPos"]) for q in players if players[q]["team"] != info["team"] and st[q]["tcPos"]]
+            da = [dist(s["tcPos"], st[q]["tcPos"]) for q in players if players[q]["team"] == info["team"] and q != pid and st[q]["tcPos"]]
+            tc_enemy = round(min(de)) if de else None
+            tc_ally = round(min(da)) if da else None
+        tl = s["timeline"]
+        cum = lambda xs: [sum(xs[: i + 1]) for i in range(len(xs))]
+        out_players.append({
+            **info, "pid": pid,
+            "apm": round(s["actions"] / (length / 60000)) if length else 0,
+            **{k: s["tech"].get(k) for k in TECHS.values()},
+            "darkIdle": idle,
+            "villagers": s["villagers"], "military": s["military"],
+            "firstMilitary": s["firstMilitary"], "firstMilitaryUnit": s["firstMilitaryUnit"],
+            "firstCastle": s["firstCastle"], "castles": s["castles"], "towers": s["towers"],
+            "townCenters": s["townCenters"], "walls": s["walls"], "farms": s["farms"], "techs": s["techs"],
+            "sold": s["sold"], "bought": s["bought"], "tributeSent": round(s["tributeSent"]),
+            "tributeTo": {players[k]["name"]: round(v) for k, v in s["tributeTo"].items() if k in players},
+            "flares": s["flares"], "deletes": s["deletes"], "resign": s["resign"],
+            "deletedVillagers": len(set(s["deleted"]) & s["builders"]),
+            "palisade": s["palisade"], "stone": s["stone"],
+            "attacks": len(attacks), "firstAttack": attacks[0] if attacks else None, "forward": len(forward),
+            "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
+            "tcEnemy": tc_enemy, "tcAlly": tc_ally,
+            "units": dict(s["units"].most_common(12)),
+            "buildings": dict(s["buildings"].most_common(12)),
+            "timeline": {
+                "villagers": cum(tl["villagers"]), "military": cum(tl["military"]),
+                "buildings": cum(tl["buildings"]), "techs": cum(tl["techs"]),
+                "apm": [round(x / 5) for x in tl["apm"]],
+            },
+        })
+    return {"id": game["id"], "version": VERSION, "length": length, "bucketMs": BUCKET_MS, "players": out_players}
+
+
+SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loom", "wheelbarrow", "handCart",
+         "doubleBit", "horseCollar", "darkIdle", "villagers", "military", "firstMilitary", "firstMilitaryUnit",
+         "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
+         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly"]
+
+
+def short(summary):
+    """Compact version for data/replays.json: the fields season facts need, plus the top unit."""
+    return {"id": summary["id"], "length": summary["length"], "players": [
+        {**{k: p.get(k) for k in SHORT}, "topUnit": max(p["units"].items(), key=lambda kv: kv[1], default=(None, 0))}
+        for p in summary["players"]]}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0, help="parse at most N new games")
+    ap.add_argument("--cache", help="folder to keep downloaded replays in (not in the repository)")
+    args = ap.parse_args()
+    objects, technologies = names()
+    games = json.loads(GAMES.read_text(encoding="utf-8"))["games"]
+    size = CONFIG.get("teamSize", 4)
+    OUT_DIR.mkdir(exist_ok=True)
+    index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {"games": {}, "missing": {}}
+    done = 0
+    for g in sorted(games, key=lambda g: g["started"], reverse=True):
+        if len(g["teams"]) != 2 or any(len(t) != size for t in g["teams"]):
+            continue
+        key = str(g["id"])
+        path = OUT_DIR / f"{key}.json"
+        if path.exists() and key in index["games"]:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if old.get("version") == VERSION:
+                continue
+        if index["missing"].get(key, 0) >= 3:
+            continue  # tried three times, no replay
+        cached = pathlib.Path(args.cache) / f"{key}.aoe2record" if args.cache else None
+        if cached and cached.exists():
+            record = cached.read_bytes()
+        else:
+            record = download(g["id"], [p["id"] for t in g["teams"] for p in t])
+            if record and cached:
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                cached.write_bytes(record)
+        if record is None:
+            if key in index["games"]:
+                print(f"{key}: replay not available now, keeping old stats")
+                continue
+            index["missing"][key] = index["missing"].get(key, 0) + 1
+            print(f"{key}: no replay")
+            continue
+        summary = summarise(g, record, objects, technologies)
+        if summary is None:
+            print(f"{key}: no slot data")
+            continue
+        path.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        index["games"][key] = short(summary)
+        index["missing"].pop(key, None)
+        done += 1
+        print(f"{key}: ok ({round(summary['length'] / 60000)} min)", flush=True)
+        if args.limit and done >= args.limit:
+            break
+        time.sleep(3)  # be gentle with the replay server
+    before = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
+    after = json.dumps({**index, "built": None}, ensure_ascii=False, separators=(",", ":"))
+    if before and json.dumps({**json.loads(before), "built": None}, ensure_ascii=False, separators=(",", ":")) == after:
+        print("nothing new")
+        return
+    index["built"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    INDEX.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"parsed {done} new games, {len(index['games'])} in total")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

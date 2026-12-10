@@ -1,8 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261210213500';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210213500';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210213500';
-import { expectedWin } from './split.js?v=20261210213500';
-import { renderProfile } from './profile.js?v=20261210213500';
+import { computeLadder } from './ladder.js?v=20261210235615';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210235615';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210235615';
+import { expectedWin } from './split.js?v=20261210235615';
+import { renderProfile } from './profile.js?v=20261210235615';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261210235615';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -34,6 +35,8 @@ let lastRanks = null;       // nickname -> rank on the previous render (to flash
 let openRow = null;
 let openProfile = null;   // nickname whose profile is shown
 let lastCounted = [];
+let openGame = null;      // match id whose detail page is shown
+let byProfileAll = new Map();
 let showInactive = false;
 let ladder = { table: [], players: [] }; // latest result, shared with the splitter
 
@@ -47,7 +50,7 @@ async function getJSON(url) {
 function slim(m) {
   return {
     id: m.matchId, started: m.started, finished: m.finished, name: m.name, map: m.mapName,
-    teams: m.teams.map((t) => t.players.map((p) => ({ id: p.profileId, name: p.name, civ: p.civName, civKey: p.civ, won: p.won }))),
+    teams: m.teams.map((t) => t.players.map((p) => ({ id: p.profileId, name: p.name, civ: p.civName, civKey: p.civ, won: p.won, slot: p.slot, color: p.colorHex }))),
   };
 }
 
@@ -108,6 +111,7 @@ function render() {
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
   ladder = { table, players };
   lastCounted = counted;
+  loadReplayIndex().then((idx) => renderGossip($('#gossip'), countedReplays(idx), byProfileAll, H()));
   renderOfficial();
   refreshSplitter();
   if (openProfile) showProfile(openProfile, false);
@@ -253,7 +257,7 @@ function renderBattles(list) {
           <span class="${r.nickname ? cls(r.change) : ''}">${r.nickname ? signed(r.change, 1) : 'guest'}</span></li>`).join('')}</ul></div>`;
     };
     return `<article class="battle" style="animation-delay:${i * 60}ms">
-      <header><b>${esc(g.map || 'Unknown map')}</b><span>${esc(g.name)} · ${dateFmt.format(new Date(g.started))}</span></header>
+      <header><b>${esc(g.map || 'Unknown map')}</b><span>${esc(g.name)} · ${dateFmt.format(new Date(g.started))} · <a class="gd" href="#game=${g.id}">Game stats →</a></span></header>
       <div class="sides">${side(0)}<span class="vs">vs</span>${side(1)}</div></article>`;
   }).join('') || '<p class="sub">No battles yet.</p>';
 }
@@ -293,17 +297,65 @@ function showProfile(nick, scroll = true) {
   openProfile = nick;
   document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
-  renderProfile($('#profile'), s, lastCounted, { esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar });
+  openGame = null;
+  renderProfile($('#profile'), s, lastCounted, H());
+  loadReplayIndex().then((idx) => { if (openProfile === nick) fillReplayBox(nick, countedReplays(idx)); });
   document.title = `${nick} · AoE Balkan Ladder`;
   if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
   return true;
 }
 
+const H = () => ({ esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar });
+// Replay stats only of games that count for the ladder (same games as everywhere else).
+const countedReplays = (idx) => {
+  const ids = new Set(lastCounted.map((g) => String(g.id)));
+  return { ...idx, games: Object.fromEntries(Object.entries(idx.games || {}).filter(([id]) => ids.has(id))) };
+};
+
+// Replay averages on a profile (filled when data/replays.json has loaded).
+function fillReplayBox(nick, idx) {
+  const box = document.getElementById('prof-replay');
+  if (!box) return;
+  const s = playerReplayStats(nick, idx, byProfileAll);
+  if (!s) { box.innerHTML = ''; return; }
+  const mm = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
+  const f = (label, v, note = '') => `<div class="rstat"><span>${label}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
+  box.innerHTML = `<h2 class="section-title">From the Replays</h2>
+    <p class="sub">Averages over ${s.games} games with a replay. Times are in-game time of the click.</p>
+    <div class="rstats">
+      ${f('Feudal Age', mm(s.feudal))}${f('Castle Age', mm(s.castle))}${f('Imperial Age', mm(s.imperial))}
+      ${f('Dark Age idle TC', mm(s.darkIdle), s.idleGames ? `${s.idleGames} games with a starting TC` : 'no games with a starting TC')}
+      ${f('First military unit', mm(s.firstMilitary))}${f('First army at enemy', mm(s.firstAttack))}
+      ${f('Double-Bit Axe', mm(s.doubleBit))}${f('Horse Collar', mm(s.horseCollar))}${f('Wheelbarrow', mm(s.wheelbarrow), s.noWheelbarrow ? `skipped in ${s.noWheelbarrow} games` : '')}
+      ${f('Attacks / game', s.attacks?.toFixed(1) ?? '–', 'army moves into enemy bases')}${f('Wall tiles / game', s.walls != null ? Math.round(s.walls) : '–')}
+      ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? `${Math.round(s.tcEnemy ?? 0)} tiles from an enemy TC · ${s.nomadGames} games` : 'no nomad games')}
+      ${f('Villagers deleted / game', s.deletedVillagers?.toFixed(1) ?? '–')}
+      ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', s.castles?.toFixed(1) ?? '–')}
+      ${f('Flares / game', s.flares?.toFixed(1) ?? '–')}${f('Market trades / game', s.market?.toFixed(0) ?? '–')}
+      ${f('Tribute sent / game', s.tribute != null ? Math.round(s.tribute).toLocaleString('en') : '–')}
+      ${f('Biggest unit spam', s.bestSpam ? `${s.bestSpam.n}` : '–', s.bestSpam ? `<a href="#game=${s.bestSpam.gameId}">${esc(s.bestSpam.unit)}</a>` : '')}
+    </div>`;
+}
+
+function showGame(id) {
+  const game = games.get(id);
+  if (!game) return false;
+  openGame = id; openProfile = null;
+  document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'game'; });
+  document.title = `${game.map || 'Game'} · AoE Balkan Ladder`;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  renderGame($('#game'), game, lastCounted.find((g) => g.id === id), byProfileAll, H());
+  return true;
+}
+
 function route() {
+  const gm = location.hash.match(/^#game=(\d+)$/);
+  if (gm && showGame(Number(gm[1]))) return;
   const p = location.hash.match(/^#player=(.+)$/);
   if (p && showProfile(decodeURIComponent(p[1]))) return;
-  if (openProfile) {
-    openProfile = null;
+  if (openProfile || openGame) {
+    openProfile = null; openGame = null;
     document.title = 'AoE Balkan Ladder · AoE II Community Rankings';
     showTab(location.hash.startsWith('#split') ? 'splitter' : 'ranking');
   }
@@ -341,7 +393,7 @@ for (const btn of document.querySelectorAll('.tab')) {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
     if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
-    openProfile = null;
+    openProfile = null; openGame = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
   });
@@ -460,6 +512,7 @@ async function main() {
   const snap = await getJSON('data/games.json').catch(() => ({ games: [] }));
   for (const g of snap.games) games.set(g.id, g);
   avatarByNick = new Map(players.filter((p) => p.avatar).map((p) => [p.nickname, p.avatar]));
+  for (const p of players) for (const id of p.profileIds) byProfileAll.set(id, p.nickname);
   renderSeasonLine();
   if (location.hash.startsWith('#split')) showTab('splitter');
   if (location.hash === '#official') showTab('official');

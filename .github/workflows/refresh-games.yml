@@ -1,7 +1,8 @@
 name: Refresh data
 
 # Hourly: download the season's Balkan lobby games again (data/games.json).
-# Daily: also refresh players' current official elos (data/players.json).
+# Hourly: also download replays of new games and save their stats (data/replays*, needs mgz).
+# Daily: also refresh players' current official elos and pictures (data/players.json).
 # Commits only when something changed; GitHub Pages then republishes the site.
 on:
   schedule:
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +36,13 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
         run: python tools/build_snapshot.py
 
+      - name: Replay stats of new games
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
+        continue-on-error: true   # a game patch can break the replay reader; the ladder must still update
+        run: |
+          pip install --quiet mgz
+          python tools/replay_stats.py
+
       - name: Commit if changed
         run: |
           # games.json always gets a new build time: undo it when the games themselves are the same.
@@ -48,13 +56,13 @@ jobs:
             changes=$(git diff -U0 -- data/players.json | grep -E '^[+-] ' | grep -vc 'elosUpdated' || true)
             [ "$changes" = "0" ] && git checkout -- data/players.json
           fi
-          if git diff --quiet; then
+          if [ -z "$(git status --porcelain -- data)" ]; then
             echo "Nothing new."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/games.json data/players.json
-          git commit -m "Refresh data (games / official elos)"
+          git add data/games.json data/players.json data/replays.json data/replays
+          git commit -m "Refresh data (games / official elos / replay stats)"
           git pull --rebase
           git push

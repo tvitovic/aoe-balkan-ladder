@@ -106,11 +106,13 @@ export function renderProfile(el, s, counted, h) {
       ${table('Opponents', st.foes, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, 'No opponents from the ladder yet.')}
     </div>
 
+    <div id="prof-replay"></div>
+
     <h2 class="section-title">Game History</h2>
     ${st.games.length ? `<div class="hist">${st.games.map(({ g, me, team, opp, after }) => `
       <div class="hrow ${me.won ? 'won' : 'lost'}">
         <span class="pip ${me.won ? 'W' : 'L'}">${me.won ? 'W' : 'L'}</span>
-        <span class="h-when">${dateFmt.format(new Date(g.started))}<small>${esc(g.map || '')}</small></span>
+        <a class="h-when" href="#game=${g.id}" title="Game stats">${dateFmt.format(new Date(g.started))}<small>${esc(g.map || '')}</small></a>
         <span class="h-teams"><span class="h-mates">${names([me, ...team], me)}</span><span class="vs">vs</span><span class="h-foes">${names(opp)}</span></span>
         <span class="h-change ${cls(me.change)}">${signed(me.change, 1)}<small>${r0(after)}</small></span>
       </div>`).join('')}</div>` : '<p class="sub">No games this season yet.</p>'}
