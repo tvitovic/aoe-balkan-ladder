@@ -1,7 +1,7 @@
-import { computeLadder } from './ladder.js?v=20261209220832';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261209220832';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261209220832';
-import { expectedWin } from './split.js?v=20261209220832';
+import { computeLadder } from './ladder.js?v=20261210171559';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210171559';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210171559';
+import { expectedWin } from './split.js?v=20261210171559';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;

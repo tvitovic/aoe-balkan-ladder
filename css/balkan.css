@@ -1,0 +1,108 @@
+/* aoebalkan.com look: night background, amber gold, Inter for small text,
+   top menu like the community site. Loaded after style.css; the parchment panels stay. */
+:root {
+  --gold: #f5a623;
+  --gold-hi: #ffd060;
+  --gold-lo: #c47a0a;
+  --stone: #0c0a07;
+  --night-card: #161210;
+  --night-text: #e4d9c4;
+  --night-muted: #8a7f6e;
+  --night-border: rgba(245, 166, 35, .18);
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(245, 140, 30, .16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgba(232, 68, 32, .08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #0c0a07;
+  background-attachment: fixed;
+}
+
+/* ---------- Top menu: copy of the aoebalkan.com site header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 1000; background: rgba(10, 8, 6, .96);
+  border-bottom: 1px solid var(--night-border); backdrop-filter: blur(12px); padding: .75rem 0;
+  font-family: var(--sans); font-size: 16px; line-height: 1.6; color: var(--night-text);
+}
+.site-header nav { position: static; }
+.site-header .container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+.nav-wrapper { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.site-header .logo { flex-shrink: 0; transition: opacity .2s; display: block; }
+.site-header .logo:hover { opacity: .85; }
+.site-header .logo img { height: 52px; width: auto; display: block; }
+.nav-menu { display: flex; list-style: none; gap: .25rem; align-items: center; margin: 0; padding: 0; }
+.nav-menu a {
+  display: block; padding: .45rem .85rem; color: var(--night-muted); font-size: .85rem; font-weight: 500;
+  letter-spacing: .03em; text-transform: uppercase; border-radius: 4px; text-decoration: none;
+  transition: color .2s, background .2s;
+}
+.nav-menu a:hover { color: var(--gold); background: rgba(245, 166, 35, .2); }
+.nav-menu a.active { color: var(--gold); font-weight: 700; }
+.language-switcher { display: flex; gap: .25rem; }
+.language-switcher a {
+  padding: .3rem .65rem; border-radius: 4px; font-size: .75rem; font-weight: 600; letter-spacing: .05em;
+  color: var(--night-muted); border: 1px solid transparent; text-decoration: none; transition: .2s;
+}
+.language-switcher a.active { color: var(--gold); border-color: var(--night-border); background: rgba(245, 166, 35, .2); }
+.language-switcher a:hover { color: var(--gold); background: rgba(245, 166, 35, .2); }
+.mobile-menu-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.mobile-menu-toggle span { display: block; width: 24px; height: 2px; background: var(--night-muted); border-radius: 2px; transition: background .2s; }
+.mobile-menu-toggle:hover span { background: var(--gold); }
+@media (max-width: 768px) {
+  .nav-menu { display: none; }
+  .mobile-menu-toggle { display: flex; }
+  .nav-menu.is-open {
+    display: flex !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(10, 8, 6, .98); backdrop-filter: blur(12px); border-bottom: 2px solid var(--night-border);
+    padding: .5rem 0 1rem; z-index: 999; animation: mobileMenuIn .18s ease;
+  }
+  .nav-menu.is-open li { width: 100%; }
+  .nav-menu.is-open a { padding: .85rem 1.5rem; font-size: .95rem; border-radius: 0; border-bottom: 1px solid rgba(245, 166, 35, .06); }
+  .nav-menu.is-open li:last-child a { border-bottom: none; }
+  .mobile-menu-toggle span { transition: transform .25s, opacity .25s; }
+  .mobile-menu-toggle.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .mobile-menu-toggle.is-open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .mobile-menu-toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
+@keyframes mobileMenuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Hero ---------- */
+.hero { padding-top: 38px; }
+.eyebrow { color: var(--gold); font-family: var(--sans); font-weight: 600; letter-spacing: .28em; font-size: 11.5px; }
+h1 {
+  background: linear-gradient(180deg, #fff1c4 0%, var(--gold-hi) 30%, var(--gold) 60%, var(--gold-lo) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .8)) drop-shadow(0 0 26px rgba(245, 166, 35, .3));
+}
+.tagline { color: var(--night-muted); font-family: var(--sans); font-style: normal; font-size: 15px; }
+
+/* ---------- Tabs: dark like their buttons, active one joins the parchment ---------- */
+.tab {
+  font-size: 14px; color: var(--night-text);
+  background: linear-gradient(180deg, #26211a, var(--night-card));
+  border-color: var(--night-border); box-shadow: none;
+}
+.tab:hover { color: var(--gold-hi); border-color: rgba(245, 166, 35, .5); }
+.tab.active { color: var(--blood); border-color: var(--gold); }
+
+/* ---------- Parchment panel framed in dark iron and amber ---------- */
+.panel {
+  box-shadow:
+    0 0 0 6px var(--night-card), 0 0 0 7px rgba(245, 166, 35, .55),
+    inset 0 0 60px rgba(110, 70, 20, .45),
+    0 0 50px rgba(245, 140, 30, .12),
+    0 24px 60px rgba(0, 0, 0, .8);
+}
+
+/* Small labels and numbers in Inter, like the community site */
+.ladder th { font-family: var(--sans); font-weight: 600; font-size: 11.5px; letter-spacing: .1em; }
+.stat .label { font-family: var(--sans); font-weight: 600; color: var(--gold-lo); }
+.live, .switch { font-family: var(--sans); }
+
+/* ---------- Footer ---------- */
+footer { color: var(--night-muted); font-family: var(--sans); font-size: 12.5px; border-top: 1px solid var(--night-border); margin-top: 10px; padding-top: 22px; }
+footer a { color: var(--gold); }
+
