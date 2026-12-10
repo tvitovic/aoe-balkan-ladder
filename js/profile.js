@@ -33,36 +33,40 @@ function pick(list, min, better) {
   return ok.length ? ok.reduce((a, b) => (better(b, a) ? b : a)) : null;
 }
 const rate = (e) => e.wins / e.games;
+const sortBy = (list, k) => [...list].sort((a, b) => (k === 'name' ? a.key.localeCompare(b.key)
+  : (k === 'rate' ? rate(b) - rate(a) : b[k] - a[k]) || b.change - a.change || b.games - a.games));
 
 export function renderProfile(el, s, counted, h) {
-  const { esc, civIcon, dateFmt, sparkline, signed, cls, r0 } = h;
+  const { esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar } = h;
   const st = playerStats(s.nickname, counted);
   const games = s.wins + s.losses;
   const pct = (e) => `${Math.round(100 * rate(e))}%`;
   const bar = (e) => `<span class="wbar"><i style="width:${Math.round(100 * rate(e))}%"></i></span>`;
   const plink = (n) => `<a class="plink" href="#player=${encodeURIComponent(n)}">${esc(n)}</a>`;
 
-  const MIN = 3;
-  const bestMap = pick(st.maps, MIN, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && a.games > b.games));
-  const favCiv = st.civs[0];
-  const bestCiv = pick(st.civs, MIN, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && a.games > b.games));
-  const partner = pick(st.mates, MIN, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && a.games > b.games));
-  const nemesis = pick(st.foes, MIN, (a, b) => rate(a) < rate(b) || (rate(a) === rate(b) && a.games > b.games));
-  const card = (label, value, note) => `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+  // Best = most rating points won, worst = most points lost.
+  const top = (list) => { const e = list.reduce((a, b) => (b.change > (a?.change ?? -Infinity) ? b : a), null); return e && e.change > 0 ? e : null; };
+  const low = (list) => { const e = list.reduce((a, b) => (b.change < (a?.change ?? Infinity) ? b : a), null); return e && e.change < 0 ? e : null; };
+  const rec = (e) => `${signed(e.change, 0)} pts · ${e.wins}–${e.games - e.wins} in ${e.games}`;
+  const card = (label, value, note, extra = '') => `<div class="stat ${extra}"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
 
-  const table = (title, list, nameCell, empty) => `
-    <div class="pbox"><h3>${title}</h3>
-      ${list.length ? `<table class="ptable"><thead><tr><th></th><th>Games</th><th>W–L</th><th>Win %</th><th>Pts</th></tr></thead><tbody>
-      ${list.map((e) => `<tr><td class="pt-name">${nameCell(e)}</td><td>${e.games}</td><td>${e.wins}–${e.games - e.wins}</td>
-        <td class="pt-rate">${bar(e)}${pct(e)}</td><td class="${cls(e.change)}">${signed(e.change, 0)}</td></tr>`).join('')}
-      </tbody></table>` : `<p class="sub">${empty}</p>`}
+  const tables = [];
+  const table = (title, list, nameCell, empty) => {
+    const id = tables.push({ list, nameCell }) - 1;
+    return `<div class="pbox"><h3>${title}</h3>
+      ${list.length ? `<div class="pscroll"><table class="ptable" data-t="${id}"><thead><tr><th data-k="name">${title.replace(/s$/, '')}</th>
+        <th data-k="games">Games</th><th data-k="wins">W–L</th><th data-k="rate">Win %</th><th data-k="change" class="sorted">Pts ▾</th></tr></thead>
+        <tbody>${rowsHtml(sortBy(list, 'change'), nameCell)}</tbody></table></div>` : `<p class="sub">${empty}</p>`}
     </div>`;
-
-  const names = (rows) => rows.map((r) => `<span class="${r.nickname ? '' : 'guest'}">${civIcon(r.civKey, r.civ)}${r.nickname ? plink(r.nickname) : esc(r.name)}</span>`).join('');
+  };
+  const rowsHtml = (list, nameCell) => list.map((e) => `<tr><td class="pt-name">${nameCell(e)}</td><td>${e.games}</td><td>${e.wins}–${e.games - e.wins}</td>
+    <td class="pt-rate">${bar(e)}${pct(e)}</td><td class="${cls(e.change)}">${signed(e.change, 0)}</td></tr>`).join('');
+  const names = (rows, me) => rows.map((r) => `<span class="${r === me ? 'me' : r.nickname ? '' : 'guest'}" title="${esc((r.nickname || r.name) + ' · ' + (r.civ || ''))}">${civIcon(r.civKey, r.civ)}<span class="nm">${r.nickname ? plink(r.nickname) : esc(r.name)}</span></span>`).join('');
 
   el.innerHTML = `
     <div class="panel-head">
       <div class="prof-title">
+        ${avatar(s.nickname, 'big')}
         <span class="rank-badge">${s.rank}</span>
         <div><h2>${esc(s.nickname)}</h2><p class="sub">${esc(s.player.inGameName || '')} · rank ${s.rank} · ${games} games this season</p></div>
       </div>
@@ -82,18 +86,24 @@ export function renderProfile(el, s, counted, h) {
     </div>
     ${sparkline(s.history, s.start)}
 
-    <div class="stats">
-      ${card('Best map', bestMap ? esc(bestMap.key) : '–', bestMap ? `${pct(bestMap)} of ${bestMap.games} games` : `needs ${MIN}+ games on a map`)}
-      ${card('Favourite civ', favCiv ? `${civIcon(favCiv.civKey, favCiv.key)} ${esc(favCiv.key)}` : '–', favCiv ? `${favCiv.games} games${bestCiv && bestCiv !== favCiv ? ` · best: ${esc(bestCiv.key)} ${pct(bestCiv)}` : ` · ${pct(favCiv)} won`}` : '')}
-      ${card('Best partner', partner ? plink(partner.key) : '–', partner ? `${pct(partner)} won together in ${partner.games}` : `needs ${MIN}+ games together`)}
-      ${card('Nemesis', nemesis ? plink(nemesis.key) : '–', nemesis ? `${pct(nemesis)} won against in ${nemesis.games}` : `needs ${MIN}+ games against`)}
+    <div class="stats pstats">
+      ${[
+        ['Best map', top(st.maps), (e) => esc(e.key)],
+        ['Best civ', top(st.civs), (e) => `${civIcon(e.civKey, e.key)}${esc(e.key)}`],
+        ['Best partner', top(st.mates), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
+        ['Favourite victim', top(st.foes), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
+        ['Worst map', low(st.maps), (e) => esc(e.key)],
+        ['Worst civ', low(st.civs), (e) => `${civIcon(e.civKey, e.key)}${esc(e.key)}`],
+        ['Worst partner', low(st.mates), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
+        ['Nemesis', low(st.foes), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
+      ].map(([label, e, name]) => card(label, e ? name(e) : '–', e ? rec(e) : 'none yet', label.startsWith('Worst') || label === 'Nemesis' ? 'bad' : '')).join('')}
     </div>
 
     <div class="pgrid">
       ${table('Maps', st.maps, (e) => esc(e.key), 'No games yet.')}
       ${table('Civilizations', st.civs, (e) => `<span class="who">${civIcon(e.civKey, e.key)}${esc(e.key)}</span>`, 'No games yet.')}
-      ${table('Teammates', st.mates, (e) => plink(e.key), 'No teammates from the ladder yet.')}
-      ${table('Opponents', st.foes, (e) => plink(e.key), 'No opponents from the ladder yet.')}
+      ${table('Teammates', st.mates, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, 'No teammates from the ladder yet.')}
+      ${table('Opponents', st.foes, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, 'No opponents from the ladder yet.')}
     </div>
 
     <h2 class="section-title">Game History</h2>
@@ -101,9 +111,15 @@ export function renderProfile(el, s, counted, h) {
       <div class="hrow ${me.won ? 'won' : 'lost'}">
         <span class="pip ${me.won ? 'W' : 'L'}">${me.won ? 'W' : 'L'}</span>
         <span class="h-when">${dateFmt.format(new Date(g.started))}<small>${esc(g.map || '')}</small></span>
-        <span class="h-civ who">${civIcon(me.civKey, me.civ)}${esc(me.civ || '')}</span>
-        <span class="h-teams"><span class="h-mates">${names(team)}</span><span class="vs">vs</span><span class="h-foes">${names(opp)}</span></span>
+        <span class="h-teams"><span class="h-mates">${names([me, ...team], me)}</span><span class="vs">vs</span><span class="h-foes">${names(opp)}</span></span>
         <span class="h-change ${cls(me.change)}">${signed(me.change, 1)}<small>${r0(after)}</small></span>
       </div>`).join('')}</div>` : '<p class="sub">No games this season yet.</p>'}
   `;
+  for (const th of el.querySelectorAll('.ptable th[data-k]')) {
+    th.addEventListener('click', () => {
+      const t = th.closest('table'), { list, nameCell } = tables[t.dataset.t], k = th.dataset.k;
+      t.querySelector('tbody').innerHTML = rowsHtml(sortBy(list, k), nameCell);
+      t.querySelectorAll('th').forEach((x) => { x.classList.toggle('sorted', x === th); x.textContent = x.textContent.replace(' ▾', '') + (x === th ? ' ▾' : ''); });
+    });
+  }
 }

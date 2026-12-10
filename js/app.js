@@ -1,8 +1,8 @@
-import { computeLadder } from './ladder.js?v=20261210203030';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210203030';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210203030';
-import { expectedWin } from './split.js?v=20261210203030';
-import { renderProfile } from './profile.js?v=20261210203030';
+import { computeLadder } from './ladder.js?v=20261210213500';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210213500';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210213500';
+import { expectedWin } from './split.js?v=20261210213500';
+import { renderProfile } from './profile.js?v=20261210213500';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -18,6 +18,12 @@ const CIV_ICONS = 'https://backend.cdn.aoe2companion.com/public/aoe2/de/civiliza
 const civIcon = (key, name) => (key || name
   ? `<img class="civ-icon" src="${CIV_ICONS}${encodeURIComponent(key || String(name).toLowerCase())}.png" alt="" title="${esc(name || key)}" loading="lazy" onerror="this.remove()">`
   : '');
+// Player picture (Steam) with the first letter underneath as fallback.
+let avatarByNick = new Map();
+const avatar = (nick, extra = '') => {
+  const url = avatarByNick.get(nick);
+  return `<span class="ava ${extra}" aria-hidden="true"><b>${esc([...String(nick).replace(/^[^\p{L}\p{N}]+/u, '')][0] || '?').toUpperCase()}</b>${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+};
 const cls = (x) => (x > 0.05 ? 'pos' : x < -0.05 ? 'neg' : '');
 const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -102,6 +108,7 @@ function render() {
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
   ladder = { table, players };
   lastCounted = counted;
+  renderOfficial();
   refreshSplitter();
   if (openProfile) showProfile(openProfile, false);
 }
@@ -138,7 +145,7 @@ function renderTable(table, prevRank) {
     const delay = firstRender ? `style="animation-delay:${Math.min(i * 35, 900)}ms"` : '';
     return `<tr class="row ${rankCls}" data-nick="${esc(s.nickname)}" ${delay} tabindex="0" aria-expanded="false">
       <td class="c-rank"><span class="rank-badge">${s.rank}</span>${move}</td>
-      <td class="c-player"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a><span class="ign">${esc(s.player.inGameName)}</span></td>
+      <td class="c-player"><div class="pwrap">${avatar(s.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a><span class="ign">${esc(s.player.inGameName)}</span></div></div></td>
       <td class="c-rating"><span class="rating" data-to="${s.rating}">${r0(shown.get(s.nickname) ?? s.start)}</span></td>
       <td class="c-num">${games}</td>
       <td class="c-wl">${s.wins}–${s.losses}</td>
@@ -225,13 +232,14 @@ function sparkline(history, start) {
   const area = `${line}L${x(history.length - 1)},${H - P}L${x(0)},${H - P}Z`;
   let len = 0;
   for (let i = 1; i < history.length; i++) len += Math.hypot(x(i) - x(i - 1), y(rs[i]) - y(rs[i - 1]));
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Rating over the season">
+  const data = esc(JSON.stringify(history.map((h) => [h.t, Math.round(h.r)])));
+  return `<div class="spark-wrap" data-pts="${data}" data-lo="${lo}" data-hi="${hi}"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Rating over the season">
     <defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1c1c" stop-opacity=".28"/><stop offset="1" stop-color="#8a1c1c" stop-opacity="0"/></linearGradient></defs>
     <line class="base" x1="${P}" x2="${W - P}" y1="${y(start)}" y2="${y(start)}"/>
     <path class="area" d="${area}"/>
     <path class="line" d="${line}" style="--len:${Math.ceil(len)}"/>
     <text x="${W - P}" y="${Math.max(12, y(start) - 4)}" text-anchor="end">start ${r0(start)}</text>
-  </svg>`;
+  </svg><span class="spark-dot" hidden></span><span class="spark-tip" hidden></span></div>`;
 }
 
 function renderBattles(list) {
@@ -255,6 +263,29 @@ function renderSeasonLine() {
   $('#season-line').textContent = `Season from ${new Date(cfg.seasonStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${players.length} players`;
 }
 
+// ---------- Official 1v1 tab: ranked by current RM 1v1 Elo ----------
+function renderOfficial() {
+  const ladderRating = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
+  const list = [...players].sort((a, b) => (b.rm1v1 ?? -1) - (a.rm1v1 ?? -1) || (b.rm1v1Max ?? -1) - (a.rm1v1Max ?? -1));
+  let rank = 0;
+  $('#official-body').innerHTML = list.map((p) => {
+    const has = p.rm1v1 != null;
+    if (has) rank++;
+    const rk = has ? rank : '–';
+    const peakGap = has && p.rm1v1Max ? p.rm1v1Max - p.rm1v1 : 0;
+    return `<tr class="row ${has && rank <= 3 ? `r${rank}` : ''}">
+      <td class="c-rank"><span class="rank-badge">${rk}</span></td>
+      <td class="c-player"><div class="pwrap">${avatar(p.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(p.nickname)}">${esc(p.nickname)}</a><span class="ign">${esc(p.inGameName)}</span></div></div></td>
+      <td class="c-rating"><span class="rating">${p.rm1v1 ?? '–'}</span></td>
+      <td class="c-rating c-peak">${p.rm1v1Max ?? '–'}${peakGap > 0 ? `<small>−${peakGap} from best</small>` : has ? '<small>at best</small>' : ''}</td>
+      <td class="c-num">${p.rm1v1Games ?? '–'}</td>
+      <td class="c-num">${ladderRating.has(p.nickname) ? r0(ladderRating.get(p.nickname)) : '–'}</td>
+    </tr>`;
+  }).join('');
+  const upd = (window.__elosUpdated || '');
+  $('#official-line').textContent = `Ranked by current RM 1v1 Elo · highest = best 1v1 Elo ever (all accounts)${upd ? ` · updated ${upd}` : ''}`;
+}
+
 // ---------- Player profile (#player=<nickname>) ----------
 function showProfile(nick, scroll = true) {
   const s = ladder.table.find((x) => x.nickname === nick);
@@ -262,7 +293,7 @@ function showProfile(nick, scroll = true) {
   openProfile = nick;
   document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
-  renderProfile($('#profile'), s, lastCounted, { esc, civIcon, dateFmt, sparkline, signed, cls, r0 });
+  renderProfile($('#profile'), s, lastCounted, { esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar });
   document.title = `${nick} · AoE Balkan Ladder`;
   if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
   return true;
@@ -278,6 +309,28 @@ function route() {
   }
 }
 
+// Hover on a rating chart: show the rating after the nearest game.
+document.addEventListener('pointermove', (e) => {
+  const wrap = e.target.closest?.('.spark-wrap');
+  for (const w of document.querySelectorAll('.spark-wrap')) if (w !== wrap) w.querySelectorAll('.spark-dot, .spark-tip').forEach((x) => { x.hidden = true; });
+  if (!wrap) return;
+  const pts = JSON.parse(wrap.dataset.pts), lo = Number(wrap.dataset.lo), hi = Number(wrap.dataset.hi);
+  const box = wrap.querySelector('svg').getBoundingClientRect();
+  const P = 8 / 600 * box.width, PY = 8 / 120 * box.height;
+  const f = Math.min(1, Math.max(0, (e.clientX - box.left - P) / (box.width - 2 * P)));
+  const i = Math.round(f * (pts.length - 1));
+  const [t, r] = pts[i];
+  const x = P + (i / (pts.length - 1)) * (box.width - 2 * P);
+  const y = box.height - PY - ((r - lo) / (hi - lo)) * (box.height - 2 * PY);
+  const dot = wrap.querySelector('.spark-dot'), tip = wrap.querySelector('.spark-tip');
+  dot.hidden = tip.hidden = false;
+  dot.style.left = `${x}px`; dot.style.top = `${y}px`;
+  const diff = i ? r - pts[i - 1][1] : 0;
+  tip.innerHTML = `<b>${r}</b>${i ? ` <span class="${cls(diff)}">${signed(diff)}</span>` : ''}<small>${i ? dateFmt.format(new Date(t)) : 'Season start'}${i ? ` · game ${i}` : ''}</small>`;
+  tip.style.left = `${Math.min(Math.max(x, 60), box.width - 60)}px`;
+  tip.style.top = `${y}px`;
+});
+
 // ---------- Tabs ----------
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
@@ -287,6 +340,7 @@ for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
     if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
+    if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
     openProfile = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
@@ -399,11 +453,16 @@ async function refresh() {
 
 async function main() {
   embers();
-  [cfg, { players }] = await Promise.all([getJSON('data/config.json'), getJSON('data/players.json')]);
+  let pdata;
+  [cfg, pdata] = await Promise.all([getJSON('data/config.json'), getJSON('data/players.json')]);
+  players = pdata.players;
+  window.__elosUpdated = pdata.elosUpdated;
   const snap = await getJSON('data/games.json').catch(() => ({ games: [] }));
   for (const g of snap.games) games.set(g.id, g);
+  avatarByNick = new Map(players.filter((p) => p.avatar).map((p) => [p.nickname, p.avatar]));
   renderSeasonLine();
   if (location.hash.startsWith('#split')) showTab('splitter');
+  if (location.hash === '#official') showTab('official');
   render();
   initSplitter(() => ladder);
   route();
