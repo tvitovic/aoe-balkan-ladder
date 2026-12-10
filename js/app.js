@@ -1,7 +1,8 @@
-import { computeLadder } from './ladder.js?v=20261210171559';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210171559';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210171559';
-import { expectedWin } from './split.js?v=20261210171559';
+import { computeLadder } from './ladder.js?v=20261210203030';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210203030';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210203030';
+import { expectedWin } from './split.js?v=20261210203030';
+import { renderProfile } from './profile.js?v=20261210203030';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -25,6 +26,8 @@ let cfg, players, games = new Map();
 let shown = new Map();      // nickname -> rating currently on screen (for count-up)
 let lastRanks = null;       // nickname -> rank on the previous render (to flash changes)
 let openRow = null;
+let openProfile = null;   // nickname whose profile is shown
+let lastCounted = [];
 let showInactive = false;
 let ladder = { table: [], players: [] }; // latest result, shared with the splitter
 
@@ -98,7 +101,9 @@ function render() {
   renderBattles(counted.slice(-8).reverse());
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
   ladder = { table, players };
+  lastCounted = counted;
   refreshSplitter();
+  if (openProfile) showProfile(openProfile, false);
 }
 
 function renderStats(table, counted) {
@@ -133,7 +138,7 @@ function renderTable(table, prevRank) {
     const delay = firstRender ? `style="animation-delay:${Math.min(i * 35, 900)}ms"` : '';
     return `<tr class="row ${rankCls}" data-nick="${esc(s.nickname)}" ${delay} tabindex="0" aria-expanded="false">
       <td class="c-rank"><span class="rank-badge">${s.rank}</span>${move}</td>
-      <td class="c-player"><span class="pname">${esc(s.nickname)}</span><span class="ign">${esc(s.player.inGameName)}</span></td>
+      <td class="c-player"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a><span class="ign">${esc(s.player.inGameName)}</span></td>
       <td class="c-rating"><span class="rating" data-to="${s.rating}">${r0(shown.get(s.nickname) ?? s.start)}</span></td>
       <td class="c-num">${games}</td>
       <td class="c-wl">${s.wins}–${s.losses}</td>
@@ -162,7 +167,7 @@ function renderTable(table, prevRank) {
 
   for (const tr of body.querySelectorAll('tr.row')) {
     const toggle = () => toggleDetail(tr, table.find((s) => s.nickname === tr.dataset.nick));
-    tr.addEventListener('click', toggle);
+    tr.addEventListener('click', (e) => { if (!e.target.closest('a')) toggle(); });
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   }
   if (openRow) {
@@ -203,7 +208,8 @@ function toggleDetail(tr, s, forceOpen = false) {
       <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
       <li><span>Last game</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
       <li><span>Profile</span><span>${links}</span></li>
-    </ul></div></td>`;
+    </ul></div>
+    <a class="open-profile" href="#player=${encodeURIComponent(s.nickname)}">Open full profile: games, maps, civs, teammates →</a></td>`;
   tr.after(d);
 }
 
@@ -235,7 +241,7 @@ function renderBattles(list) {
       const won = rows[0].won;
       return `<div class="side ${won ? 'won' : 'lost'}">
         <div class="result">${won ? 'VICTORY' : 'DEFEAT'} · ${r0(g.avg[t])}</div>
-        <ul>${rows.map((r) => `<li class="${r.nickname ? '' : 'guest'}"><span class="who">${civIcon(r.civKey, r.civ)}${esc(r.nickname || r.name)} <span class="civ">${esc(r.civ || '')}</span></span>
+        <ul>${rows.map((r) => `<li class="${r.nickname ? '' : 'guest'}"><span class="who">${civIcon(r.civKey, r.civ)}${r.nickname ? `<a class="plink" href="#player=${encodeURIComponent(r.nickname)}">${esc(r.nickname)}</a>` : esc(r.name)} <span class="civ">${esc(r.civ || '')}</span></span>
           <span class="${r.nickname ? cls(r.change) : ''}">${r.nickname ? signed(r.change, 1) : 'guest'}</span></li>`).join('')}</ul></div>`;
     };
     return `<article class="battle" style="animation-delay:${i * 60}ms">
@@ -249,6 +255,29 @@ function renderSeasonLine() {
   $('#season-line').textContent = `Season from ${new Date(cfg.seasonStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${players.length} players`;
 }
 
+// ---------- Player profile (#player=<nickname>) ----------
+function showProfile(nick, scroll = true) {
+  const s = ladder.table.find((x) => x.nickname === nick);
+  if (!s) return false;
+  openProfile = nick;
+  document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
+  renderProfile($('#profile'), s, lastCounted, { esc, civIcon, dateFmt, sparkline, signed, cls, r0 });
+  document.title = `${nick} · AoE Balkan Ladder`;
+  if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
+  return true;
+}
+
+function route() {
+  const p = location.hash.match(/^#player=(.+)$/);
+  if (p && showProfile(decodeURIComponent(p[1]))) return;
+  if (openProfile) {
+    openProfile = null;
+    document.title = 'AoE Balkan Ladder · AoE II Community Rankings';
+    showTab(location.hash.startsWith('#split') ? 'splitter' : 'ranking');
+  }
+}
+
 // ---------- Tabs ----------
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
@@ -258,6 +287,7 @@ for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
     if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
+    openProfile = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
   });
@@ -376,10 +406,12 @@ async function main() {
   if (location.hash.startsWith('#split')) showTab('splitter');
   render();
   initSplitter(() => ladder);
+  route();
   // "Split teams" links on lobby cards point to #split=<id>.
   addEventListener('hashchange', () => {
     const m = location.hash.match(/^#split=(\d+)/);
     if (m) { showTab('splitter'); openLobby(Number(m[1])); scrollTo({ top: 0, behavior: 'smooth' }); }
+    route();
   });
   $('#inactive-toggle').addEventListener('change', (e) => { showInactive = e.target.checked; lastRanks = null; render(); });
   await refresh();
