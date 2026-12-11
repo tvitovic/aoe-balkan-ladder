@@ -1,6 +1,7 @@
 name: Refresh data
 
-# Hourly: download the season's Balkan lobby games again (data/games.json).
+# Hourly (GitHub often runs it only a few times a day), and every 30 min from an external timer
+# (cron-job.org calls the workflow_dispatch API with games_only=true): download the season's Balkan lobby games again (data/games.json).
 # Hourly: also download replays of new games and save their stats (data/replays*, needs mgz).
 # Daily: also refresh players' current official elos and pictures (data/players.json).
 # Commits only when something changed; GitHub Pages then republishes the site.
@@ -9,6 +10,11 @@ on:
     - cron: "7 * * * *"    # games, minute 7 of every hour (UTC)
     - cron: "37 4 * * *"   # official elos, 04:37 UTC every day
   workflow_dispatch:        # "Run workflow" button in the Actions tab: does both
+    inputs:
+      games_only:
+        description: "Only games and replay stats (no official elos). The external timer (cron-job.org) sends true."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,7 +35,7 @@ jobs:
           python-version: "3.12"
 
       - name: Refresh official elos (daily)
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 4 * * *'
+        if: (github.event_name == 'workflow_dispatch' && !inputs.games_only) || github.event.schedule == '37 4 * * *'
         run: python tools/refresh_elos.py
 
       - name: Download games
