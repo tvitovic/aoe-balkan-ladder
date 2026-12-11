@@ -579,3 +579,22 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .gsvg .g-badge { fill: #b3121b; stroke: #fff; stroke-width: 1.4; }
 .gsvg .g-badge-n { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
 .g-when { font-size: 11.5px; opacity: .85; white-space: normal !important; display: block !important; }
+/* Player types */
+.ptypes { margin-left: 6px; font-size: 14px; white-space: nowrap; cursor: help; }
+.ptypes span + span { margin-left: 2px; }
+.ptype-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin-bottom: 18px; }
+.ptype { display: flex; gap: 10px; background: rgba(255, 250, 235, .6); border: 1px solid var(--parch-edge); border-radius: 8px; padding: 10px 12px; }
+.pt-icon { font-size: 30px; line-height: 1; }
+.ptype b { display: block; font-family: var(--display); color: var(--blood); }
+.ptype i { display: block; font-size: 13px; color: var(--ink-soft); margin: 2px 0 4px; }
+.ptype ul { margin: 0; padding-left: 16px; font-size: 13px; }
+.pt-rank { color: var(--ink-soft); font-size: 12px; }
+.crew { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.crew-card { background: rgba(255, 250, 235, .6); border: 1px solid var(--parch-edge); border-radius: 8px; padding: 10px 12px; }
+.crew-card header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.crew-card header a { font-weight: 700; font-size: 16px; }
+.crew-card header small { margin-left: auto; color: var(--ink-soft); }
+.crew-type { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; }
+.crew-type > span { font-size: 22px; line-height: 1.1; }
+.crew-type b { display: block; font-family: var(--display); color: var(--blood); font-size: 14px; }
+.crew-type i { display: block; font-size: 12.5px; color: var(--ink-soft); }

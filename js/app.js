@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261211130449';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211130449';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211130449';
-import { expectedWin } from './split.js?v=20261211130449';
-import { renderProfile } from './profile.js?v=20261211130449';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261211130449';
+import { computeLadder } from './ladder.js?v=20261211132019';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211132019';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211132019';
+import { expectedWin } from './split.js?v=20261211132019';
+import { renderProfile } from './profile.js?v=20261211132019';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211132019';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -111,7 +111,13 @@ function render() {
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
   ladder = { table, players };
   lastCounted = counted;
-  loadReplayIndex().then((idx) => renderGossip($('#gossip'), countedReplays(idx), byProfileAll, H()));
+  loadReplayIndex().then((idx) => {
+    const ci = countedReplays(idx);
+    renderGossip($('#gossip'), ci, byProfileAll, H());
+    ptypes = playerTypes(ci, byProfileAll, cfg.awardMinGames);
+    renderTable(visible, prevRank);
+    renderCrew(table);
+  });
   renderOfficial();
   refreshSplitter();
   if (openProfile) showProfile(openProfile, false);
@@ -149,7 +155,7 @@ function renderTable(table, prevRank) {
     const delay = firstRender ? `style="animation-delay:${Math.min(i * 35, 900)}ms"` : '';
     return `<tr class="row ${rankCls}" data-nick="${esc(s.nickname)}" ${delay} tabindex="0" aria-expanded="false">
       <td class="c-rank"><span class="rank-badge">${s.rank}</span>${move}</td>
-      <td class="c-player"><div class="pwrap">${avatar(s.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a><span class="ign">${esc(s.player.inGameName)}</span></div></div></td>
+      <td class="c-player"><div class="pwrap">${avatar(s.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a>${typeIcons(s.nickname)}<span class="ign">${esc(s.player.inGameName)}</span></div></div></td>
       <td class="c-rating"><span class="rating" data-to="${s.rating}">${r0(shown.get(s.nickname) ?? s.start)}</span></td>
       <td class="c-num">${games}</td>
       <td class="c-wl">${s.wins}–${s.losses}</td>
@@ -262,6 +268,25 @@ function renderBattles(list) {
   }).join('') || '<p class="sub">No battles yet.</p>';
 }
 
+// ---------- Player types ----------
+let ptypes = new Map();
+const typeIcons = (nick) => {
+  const t = ptypes.get(nick);
+  if (!t) return '';
+  return `<span class="ptypes">${t.types.map((x) => `<span title="${esc(x.title)}: ${esc(x.line)}">${x.icon}</span>`).join('')}</span>`;
+};
+const typeCard = (x) => `<div class="ptype"><span class="pt-icon">${x.icon}</span><div><b>${esc(x.title)}</b><i>${esc(x.line)}</i>
+  ${x.facts ? `<ul>${x.facts.map((f) => `<li>${esc(f.text)}${f.place ? ` <span class="pt-rank">#${f.place} of ${f.of}</span>` : ''}</li>`).join('')}</ul>` : ''}</div></div>`;
+
+function renderCrew(table) {
+  const order = table.map((s) => s.nickname).filter((n) => ptypes.has(n));
+  $('#crew-body').innerHTML = order.map((n) => {
+    const t = ptypes.get(n);
+    return `<article class="crew-card"><header>${avatar(n)}<a class="plink" href="#player=${encodeURIComponent(n)}">${esc(n)}</a><small>${t.games} games</small></header>
+      ${t.types.map((x) => `<div class="crew-type"><span>${x.icon}</span><div><b>${esc(x.title)}</b><i>${esc(x.line)}</i></div></div>`).join('')}</article>`;
+  }).join('');
+}
+
 function renderSeasonLine() {
   const w = cfg.startWeights;
   $('#season-line').textContent = `Season from ${new Date(cfg.seasonStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${players.length} players`;
@@ -320,7 +345,9 @@ function fillReplayBox(nick, idx) {
   if (!s) { box.innerHTML = ''; return; }
   const mm = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
   const f = (label, v, note = '') => `<div class="rstat"><span>${label}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
-  box.innerHTML = `<h2 class="section-title">From the Replays</h2>
+  const t = playerTypes(idx, byProfileAll, cfg.awardMinGames).get(nick);
+  box.innerHTML = `${t ? `<h2 class="section-title">Player Type</h2><div class="ptype-list">${t.types.map(typeCard).join('')}</div>` : ''}
+    <h2 class="section-title">From the Replays</h2>
     <div class="rstats">
       ${f('Feudal Age', mm(s.feudal))}${f('Castle Age', mm(s.castle))}${f('Imperial Age', mm(s.imperial))}
       ${f('Dark Age idle TC', mm(s.darkIdle), s.idleGames ? `${s.idleGames} games with a starting TC` : 'no games with a starting TC')}
@@ -395,6 +422,7 @@ for (const btn of document.querySelectorAll('.tab')) {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
     if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
+    if (btn.dataset.tab === 'crew') history.replaceState(null, '', '#crew');
     openProfile = null; openGame = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
@@ -518,6 +546,7 @@ async function main() {
   renderSeasonLine();
   if (location.hash.startsWith('#split')) showTab('splitter');
   if (location.hash === '#official') showTab('official');
+  if (location.hash === '#crew') showTab('crew');
   render();
   initSplitter(() => ladder);
   route();

@@ -59,8 +59,79 @@ export function playerReplayStats(nick, index, byProfile) {
     fishTraps: avg(G.map((g) => g.fishTraps)), towers: avg(G.map((g) => g.towers)), firstTower: avg(G.map((g) => g.firstTower)), towerGames: G.filter((g) => g.firstTower != null).length,
     outposts: avg(G.map((g) => g.outposts)), rams: avg(G.map((g) => g.rams)),
     tradeUnits: avg(G.map((g) => g.tradeUnits)), firstTrade: avg(G.map((g) => g.firstTrade)), tradeGames: G.filter((g) => g.firstTrade != null).length,
+    villagers: avg(G.map((g) => g.villagers)), military: avg(G.map((g) => g.military)), techs: avg(G.map((g) => g.techs)),
     bestSpam: e.bestSpam, firstResigns: e.firstResigns,
   };
+}
+
+// ---------- Player types ("Komunjare") ----------
+// Play styles made of several stats, so they are not the same as the single-stat season awards.
+// Each part: [stat, +1 = more is the style / -1 = less is the style, label, format].
+const n1 = (v) => v.toFixed(1), n0 = (v) => Math.round(v).toLocaleString('en');
+export const TYPES = [
+  { key: 'boomer', icon: '🌾', title: 'The Boomer', line: 'Villagers first, villagers second, army maybe at 30 minutes.',
+    parts: [['villagers', 1, 'villagers / game', n0], ['townCenters', 1, 'Town Centers / game', n1], ['farms', 1, 'farms / game', n0], ['firstMilitary', 1, 'first military unit', mmss]] },
+  { key: 'rusher', icon: '🏇', title: 'The Rusher', line: 'Has seen your Dark Age. Did not like it.',
+    parts: [['firstMilitary', -1, 'first military unit', mmss], ['firstAttack', -1, 'first army at an enemy base', mmss], ['feudal', -1, 'Feudal click', mmss]] },
+  { key: 'turtle', icon: '🐢', title: 'The Turtle', line: 'Walls, towers, castles. Come and get it (nobody does).',
+    parts: [['walls', 1, 'wall tiles / game', n0], ['towers', 1, 'towers / game', n1], ['castles', 1, 'castles / game', n1], ['attacks', -1, 'army moves into enemy bases / game', n1]] },
+  { key: 'brawler', icon: '🥊', title: 'Frontline Brawler', line: 'Lives in the enemy base. Pays rent there.',
+    parts: [['attacks', 1, 'army moves into enemy bases / game', n1], ['forward', 1, 'buildings near enemy bases / game', n1], ['military', 1, 'military units / game', n0]] },
+  { key: 'tycoon', icon: '💼', title: 'The Tycoon', line: 'Trade carts on the road, market on speed dial.',
+    parts: [['tradeUnits', 1, 'trade units / game', n0], ['market', 1, 'market trades / game', n0], ['firstTrade', -1, 'first trade unit', mmss]] },
+  { key: 'support', icon: '🤝', title: 'The Caretaker', line: 'Feeds the team, flares the danger, never asks for thanks.',
+    parts: [['tribute', 1, 'resources sent / game', n0], ['flares', 1, 'flares / game', n1]] },
+  { key: 'siege', icon: '🔨', title: 'Siege Breaker', line: 'If it has walls, it will have rams under it.',
+    parts: [['rams', 1, 'rams / game', n1], ['castles', 1, 'castles / game', n1], ['forward', 1, 'buildings near enemy bases / game', n1]] },
+  { key: 'nerd', icon: '🧪', title: 'Tech Nerd', line: 'Imperial Age before you finished your Castle Age walls.',
+    parts: [['imperial', -1, 'Imperial click', mmss], ['castle', -1, 'Castle click', mmss], ['techs', 1, 'techs / game', n0]] },
+  { key: 'chaos', icon: '🎲', title: 'Chaos Agent', line: 'Clicks everything, deletes villagers, flares the map.',
+    parts: [['apm', 1, 'APM', n0], ['deletedVillagers', 1, 'own villagers deleted / game', n1], ['flares', 1, 'flares / game', n1]] },
+  { key: 'late', icon: '🐌', title: 'Late Bloomer', line: 'Slow start, big finish. The TC was resting, not idle.',
+    parts: [['feudal', 1, 'Feudal click', mmss], ['darkIdle', 1, 'idle TC before Feudal', mmss], ['castle', 1, 'Castle click', mmss]] },
+  { key: 'minimal', icon: '🍃', title: 'The Minimalist', line: 'Why make 200 units when 120 will do?',
+    parts: [['military', -1, 'military units / game', n0], ['villagers', -1, 'villagers / game', n0], ['farms', -1, 'farms / game', n0]] },
+];
+const ALL_ROUNDER = { key: 'allround', icon: '🎖️', title: 'All-Rounder', line: 'No weak spot, no obvious habit. Suspicious.' };
+const RECRUIT = { key: 'recruit', icon: '🥚', title: 'Fresh Recruit', line: 'Not enough replays yet to know what this one is.' };
+
+// Each player's types: style score = average of the player's z-scores on its stats, shrunk toward 0
+// for players with fewer games (score × games / (games + 25)). A player gets every style that scores
+// 0.6 or more (at most 3, strongest first), and at least the best one if it scores 0.3+;
+// below that = All-Rounder; < minGames = Fresh Recruit.
+export function playerTypes(index, byProfile, minGames = 25) {
+  const out = new Map();
+  const all = [...perPlayer(index, byProfile).keys()].map((nick) => ({ nick, s: playerReplayStats(nick, index, byProfile) }));
+  const rows = all.filter((r) => r.s.games >= minGames);
+  const stats = [...new Set(TYPES.flatMap((t) => t.parts.map((p) => p[0])))];
+  const z = new Map(rows.map((r) => [r.nick, {}]));
+  const rank = new Map(rows.map((r) => [r.nick, {}]));
+  for (const k of stats) {
+    const vals = rows.map((r) => r.s[k]).filter((v) => v != null);
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length) || 1;
+    const sorted = [...vals].sort((a, b) => b - a);
+    for (const r of rows) {
+      const v = r.s[k];
+      z.get(r.nick)[k] = v == null ? null : (v - m) / sd;
+      rank.get(r.nick)[k] = v == null ? null : { hi: sorted.indexOf(v) + 1, lo: vals.length - sorted.lastIndexOf(v), of: vals.length };
+    }
+  }
+  for (const r of rows) {
+    const zz = z.get(r.nick), rk = rank.get(r.nick);
+    const scored = TYPES.map((t) => {
+      const zs = t.parts.map(([k, sign]) => (zz[k] == null ? null : sign * zz[k])).filter((v) => v != null);
+      const score = zs.length ? (zs.reduce((a, b) => a + b, 0) / zs.length) * (r.s.games / (r.s.games + 25)) : -9;
+      const facts = t.parts.filter(([k]) => r.s[k] != null).map(([k, sign, label, fmt]) => {
+        const x = rk[k]; const place = sign > 0 ? x.hi : x.lo;
+        return { text: `${fmt(r.s[k])} ${label}`, place, of: x.of };
+      });
+      return { ...t, score, facts };
+    }).sort((a, b) => b.score - a.score).filter((t, i) => t.score >= 0.6 || (i === 0 && t.score >= 0.3)).slice(0, 3);
+    out.set(r.nick, { games: r.s.games, types: scored.length ? scored : [ALL_ROUNDER] });
+  }
+  for (const r of all) if (!out.has(r.nick)) out.set(r.nick, { games: r.s.games, types: [RECRUIT] });
+  return out;
 }
 
 // ---------- Season awards ----------
