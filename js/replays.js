@@ -242,11 +242,11 @@ export async function renderGame(el, game, detail, byProfile, h) {
 
   const first = (n, t) => `${n ?? 0}${t != null ? `<small>first ${mmss(t)}</small>` : ''}`;
   const rows2 = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
-      <td>${p.townCenters ?? '–'}</td><td>${first(p.farms, p.firstFarm)}</td><td>${p.fishTraps ?? '–'}</td><td>${first(p.towers, p.firstTower)}</td>
-      <td>${p.outposts ?? '–'}</td><td>${first(p.tradeUnits, p.firstTrade)}</td><td>${p.rams ?? '–'}</td></tr>`).join('');
+      <td>${p.townCenters ?? '–'}</td><td>${first(p.castles, p.firstCastle)}</td><td>${first(p.towers, p.firstTower)}</td><td>${p.outposts ?? '–'}</td>
+      <td>${p.siege ?? '–'}</td><td>${first(p.farms, p.firstFarm)}</td><td>${first(p.tradeUnits, p.firstTrade)}</td><td>${p.fishTraps ?? '–'}</td></tr>`).join('');
   const table2 = s.players[0].outposts === undefined ? '' : `<h3 class="section-title">Buildings &amp; trade</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr><th>Player</th><th title="Town Centers placed">TCs</th><th>Farms</th><th>Fish traps</th><th>Towers</th><th>Outposts</th><th title="Trade carts and cogs queued">Trade</th><th title="Battering, capped and siege rams queued">Rams</th></tr></thead>
-      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="8">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rows2(t)}</tbody>`).join('')}
+    <div class="table-wrap"><table class="gtable g2"><thead><tr><th>Player</th><th title="Town Centers placed">TCs</th><th title="Castles, Kreposts and Donjons placed">Castles</th><th>Towers</th><th>Outposts</th><th title="Siege units queued: rams, mangonels, scorpions, bombard cannons, trebuchets, siege towers…">Siege</th><th>Farms</th><th title="Trade carts and cogs queued">Trade</th><th>Fish traps</th></tr></thead>
+      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="9">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rows2(t)}</tbody>`).join('')}
     </table></div>`;
 
   const award = (icon, title, p, text) => (p ? `<div class="gaward"><span>${icon}</span><div><b>${title}</b>${nm(p)} · ${text}</div></div>` : '');

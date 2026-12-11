@@ -31,7 +31,7 @@ GAMES = ROOT / "data" / "games.json"
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 7  # bump to re-parse all replays after changing the stats
+VERSION = 8  # bump to re-parse all replays after changing the stats
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -67,6 +67,9 @@ def icon(kind, oid, fallback=None):
 MAIN_UNIT = 10        # a unit queued 10+ times is a "main unit": mark when the player first made it
 TRADE = {128, 204, 17}             # trade cart, trade cog
 RAMS = {35, 1258, 422, 548}         # battering, capped, siege ram
+# Siege workshop units: rams, mangonels, scorpions, bombard cannons, siege towers, siege elephants,
+# rocket carts, organ guns, plus trebuchets (castle).
+SIEGE = RAMS | {280, 550, 588, 279, 542, 36, 42, 331, 1690, 885, 1105, 1744, 1746, 1709, 1904, 1907, 1942, 1001, 1003}
 TOWN_CENTERS = {71, 109, 141, 142, 481, 482, 483, 484, 597, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621}
 
 
@@ -171,7 +174,7 @@ def summarise(game, record, objects, technologies):
         "firstCastle": None, "castles": 0, "towers": 0, "townCenters": 0, "walls": 0, "farms": 0,
         "techs": 0, "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
-        "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0,
+        "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0, "siege": 0,
         "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
         "moves": [], "placed": [],
         "tcQueue": [],
@@ -196,8 +199,10 @@ def summarise(game, record, objects, technologies):
             if uid in TRADE:
                 s["tradeUnits"] += n
                 s["firstTrade"] = s["firstTrade"] if s["firstTrade"] is not None else ms
-            elif uid in RAMS:
+            if uid in RAMS:
                 s["rams"] += n
+            if uid in SIEGE:
+                s["siege"] += n
             if uid in VILLAGER:
                 s["villagers"] += n
                 s["timeline"]["villagers"][b] += n
@@ -353,7 +358,7 @@ def summarise(game, record, objects, technologies):
             "deletedVillagers": len(set(s["deleted"]) & s["builders"]),
             "events": events_of(s, objects),
             "outposts": s["outposts"], "fishTraps": s["fishTraps"], "firstTower": s["firstTower"], "firstFarm": s["firstFarm"],
-            "tradeUnits": s["tradeUnits"], "firstTrade": s["firstTrade"], "rams": s["rams"],
+            "tradeUnits": s["tradeUnits"], "firstTrade": s["firstTrade"], "rams": s["rams"], "siege": s["siege"],
             "palisade": s["palisade"], "stone": s["stone"],
             "attacks": len(attacks), "firstAttack": attacks[0] if attacks else None, "forward": len(forward),
             "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
@@ -373,7 +378,7 @@ SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loo
          "doubleBit", "horseCollar", "darkIdle", "villagers", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
          "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly",
-         "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams"]
+         "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege"]
 
 
 def short(summary):
