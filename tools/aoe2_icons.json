@@ -1,0 +1,1946 @@
+{
+"building:101": [
+"Building/23",
+"Stable"
+],
+"building:1021": [
+"Building/53",
+"Feitoria"
+],
+"building:103": [
+"Building/4",
+"Blacksmith"
+],
+"building:104": [
+"Building/10",
+"Monastery"
+],
+"building:109": [
+"Building/28",
+"Town Center"
+],
+"building:117": [
+"Building/31",
+"Stone Wall"
+],
+"building:1189": [
+"Building/56",
+"Harbor"
+],
+"building:12": [
+"Building/2",
+"Barracks"
+],
+"building:1251": [
+"Building/55",
+"Krepost"
+],
+"building:155": [
+"Building/32",
+"Fortified Wall"
+],
+"building:1665": [
+"Building/84",
+"Donjon"
+],
+"building:1734": [
+"Building/86",
+"Folwark"
+],
+"building:1754": [
+"Building/87",
+"Caravanserai"
+],
+"building:1806": [
+"Building/88",
+"Fortified Church"
+],
+"building:1808": [
+"Building/89",
+"Mule Cart"
+],
+"building:1889": [
+"Building/96",
+"Pasture"
+],
+"building:199": [
+"Building/41",
+"Fish Trap"
+],
+"building:209": [
+"Building/33",
+"University"
+],
+"building:234": [
+"Building/27",
+"Guard Tower"
+],
+"building:235": [
+"Building/26",
+"Keep"
+],
+"building:236": [
+"Building/42",
+"Bombard Tower"
+],
+"building:2556": [
+"Building/98",
+"Settlement"
+],
+"building:276": [
+"Building/37",
+"Wonder"
+],
+"building:45": [
+"Building/13",
+"Dock"
+],
+"building:487": [
+"Building/36",
+"Gate"
+],
+"building:49": [
+"Building/22",
+"Siege Workshop"
+],
+"building:50": [
+"Building/35",
+"Farm"
+],
+"building:562": [
+"Building/40",
+"Lumber Camp"
+],
+"building:584": [
+"Building/39",
+"Mining Camp"
+],
+"building:598": [
+"Building/38",
+"Outpost"
+],
+"building:621": [
+"Building/28",
+"Town Center"
+],
+"building:68": [
+"Building/19",
+"Mill"
+],
+"building:70": [
+"Building/34",
+"House"
+],
+"building:72": [
+"Building/30",
+"Palisade Wall"
+],
+"building:79": [
+"Building/25",
+"Watch Tower"
+],
+"building:792": [
+"Building/44",
+"Palisade Gate"
+],
+"building:82": [
+"Building/7",
+"Castle"
+],
+"building:84": [
+"Building/16",
+"Market"
+],
+"building:87": [
+"Building/0",
+"Archery Range"
+],
+"tech:10": [
+"Tech/107",
+"Artillery"
+],
+"tech:1006": [
+"Tech/33",
+"Lamellar Armor"
+],
+"tech:1007": [
+"Tech/107",
+"Ordo Cavalry"
+],
+"tech:101": [
+"Tech/30",
+"Feudal Age"
+],
+"tech:1012": [
+"Tech/136",
+"Transhumance"
+],
+"tech:1013": [
+"Tech/137",
+"Pastoralism"
+],
+"tech:1014": [
+"Tech/138",
+"Domestication"
+],
+"tech:102": [
+"Tech/31",
+"Castle Age"
+],
+"tech:103": [
+"Tech/32",
+"Imperial Age"
+],
+"tech:1061": [
+"Tech/33",
+"Tuntian"
+],
+"tech:1062": [
+"Tech/107",
+"Ming-Kuang Armor"
+],
+"tech:1069": [
+"Tech/107",
+"Bolt Magazine"
+],
+"tech:1070": [
+"Tech/33",
+"Coiled Serpent Array"
+],
+"tech:1080": [
+"Tech/33",
+"Red Cliff Tactics"
+],
+"tech:1081": [
+"Tech/107",
+"Sitting Tiger"
+],
+"tech:11": [
+"Tech/107",
+"Crenellations"
+],
+"tech:12": [
+"Tech/0",
+"Crop Rotation"
+],
+"tech:13": [
+"Tech/1",
+"Heavy Plow"
+],
+"tech:1365": [
+"Tech/33",
+"Herbalism"
+],
+"tech:1366": [
+"Tech/107",
+"Huaracas"
+],
+"tech:1379": [
+"Tech/33",
+"Malon"
+],
+"tech:1380": [
+"Tech/107",
+"Butalmapu"
+],
+"tech:1392": [
+"Tech/33",
+"Caciques"
+],
+"tech:1393": [
+"Tech/107",
+"Curare"
+],
+"tech:14": [
+"Tech/2",
+"Horse Collar"
+],
+"tech:140": [
+"Tech/76",
+"Guard Tower"
+],
+"tech:1404": [
+"Tech/33",
+"Circumnavigation"
+],
+"tech:1452": [
+"Tech/56",
+"Cranequins"
+],
+"tech:1464": [
+"Tech/107",
+"Shield Wall"
+],
+"tech:1473": [
+"Tech/33",
+"Vendel Legacy"
+],
+"tech:1474": [
+"Tech/107",
+"Gothikon"
+],
+"tech:1483": [
+"Tech/107",
+"Northmen's Fury"
+],
+"tech:1484": [
+"Tech/33",
+"Hamask"
+],
+"tech:1491": [
+"Tech/33",
+"Clerical Recruitment"
+],
+"tech:1496": [
+"Tech/33",
+"Ordonnance Companies"
+],
+"tech:15": [
+"Tech/58",
+"Guilds"
+],
+"tech:16": [
+"Tech/33",
+"Anarchy"
+],
+"tech:17": [
+"Tech/3",
+"Banking"
+],
+"tech:182": [
+"Tech/62",
+"Gold Shaft Mining"
+],
+"tech:194": [
+"Tech/46",
+"Fortified Wall"
+],
+"tech:199": [
+"Tech/34",
+"Fletching"
+],
+"tech:200": [
+"Tech/35",
+"Bodkin Arrow"
+],
+"tech:201": [
+"Tech/37",
+"Bracer"
+],
+"tech:202": [
+"Tech/70",
+"Double-Bit Axe"
+],
+"tech:203": [
+"Tech/71",
+"Bow Saw"
+],
+"tech:21": [
+"Tech/107",
+"Atheism"
+],
+"tech:211": [
+"Tech/49",
+"Padded Archer Armor"
+],
+"tech:212": [
+"Tech/50",
+"Leather Archer Armor"
+],
+"tech:213": [
+"Tech/79",
+"Wheelbarrow"
+],
+"tech:215": [
+"Tech/80",
+"Squires"
+],
+"tech:219": [
+"Tech/51",
+"Ring Archer Armor"
+],
+"tech:22": [
+"Tech/6",
+"Loom"
+],
+"tech:221": [
+"Tech/81",
+"Two-Man Saw"
+],
+"tech:23": [
+"Tech/7",
+"Coinage"
+],
+"tech:230": [
+"Tech/82",
+"Block Printing"
+],
+"tech:231": [
+"Tech/83",
+"Sanctity"
+],
+"tech:233": [
+"Tech/84",
+"Illumination"
+],
+"tech:24": [
+"Tech/107",
+"Garland Wars"
+],
+"tech:249": [
+"Tech/42",
+"Hand Cart"
+],
+"tech:252": [
+"Tech/73",
+"Fervor"
+],
+"tech:278": [
+"Tech/87",
+"Stone Mining"
+],
+"tech:279": [
+"Tech/88",
+"Stone Shaft Mining"
+],
+"tech:28": [
+"Tech/33",
+"Bimaristan"
+],
+"tech:280": [
+"Tech/89",
+"Town Patrol"
+],
+"tech:3": [
+"Tech/33",
+"Yeomen"
+],
+"tech:315": [
+"Tech/91",
+"Conscription"
+],
+"tech:316": [
+"Tech/92",
+"Redemption"
+],
+"tech:319": [
+"Tech/93",
+"Atonement"
+],
+"tech:321": [
+"Tech/5",
+"Sappers"
+],
+"tech:322": [
+"Tech/61",
+"Murder Holes"
+],
+"tech:34": [
+"Tech/147",
+"Warships"
+],
+"tech:35": [
+"Tech/148",
+"Heavy Warships"
+],
+"tech:373": [
+"Tech/97",
+"Shipwright"
+],
+"tech:374": [
+"Tech/98",
+"Careening"
+],
+"tech:375": [
+"Tech/99",
+"Dry Dock"
+],
+"tech:377": [
+"Tech/101",
+"Siege Engineers"
+],
+"tech:379": [
+"Tech/103",
+"Hoardings"
+],
+"tech:380": [
+"Tech/104",
+"Heated Shot"
+],
+"tech:39": [
+"Tech/10",
+"Husbandry"
+],
+"tech:4": [
+"Tech/107",
+"Holcans"
+],
+"tech:408": [
+"Tech/19",
+"Spies/Treason"
+],
+"tech:435": [
+"Tech/110",
+"Bloodlines"
+],
+"tech:436": [
+"Tech/111",
+"Parthian Tactics"
+],
+"tech:437": [
+"Tech/112",
+"Thumb Ring"
+],
+"tech:438": [
+"Tech/109",
+"Theocracy"
+],
+"tech:439": [
+"Tech/108",
+"Heresy"
+],
+"tech:440": [
+"Tech/107",
+"Supremacy"
+],
+"tech:441": [
+"Tech/114",
+"Herbal Medicine"
+],
+"tech:445": [
+"Tech/107",
+"Shinkichon"
+],
+"tech:45": [
+"Tech/11",
+"Faith"
+],
+"tech:454": [
+"Tech/107",
+"Counterweights"
+],
+"tech:455": [
+"Tech/33",
+"Detinets"
+],
+"tech:457": [
+"Tech/107",
+"Perfusion"
+],
+"tech:46": [
+"Tech/131",
+"Devotion"
+],
+"tech:460": [
+"Tech/33",
+"Atlatl"
+],
+"tech:461": [
+"Tech/107",
+"Warwolf"
+],
+"tech:462": [
+"Tech/33",
+"Great Wall"
+],
+"tech:463": [
+"Tech/33",
+"Chieftains"
+],
+"tech:464": [
+"Tech/33",
+"Greek Fire"
+],
+"tech:47": [
+"Tech/12",
+"Chemistry"
+],
+"tech:48": [
+"Tech/113",
+"Caravan"
+],
+"tech:482": [
+"Tech/33",
+"Stronghold"
+],
+"tech:483": [
+"Tech/33",
+"Marauders"
+],
+"tech:484": [
+"Tech/33",
+"Yasama"
+],
+"tech:485": [
+"Tech/33",
+"Hul'che Javelineers"
+],
+"tech:486": [
+"Tech/33",
+"Eupseong"
+],
+"tech:487": [
+"Tech/33",
+"Nomads"
+],
+"tech:488": [
+"Tech/33",
+"Kamandaran"
+],
+"tech:489": [
+"Tech/33",
+"Ironclad"
+],
+"tech:49": [
+"Tech/107",
+"Bogsveigar"
+],
+"tech:491": [
+"Tech/33",
+"Sipahi"
+],
+"tech:492": [
+"Tech/33",
+"Inquisition"
+],
+"tech:493": [
+"Tech/107",
+"Chivalry"
+],
+"tech:499": [
+"Tech/33",
+"Silk Road"
+],
+"tech:5": [
+"Tech/107",
+"Furor Celtica"
+],
+"tech:50": [
+"Tech/13",
+"Masonry"
+],
+"tech:506": [
+"Tech/33",
+"Grand Trunk Road"
+],
+"tech:507": [
+"Tech/107",
+"Shatagni"
+],
+"tech:51": [
+"Tech/14",
+"Architecture"
+],
+"tech:513": [
+"Tech/107",
+"Druzhina"
+],
+"tech:514": [
+"Tech/33",
+"Corvinian Army"
+],
+"tech:515": [
+"Tech/107",
+"Recurve Bow"
+],
+"tech:516": [
+"Tech/33",
+"Andean Sling"
+],
+"tech:517": [
+"Tech/107",
+"Fabric Shields"
+],
+"tech:52": [
+"Tech/107",
+"Rocketry"
+],
+"tech:54": [
+"Tech/60",
+"Treadmill Crane"
+],
+"tech:55": [
+"Tech/15",
+"Gold Mining"
+],
+"tech:573": [
+"Tech/107",
+"Arquebus"
+],
+"tech:574": [
+"Tech/33",
+"Royal Heirs"
+],
+"tech:575": [
+"Tech/107",
+"Torsion Engines"
+],
+"tech:576": [
+"Tech/33",
+"Tigui"
+],
+"tech:577": [
+"Tech/107",
+"Farimba"
+],
+"tech:578": [
+"Tech/33",
+"Kasbah"
+],
+"tech:579": [
+"Tech/107",
+"Maghrebi Camels"
+],
+"tech:59": [
+"Tech/107",
+"Kataparuto"
+],
+"tech:6": [
+"Tech/107",
+"Drill"
+],
+"tech:602": [
+"Tech/118",
+"Arson"
+],
+"tech:608": [
+"Tech/119",
+"Arrowslits"
+],
+"tech:61": [
+"Tech/107",
+"Logistica"
+],
+"tech:622": [
+"Tech/33",
+"Tusk Swords"
+],
+"tech:623": [
+"Tech/107",
+"Double Crossbow"
+],
+"tech:624": [
+"Tech/33",
+"Thalassocracy"
+],
+"tech:625": [
+"Tech/107",
+"Forced Levy"
+],
+"tech:626": [
+"Tech/107",
+"Howdah"
+],
+"tech:627": [
+"Tech/33",
+"Manipur Cavalry"
+],
+"tech:628": [
+"Tech/33",
+"Chatras"
+],
+"tech:629": [
+"Tech/107",
+"Paper Money"
+],
+"tech:63": [
+"Tech/16",
+"Keep"
+],
+"tech:64": [
+"Tech/47",
+"Bombard Tower"
+],
+"tech:65": [
+"Tech/41",
+"Gillnets"
+],
+"tech:67": [
+"Tech/17",
+"Forging"
+],
+"tech:68": [
+"Tech/18",
+"Iron Casting"
+],
+"tech:685": [
+"Tech/33",
+"Stirrups"
+],
+"tech:686": [
+"Tech/107",
+"Bagains"
+],
+"tech:687": [
+"Tech/33",
+"Silk Armor"
+],
+"tech:688": [
+"Tech/107",
+"Timurid Siegecraft"
+],
+"tech:689": [
+"Tech/33",
+"Steppe Husbandry"
+],
+"tech:690": [
+"Tech/107",
+"Cuman Mercenaries"
+],
+"tech:691": [
+"Tech/33",
+"Hill Forts"
+],
+"tech:692": [
+"Tech/107",
+"Tower Shields"
+],
+"tech:7": [
+"Tech/107",
+"Citadels"
+],
+"tech:74": [
+"Tech/63",
+"Scale Mail Armor"
+],
+"tech:75": [
+"Tech/21",
+"Blast Furnace"
+],
+"tech:754": [
+"Tech/33",
+"Burgundian Vineyards"
+],
+"tech:755": [
+"Tech/107",
+"Flemish Revolution"
+],
+"tech:756": [
+"Tech/33",
+"First Crusade"
+],
+"tech:757": [
+"Tech/107",
+"Hauberk"
+],
+"tech:76": [
+"Tech/22",
+"Chain Mail Armor"
+],
+"tech:77": [
+"Tech/64",
+"Plate Mail Armor"
+],
+"tech:782": [
+"Tech/33",
+"Szlachta Privileges"
+],
+"tech:783": [
+"Tech/107",
+"Lechitic Legacy"
+],
+"tech:784": [
+"Tech/33",
+"Wagenburg Tactics"
+],
+"tech:785": [
+"Tech/107",
+"Hussite Reforms"
+],
+"tech:8": [
+"Tech/69",
+"Town Watch"
+],
+"tech:80": [
+"Tech/65",
+"Plate Barding Armor"
+],
+"tech:81": [
+"Tech/66",
+"Scale Barding Armor"
+],
+"tech:82": [
+"Tech/23",
+"Chain Barding Armor"
+],
+"tech:831": [
+"Tech/33",
+"Medical Corps"
+],
+"tech:832": [
+"Tech/107",
+"Wootz Steel"
+],
+"tech:833": [
+"Tech/33",
+"Paiks"
+],
+"tech:834": [
+"Tech/107",
+"Mahayana"
+],
+"tech:835": [
+"Tech/33",
+"Kshatriyas"
+],
+"tech:836": [
+"Tech/107",
+"Frontier Guards"
+],
+"tech:875": [
+"Tech/116",
+"Gambesons"
+],
+"tech:883": [
+"Tech/33",
+"Ballistas"
+],
+"tech:884": [
+"Tech/107",
+"Comitatenses"
+],
+"tech:902": [
+"Tech/107",
+"Pirotechnia"
+],
+"tech:906": [
+"Tech/140",
+"Fishing Lines"
+],
+"tech:907": [
+"Tech/141",
+"Carvel Hull"
+],
+"tech:908": [
+"Tech/142",
+"Clinker Construction"
+],
+"tech:909": [
+"Tech/40",
+"Siphons"
+],
+"tech:910": [
+"Tech/143",
+"Incendiaries"
+],
+"tech:921": [
+"Tech/107",
+"Fereters"
+],
+"tech:922": [
+"Tech/33",
+"Cilician Fleet"
+],
+"tech:923": [
+"Tech/33",
+"Svan Towers"
+],
+"tech:924": [
+"Tech/107",
+"Aznauri Cavalry"
+],
+"tech:93": [
+"Tech/25",
+"Ballistics"
+],
+"tech:996": [
+"Tech/33",
+"Fortified Bastions"
+],
+"tech:997": [
+"Tech/107",
+"Thunderclap Bombs"
+],
+"unit:1001": [
+"Unit/190",
+"Organ Gun"
+],
+"unit:1003": [
+"Unit/496",
+"Elite Organ Gun"
+],
+"unit:1004": [
+"Unit/198",
+"Caravel"
+],
+"unit:1006": [
+"Unit/497",
+"Elite Caravel"
+],
+"unit:1007": [
+"Unit/191",
+"Camel Archer"
+],
+"unit:1009": [
+"Unit/498",
+"Elite Camel Archer"
+],
+"unit:1010": [
+"Unit/201",
+"Genitour"
+],
+"unit:1012": [
+"Unit/499",
+"Elite Genitour"
+],
+"unit:1013": [
+"Unit/197",
+"Gbeto"
+],
+"unit:1015": [
+"Unit/500",
+"Elite Gbeto"
+],
+"unit:1016": [
+"Unit/195",
+"Shotel Warrior"
+],
+"unit:1018": [
+"Unit/501",
+"Elite Shotel Warrior"
+],
+"unit:11": [
+"Unit/42",
+"Mangudai"
+],
+"unit:1103": [
+"Unit/203",
+"Fire Galley"
+],
+"unit:1104": [
+"Unit/202",
+"Demolition Raft"
+],
+"unit:1105": [
+"Unit/212",
+"Siege Tower"
+],
+"unit:1120": [
+"Unit/231",
+"Ballista Elephant"
+],
+"unit:1122": [
+"Unit/502",
+"Elite Ballista Elephant"
+],
+"unit:1123": [
+"Unit/233",
+"Karambit Warrior"
+],
+"unit:1125": [
+"Unit/503",
+"Elite Karambit Warrior"
+],
+"unit:1126": [
+"Unit/230",
+"Arambai"
+],
+"unit:1128": [
+"Unit/504",
+"Elite Arambai"
+],
+"unit:1129": [
+"Unit/232",
+"Rattan Archer"
+],
+"unit:1131": [
+"Unit/505",
+"Elite Rattan Archer"
+],
+"unit:1132": [
+"Unit/228",
+"Battle Elephant"
+],
+"unit:1134": [
+"Unit/246",
+"Elite Battle Elephant"
+],
+"unit:1155": [
+"Unit/229",
+"Imperial Skirmisher"
+],
+"unit:1225": [
+"Unit/249",
+"Konnik"
+],
+"unit:1227": [
+"Unit/506",
+"Elite Konnik"
+],
+"unit:1228": [
+"Unit/251",
+"Keshik"
+],
+"unit:1230": [
+"Unit/507",
+"Elite Keshik"
+],
+"unit:1231": [
+"Unit/252",
+"Kipchak"
+],
+"unit:1233": [
+"Unit/508",
+"Elite Kipchak"
+],
+"unit:1234": [
+"Unit/253",
+"Leitis"
+],
+"unit:1236": [
+"Unit/509",
+"Elite Leitis"
+],
+"unit:125": [
+"Unit/292",
+"Monk"
+],
+"unit:1254": [
+"Unit/249",
+"Konnik"
+],
+"unit:1255": [
+"Unit/506",
+"Elite Konnik"
+],
+"unit:1258": [
+"Unit/74",
+"Battering Ram"
+],
+"unit:1260": [
+"Unit/508",
+"Elite Kipchak"
+],
+"unit:1263": [
+"Unit/270",
+"Flaming Camel"
+],
+"unit:128": [
+"Unit/34",
+"Trade Cart"
+],
+"unit:13": [
+"Unit/24",
+"Fishing Ship"
+],
+"unit:1302": [
+"Unit/178",
+"Dragon Ship"
+],
+"unit:1370": [
+"Unit/273",
+"Steppe Lancer"
+],
+"unit:1372": [
+"Unit/274",
+"Elite Steppe Lancer"
+],
+"unit:1655": [
+"Unit/355",
+"Coustillier"
+],
+"unit:1657": [
+"Unit/511",
+"Elite Coustillier"
+],
+"unit:1658": [
+"Unit/356",
+"Serjeant"
+],
+"unit:1659": [
+"Unit/512",
+"Elite Serjeant"
+],
+"unit:1660": [
+"Unit/356",
+"Serjeant"
+],
+"unit:1661": [
+"Unit/512",
+"Elite Serjeant"
+],
+"unit:1699": [
+"Unit/354",
+"Flemish Militia"
+],
+"unit:17": [
+"Unit/23",
+"Trade Cog"
+],
+"unit:1701": [
+"Unit/369",
+"Obuch"
+],
+"unit:1703": [
+"Unit/513",
+"Elite Obuch"
+],
+"unit:1704": [
+"Unit/370",
+"Hussite Wagon"
+],
+"unit:1706": [
+"Unit/514",
+"Elite Hussite Wagon"
+],
+"unit:1707": [
+"Unit/371",
+"Winged Hussar"
+],
+"unit:1709": [
+"Unit/372",
+"Houfnice"
+],
+"unit:1735": [
+"Unit/386",
+"Urumi Swordsman"
+],
+"unit:1737": [
+"Unit/515",
+"Elite Urumi Swordsman"
+],
+"unit:1741": [
+"Unit/390",
+"Chakram Thrower"
+],
+"unit:1743": [
+"Unit/517",
+"Elite Chakram Thrower"
+],
+"unit:1744": [
+"Unit/394",
+"Armored Elephant"
+],
+"unit:1746": [
+"Unit/395",
+"Siege Elephant"
+],
+"unit:1747": [
+"Unit/385",
+"Ghulam"
+],
+"unit:1749": [
+"Unit/518",
+"Elite Ghulam"
+],
+"unit:1750": [
+"Unit/387",
+"Thirisadai"
+],
+"unit:1751": [
+"Unit/391",
+"Shrivamsha Rider"
+],
+"unit:1753": [
+"Unit/519",
+"Elite Shrivamsha Rider"
+],
+"unit:1755": [
+"Unit/392",
+"Camel Scout"
+],
+"unit:1759": [
+"Unit/389",
+"Ratha"
+],
+"unit:1761": [
+"Unit/520",
+"Elite Ratha"
+],
+"unit:1786": [
+"Unit/31",
+"Spearman"
+],
+"unit:1787": [
+"Unit/11",
+"Pikeman"
+],
+"unit:1788": [
+"Unit/104",
+"Halberdier"
+],
+"unit:1790": [
+"Unit/405",
+"Centurion"
+],
+"unit:1792": [
+"Unit/521",
+"Elite Centurion"
+],
+"unit:1793": [
+"Unit/139",
+"Legionary"
+],
+"unit:1795": [
+"Unit/406",
+"Dromon"
+],
+"unit:1800": [
+"Unit/407",
+"Composite Bowman"
+],
+"unit:1802": [
+"Unit/522",
+"Elite Composite Bowman"
+],
+"unit:1803": [
+"Unit/408",
+"Monaspa"
+],
+"unit:1805": [
+"Unit/523",
+"Elite Monaspa"
+],
+"unit:1811": [
+"Unit/409",
+"Warrior Priest"
+],
+"unit:1813": [
+"Unit/410",
+"Savar"
+],
+"unit:185": [
+"Unit/143",
+"Slinger"
+],
+"unit:1901": [
+"Unit/457",
+"Fire Lancer"
+],
+"unit:1903": [
+"Unit/458",
+"Elite Fire Lancer"
+],
+"unit:1904": [
+"Unit/459",
+"Rocket Cart"
+],
+"unit:1907": [
+"Unit/460",
+"Heavy Rocket Cart"
+],
+"unit:1908": [
+"Unit/461",
+"Iron Pagoda"
+],
+"unit:1910": [
+"Unit/524",
+"Elite Iron Pagoda"
+],
+"unit:1911": [
+"Unit/462",
+"Grenadier"
+],
+"unit:1920": [
+"Unit/463",
+"Liao Dao"
+],
+"unit:1922": [
+"Unit/525",
+"Elite Liao Dao"
+],
+"unit:1923": [
+"Unit/464",
+"Mounted Trebuchet"
+],
+"unit:1942": [
+"Unit/428",
+"Traction Trebuchet"
+],
+"unit:1944": [
+"Unit/429",
+"Hei Guang Cavalry"
+],
+"unit:1946": [
+"Unit/430",
+"Heavy Hei Guang Cavalry"
+],
+"unit:1948": [
+"Unit/431",
+"Lou Chuan"
+],
+"unit:1949": [
+"Unit/432",
+"Tiger Cavalry"
+],
+"unit:1951": [
+"Unit/526",
+"Elite Tiger Cavalry"
+],
+"unit:1952": [
+"Unit/433",
+"Xianbei Raider"
+],
+"unit:1954": [
+"Unit/465",
+"Cao Cao"
+],
+"unit:1959": [
+"Unit/434",
+"White Feather Guard"
+],
+"unit:1961": [
+"Unit/527",
+"Elite White Feather Guard"
+],
+"unit:1962": [
+"Unit/435",
+"War Chariot"
+],
+"unit:1966": [
+"Unit/466",
+"Liu Bei"
+],
+"unit:1968": [
+"Unit/436",
+"Fire Archer"
+],
+"unit:1970": [
+"Unit/528",
+"Elite Fire Archer"
+],
+"unit:1974": [
+"Unit/437",
+"Jian Swordsman"
+],
+"unit:1978": [
+"Unit/467",
+"Sun Jian"
+],
+"unit:207": [
+"Unit/185",
+"Imperial Camel Rider"
+],
+"unit:21": [
+"Unit/25",
+"War Galley"
+],
+"unit:232": [
+"Unit/47",
+"Woad Raider"
+],
+"unit:239": [
+"Unit/43",
+"War Elephant"
+],
+"unit:24": [
+"Unit/18",
+"Crossbowman"
+],
+"unit:25": [
+"Unit/45",
+"Teutonic Knight"
+],
+"unit:250": [
+"Unit/40",
+"Longship"
+],
+"unit:2550": [
+"Unit/540",
+"Champi Scout"
+],
+"unit:2552": [
+"Unit/541",
+"Champi Warrior"
+],
+"unit:2554": [
+"Unit/542",
+"Elite Champi Warrior"
+],
+"unit:2562": [
+"Unit/543",
+"Guecha Warrior"
+],
+"unit:2564": [
+"Unit/544",
+"Elite Guecha Warrior"
+],
+"unit:2566": [
+"Unit/545",
+"Kona"
+],
+"unit:2568": [
+"Unit/546",
+"Elite Kona"
+],
+"unit:2569": [
+"Unit/547",
+"Bolas Rider"
+],
+"unit:2571": [
+"Unit/548",
+"Elite Bolas Rider"
+],
+"unit:2579": [
+"Unit/549",
+"Blackwood Archer"
+],
+"unit:2581": [
+"Unit/550",
+"Elite Blackwood Archer"
+],
+"unit:2582": [
+"Unit/551",
+"Ibirapema Warrior"
+],
+"unit:2584": [
+"Unit/552",
+"Elite Ibirapema Warrior"
+],
+"unit:2586": [
+"Unit/553",
+"Temple Guard"
+],
+"unit:2587": [
+"Unit/554",
+"Elite Temple Guard"
+],
+"unit:2588": [
+"Unit/555",
+"Champi Runner"
+],
+"unit:2626": [
+"Unit/566",
+"Hulk"
+],
+"unit:2627": [
+"Unit/565",
+"War Hulk"
+],
+"unit:2628": [
+"Unit/567",
+"Carrack"
+],
+"unit:2633": [
+"Unit/591",
+"Catapult Galleon"
+],
+"unit:2700": [
+"Unit/900",
+"Mounted Crossbowman"
+],
+"unit:2701": [
+"Unit/901",
+"Heavy Mounted Crossbowman"
+],
+"unit:2703": [
+"Unit/902",
+"Varangian Guard"
+],
+"unit:2704": [
+"Unit/903",
+"Elite Varangian Guard"
+],
+"unit:2705": [
+"Unit/904",
+"Hearth Troop"
+],
+"unit:2706": [
+"Unit/905",
+"Elite Hearth Troop"
+],
+"unit:2708": [
+"Unit/906",
+"Jarl"
+],
+"unit:2709": [
+"Unit/907",
+"Elite Jarl"
+],
+"unit:2711": [
+"Unit/908",
+"Jomsviking"
+],
+"unit:2712": [
+"Unit/909",
+"Elite Jomsviking"
+],
+"unit:279": [
+"Unit/80",
+"Scorpion"
+],
+"unit:280": [
+"Unit/27",
+"Mangonel"
+],
+"unit:281": [
+"Unit/46",
+"Throwing Axeman"
+],
+"unit:282": [
+"Unit/37",
+"Mameluke"
+],
+"unit:283": [
+"Unit/49",
+"Cavalier"
+],
+"unit:291": [
+"Unit/44",
+"Samurai"
+],
+"unit:329": [
+"Unit/78",
+"Camel Rider"
+],
+"unit:330": [
+"Unit/79",
+"Heavy Camel Rider"
+],
+"unit:331": [
+"Unit/29",
+"Trebuchet (Packed)"
+],
+"unit:358": [
+"Unit/11",
+"Pikeman"
+],
+"unit:359": [
+"Unit/104",
+"Halberdier"
+],
+"unit:36": [
+"Unit/30",
+"Bombard Cannon"
+],
+"unit:38": [
+"Unit/1",
+"Knight"
+],
+"unit:39": [
+"Unit/19",
+"Cavalry Archer"
+],
+"unit:4": [
+"Unit/17",
+"Archer"
+],
+"unit:40": [
+"Unit/35",
+"Cataphract"
+],
+"unit:41": [
+"Unit/50",
+"Huskarl"
+],
+"unit:420": [
+"Unit/55",
+"Cannon Galleon"
+],
+"unit:422": [
+"Unit/63",
+"Capped Ram"
+],
+"unit:440": [
+"Unit/113",
+"Petard"
+],
+"unit:441": [
+"Unit/103",
+"Hussar"
+],
+"unit:442": [
+"Unit/60",
+"Galleon"
+],
+"unit:448": [
+"Unit/64",
+"Scout Cavalry"
+],
+"unit:46": [
+"Unit/39",
+"Janissary"
+],
+"unit:473": [
+"Unit/12",
+"Two-Handed Swordsman"
+],
+"unit:474": [
+"Unit/71",
+"Heavy Cavalry Archer"
+],
+"unit:492": [
+"Unit/90",
+"Arbalester"
+],
+"unit:5": [
+"Unit/22",
+"Hand Cannoneer"
+],
+"unit:527": [
+"Unit/84",
+"Demolition Ship"
+],
+"unit:528": [
+"Unit/83",
+"Heavy Demolition Ship"
+],
+"unit:529": [
+"Unit/86",
+"Fire Ship"
+],
+"unit:530": [
+"Unit/472",
+"Elite Longbowman"
+],
+"unit:531": [
+"Unit/473",
+"Elite Throwing Axeman"
+],
+"unit:532": [
+"Unit/85",
+"Fast Fire Ship"
+],
+"unit:533": [
+"Unit/474",
+"Elite Longship"
+],
+"unit:534": [
+"Unit/475",
+"Elite Woad Raider"
+],
+"unit:539": [
+"Unit/87",
+"Galley"
+],
+"unit:542": [
+"Unit/89",
+"Heavy Scorpion"
+],
+"unit:545": [
+"Unit/95",
+"Transport Ship"
+],
+"unit:546": [
+"Unit/91",
+"Light Cavalry"
+],
+"unit:548": [
+"Unit/73",
+"Siege Ram"
+],
+"unit:550": [
+"Unit/101",
+"Onager"
+],
+"unit:553": [
+"Unit/476",
+"Elite Cataphract"
+],
+"unit:554": [
+"Unit/477",
+"Elite Teutonic Knight"
+],
+"unit:555": [
+"Unit/478",
+"Elite Huskarl"
+],
+"unit:556": [
+"Unit/479",
+"Elite Mameluke"
+],
+"unit:557": [
+"Unit/480",
+"Elite Janissary"
+],
+"unit:558": [
+"Unit/481",
+"Elite War Elephant"
+],
+"unit:559": [
+"Unit/482",
+"Elite Chu Ko Nu"
+],
+"unit:560": [
+"Unit/483",
+"Elite Samurai"
+],
+"unit:561": [
+"Unit/484",
+"Elite Mangudai"
+],
+"unit:567": [
+"Unit/72",
+"Champion"
+],
+"unit:569": [
+"Unit/2",
+"Paladin"
+],
+"unit:588": [
+"Unit/102",
+"Siege Onager"
+],
+"unit:6": [
+"Unit/21",
+"Elite Skirmisher"
+],
+"unit:691": [
+"Unit/298",
+"Elite Cannon Galleon"
+],
+"unit:692": [
+"Unit/38",
+"Berserk"
+],
+"unit:694": [
+"Unit/485",
+"Elite Berserk"
+],
+"unit:7": [
+"Unit/20",
+"Skirmisher"
+],
+"unit:725": [
+"Unit/110",
+"Jaguar Warrior"
+],
+"unit:726": [
+"Unit/486",
+"Elite Jaguar Warrior"
+],
+"unit:73": [
+"Unit/36",
+"Chu Ko Nu"
+],
+"unit:74": [
+"Unit/8",
+"Militia"
+],
+"unit:75": [
+"Unit/10",
+"Man-at-Arms"
+],
+"unit:751": [
+"Unit/109",
+"Eagle Scout"
+],
+"unit:752": [
+"Unit/149",
+"Elite Eagle Warrior"
+],
+"unit:753": [
+"Unit/148",
+"Eagle Warrior"
+],
+"unit:755": [
+"Unit/105",
+"Tarkan"
+],
+"unit:757": [
+"Unit/487",
+"Elite Tarkan"
+],
+"unit:759": [
+"Unit/50",
+"Huskarl"
+],
+"unit:761": [
+"Unit/478",
+"Elite Huskarl"
+],
+"unit:763": [
+"Unit/108",
+"Plumed Archer"
+],
+"unit:765": [
+"Unit/488",
+"Elite Plumed Archer"
+],
+"unit:77": [
+"Unit/13",
+"Long Swordsman"
+],
+"unit:771": [
+"Unit/106",
+"Conquistador"
+],
+"unit:773": [
+"Unit/489",
+"Elite Conquistador"
+],
+"unit:775": [
+"Unit/107",
+"Missionary"
+],
+"unit:8": [
+"Unit/41",
+"Longbowman"
+],
+"unit:827": [
+"Unit/117",
+"War Wagon"
+],
+"unit:829": [
+"Unit/490",
+"Elite War Wagon"
+],
+"unit:83": [
+"Unit/15",
+"Villager"
+],
+"unit:831": [
+"Unit/116",
+"Turtle Ship"
+],
+"unit:832": [
+"Unit/491",
+"Elite Turtle Ship"
+],
+"unit:866": [
+"Unit/133",
+"Genoese Crossbowman"
+],
+"unit:868": [
+"Unit/492",
+"Elite Genoese Crossbowman"
+],
+"unit:869": [
+"Unit/99",
+"Magyar Huszar"
+],
+"unit:871": [
+"Unit/493",
+"Elite Magyar Huszar"
+],
+"unit:873": [
+"Unit/393",
+"Elephant Archer"
+],
+"unit:875": [
+"Unit/93",
+"Elite Elephant Archer"
+],
+"unit:876": [
+"Unit/114",
+"Boyar"
+],
+"unit:878": [
+"Unit/494",
+"Elite Boyar"
+],
+"unit:879": [
+"Unit/97",
+"Kamayuk"
+],
+"unit:881": [
+"Unit/495",
+"Elite Kamayuk"
+],
+"unit:882": [
+"Unit/134",
+"Condottiero"
+],
+"unit:886": [
+"Unit/105",
+"Tarkan"
+],
+"unit:887": [
+"Unit/487",
+"Elite Tarkan"
+],
+"unit:93": [
+"Unit/31",
+"Spearman"
+]
+}

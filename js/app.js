@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261211103746';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211103746';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211103746';
-import { expectedWin } from './split.js?v=20261211103746';
-import { renderProfile } from './profile.js?v=20261211103746';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261211103746';
+import { computeLadder } from './ladder.js?v=20261211125922';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211125922';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211125922';
+import { expectedWin } from './split.js?v=20261211125922';
+import { renderProfile } from './profile.js?v=20261211125922';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261211125922';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -321,7 +321,6 @@ function fillReplayBox(nick, idx) {
   const mm = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
   const f = (label, v, note = '') => `<div class="rstat"><span>${label}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
   box.innerHTML = `<h2 class="section-title">From the Replays</h2>
-    <p class="sub">Averages over ${s.games} games with a replay. Times are in-game time of the click.</p>
     <div class="rstats">
       ${f('Feudal Age', mm(s.feudal))}${f('Castle Age', mm(s.castle))}${f('Imperial Age', mm(s.imperial))}
       ${f('Dark Age idle TC', mm(s.darkIdle), s.idleGames ? `${s.idleGames} games with a starting TC` : 'no games with a starting TC')}
@@ -330,6 +329,9 @@ function fillReplayBox(nick, idx) {
       ${f('Attacks / game', s.attacks?.toFixed(1) ?? '–', 'army moves into enemy bases')}${f('Wall tiles / game', s.walls != null ? Math.round(s.walls) : '–')}
       ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? `${Math.round(s.tcEnemy ?? 0)} tiles from an enemy TC · ${s.nomadGames} games` : 'no nomad games')}
       ${f('Villagers deleted / game', s.deletedVillagers?.toFixed(1) ?? '–')}
+      ${f('Town Centers / game', s.townCenters?.toFixed(1) ?? '–')}${f('Farms / game', s.farms != null ? Math.round(s.farms) : '–', s.firstFarm != null ? `first farm at ${mm(s.firstFarm)}` : '')}
+      ${f('Towers / game', s.towers?.toFixed(1) ?? '–', s.towerGames ? `first at ${mm(s.firstTower)} · ${s.towerGames} games` : 'never built one')}${f('Outposts / game', s.outposts?.toFixed(1) ?? '–')}${f('Fish traps / game', s.fishTraps?.toFixed(1) ?? '–')}
+      ${f('Trade units / game', s.tradeUnits != null ? Math.round(s.tradeUnits) : '–', s.tradeGames ? `first at ${mm(s.firstTrade)} · ${s.tradeGames} games` : 'no trade')}${f('Rams / game', s.rams?.toFixed(1) ?? '–')}
       ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', s.castles?.toFixed(1) ?? '–')}
       ${f('Flares / game', s.flares?.toFixed(1) ?? '–')}${f('Market trades / game', s.market?.toFixed(0) ?? '–')}
       ${f('Tribute sent / game', s.tribute != null ? Math.round(s.tribute).toLocaleString('en') : '–')}

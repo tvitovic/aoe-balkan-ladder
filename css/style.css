@@ -550,3 +550,32 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .award li > .ava { margin: 0; flex: none; }
 .award li > .plink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .award li > span:last-child { margin-left: auto; text-align: right; }
+.gtable.g2 { min-width: 0; }
+/* Event markers on the game chart */
+.gsvg .g-mark circle { stroke: rgba(40, 25, 10, .85); stroke-width: 1.4; }
+.gsvg .g-mark text { font-size: 10px; fill: #fff; pointer-events: none; }
+.gsvg .g-mark text.roman { font-family: var(--display, serif); font-weight: 900; font-size: 8.5px; paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: 2px; }
+.gsvg .g-mark:hover circle { stroke: #000; stroke-width: 2.4; }
+.gsvg g.faded { opacity: .12; }
+.glegend span { cursor: pointer; }
+.glegend span.faded { opacity: .35; }
+.g-keys { font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 0; }
+.g-keys span { margin-right: 10px; white-space: nowrap; }
+.g-tip-ev { border-top: 1px solid rgba(255, 255, 255, .2); margin-top: 4px; padding-top: 4px; font-size: 11.5px; max-width: 230px; }
+.g-tip-ev div { white-space: normal; }
+.g-tip .g-tip-ev, .g-tip .g-tip-ev div { display: block; }
+.g-tip:has(.g-tip-ev) { width: 230px; }
+/* In-game icons on the chart */
+.gsvg .g-mark { cursor: help; }
+.gsvg .g-mark rect { stroke: rgba(30, 20, 8, .9); stroke-width: 1; }
+.gsvg .g-mark:hover rect { stroke: #fff; stroke-width: 2; }
+.gsvg .g-mark text { font-size: 11px; }
+.g-tip.ev { width: 230px; }
+.g-ev { display: flex !important; gap: 8px; align-items: center; }
+.g-ev img, .g-ev > span { width: 36px; height: 36px; flex: none; border: 1px solid var(--gold); border-radius: 3px; display: grid; place-items: center; font-size: 22px; }
+.g-ev b { margin: 0; }
+.g-ev > div { display: block !important; }
+.g-ev > div div { display: flex; align-items: center; gap: 6px; }
+.gsvg .g-badge { fill: #b3121b; stroke: #fff; stroke-width: 1.4; }
+.gsvg .g-badge-n { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
+.g-when { font-size: 11.5px; opacity: .85; white-space: normal !important; display: block !important; }

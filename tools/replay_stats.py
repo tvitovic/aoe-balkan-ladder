@@ -31,7 +31,7 @@ GAMES = ROOT / "data" / "games.json"
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 3  # bump to re-parse all replays after changing the stats
+VERSION = 7  # bump to re-parse all replays after changing the stats
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -46,6 +46,27 @@ VILLAGER = {83, 293}
 NOT_MILITARY = VILLAGER | {128, 13, 2356, 17, 545, 125}  # trade cart, fishing ships, trade cog, transport, monk
 CASTLES = {82, 1251, 1665}
 TOWERS = {79, 566, 234, 235, 236}
+OUTPOST = 598
+FISH_TRAP = 199
+# Chart markers. Unique techs: researched by one civ only in this season's replays
+# (tools/unique_techs.json, made by scanning the replays; id -> name, null = name unknown in mgz data).
+UNIQUE_TECHS = {int(k): v for k, v in json.loads((pathlib.Path(__file__).parent / "unique_techs.json").read_text(encoding="utf-8")).items()}
+MARK_TECHS = {101: "Feudal Age", 102: "Castle Age", 103: "Imperial Age", 213: "Wheelbarrow", 249: "Hand Cart",
+              377: "Siege Engineers", 316: "Redemption", 319: "Atonement", 252: "Fervor", 231: "Sanctity",
+              233: "Illumination", 230: "Block Printing", 45: "Faith", 439: "Heresy", 438: "Theocracy"}
+MARK_BUILDINGS = {82: "Castle", 1251: "Krepost", 1665: "Donjon", 1021: "Feitoria", 276: "Wonder"}
+# In-game icons: "unit:4" -> ["Unit/17", "Archer"] (img/aoe/Unit/17.png), from the aoe2techtree civ trees.
+ICONS = json.loads((pathlib.Path(__file__).parent / "aoe2_icons.json").read_text(encoding="utf-8"))
+
+
+def icon(kind, oid, fallback=None):
+    hit = ICONS.get(f"{kind}:{oid}") or (ICONS.get(fallback) if fallback else None)
+    return hit[0] if hit else None
+
+
+MAIN_UNIT = 10        # a unit queued 10+ times is a "main unit": mark when the player first made it
+TRADE = {128, 204, 17}             # trade cart, trade cog
+RAMS = {35, 1258, 422, 548}         # battering, capped, siege ram
 TOWN_CENTERS = {71, 109, 141, 142, 481, 482, 483, 484, 597, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621}
 
 
@@ -109,6 +130,32 @@ def read_actions(record):
     return actions, t
 
 
+def write(path, text):
+    """Write a file; retry briefly when Windows has it locked (antivirus, a local web server reading it)."""
+    for attempt in range(5):
+        try:
+            path.write_text(text, encoding="utf-8")
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(1 + attempt)
+
+
+def events_of(s, objects):
+    """Chart markers [ms, kind, label]: kind b = key building, tc = Town Center, t = key tech,
+    ut = unique tech, m = first military unit or a new main unit (queued MAIN_UNIT+ times)."""
+    ev = list(s["events"])
+    first = sorted(s["unitFirst"].items(), key=lambda kv: kv[1])
+    for i, (uid, ms) in enumerate(first):
+        name = objects.get(uid, str(uid))
+        if i == 0:
+            ev.append([ms, "m", f"First unit: {name}", icon("unit", uid)])
+        elif s["units"][name] >= MAIN_UNIT:
+            ev.append([ms, "m", f"Switch to {name}", icon("unit", uid)])
+    return sorted(ev, key=lambda e: e[0])
+
+
 def summarise(game, record, objects, technologies):
     actions, length = read_actions(record)
     players = {}
@@ -124,6 +171,7 @@ def summarise(game, record, objects, technologies):
         "firstCastle": None, "castles": 0, "towers": 0, "townCenters": 0, "walls": 0, "farms": 0,
         "techs": 0, "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
+        "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0,
         "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
         "moves": [], "placed": [],
         "tcQueue": [],
@@ -145,6 +193,11 @@ def summarise(game, record, objects, technologies):
         if name == "DE_QUEUE":
             uid, n = a["unit_id"], max(1, a.get("amount") or 1)
             s["units"][objects.get(uid, str(uid))] += n
+            if uid in TRADE:
+                s["tradeUnits"] += n
+                s["firstTrade"] = s["firstTrade"] if s["firstTrade"] is not None else ms
+            elif uid in RAMS:
+                s["rams"] += n
             if uid in VILLAGER:
                 s["villagers"] += n
                 s["timeline"]["villagers"][b] += n
@@ -152,6 +205,7 @@ def summarise(game, record, objects, technologies):
                 if "feudal" not in s["tech"]:
                     s["tcQueue"].append((ms, n * VILL_MS))
             elif uid not in NOT_MILITARY:
+                s["unitFirst"].setdefault(uid, ms)
                 s["military"] += n
                 s["timeline"]["military"][b] += n
                 if s["firstMilitary"] is None:
@@ -165,20 +219,37 @@ def summarise(game, record, objects, technologies):
             if bid in TOWN_CENTERS and s["tcPos"] is None:
                 s["tcPos"] = (a["x"], a["y"])
             s["buildings"][objects.get(bid, str(bid))] += 1
+            if bid in MARK_BUILDINGS:
+                s["events"].append([ms, "b", MARK_BUILDINGS[bid], icon("building", bid)])
+            elif bid in TOWN_CENTERS:
+                s["events"].append([ms, "tc", "Town Center", icon("building", bid, "building:109")])
             s["timeline"]["buildings"][b] += 1
             if bid in CASTLES:
                 s["castles"] += 1
                 s["firstCastle"] = s["firstCastle"] if s["firstCastle"] is not None else ms
             elif bid in TOWERS:
                 s["towers"] += 1
+                s["firstTower"] = s["firstTower"] if s["firstTower"] is not None else ms
+            elif bid == OUTPOST:
+                s["outposts"] += 1
+            elif bid == FISH_TRAP:
+                s["fishTraps"] += 1
             elif bid in TOWN_CENTERS:
                 s["townCenters"] += 1
                 s["firstTc"] = s["firstTc"] if s["firstTc"] is not None else ms
             elif bid == 50:
                 s["farms"] += 1
+                s["firstFarm"] = s["firstFarm"] if s["firstFarm"] is not None else ms
         elif name == "RESEARCH":
             tid = a["technology_id"]
             s["techs"] += 1
+            if tid not in s["marked"]:
+                if tid in MARK_TECHS:
+                    s["events"].append([ms, "t", MARK_TECHS[tid], icon("tech", tid)])
+                elif tid in UNIQUE_TECHS:
+                    name = UNIQUE_TECHS[tid] or (ICONS.get(f"tech:{tid}") or [None, "Unique tech"])[1]
+                    s["events"].append([ms, "ut", name, icon("tech", tid)])
+                s["marked"].add(tid)
             s["timeline"]["techs"][b] += 1
             key = TECHS.get(tid)
             if key == "loom" and "feudal" not in s["tech"] and "loom" not in s["tech"]:
@@ -280,6 +351,9 @@ def summarise(game, record, objects, technologies):
             "tributeTo": {players[k]["name"]: round(v) for k, v in s["tributeTo"].items() if k in players},
             "flares": s["flares"], "deletes": s["deletes"], "resign": s["resign"],
             "deletedVillagers": len(set(s["deleted"]) & s["builders"]),
+            "events": events_of(s, objects),
+            "outposts": s["outposts"], "fishTraps": s["fishTraps"], "firstTower": s["firstTower"], "firstFarm": s["firstFarm"],
+            "tradeUnits": s["tradeUnits"], "firstTrade": s["firstTrade"], "rams": s["rams"],
             "palisade": s["palisade"], "stone": s["stone"],
             "attacks": len(attacks), "firstAttack": attacks[0] if attacks else None, "forward": len(forward),
             "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
@@ -298,7 +372,8 @@ def summarise(game, record, objects, technologies):
 SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loom", "wheelbarrow", "handCart",
          "doubleBit", "horseCollar", "darkIdle", "villagers", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
-         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly"]
+         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly",
+         "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams"]
 
 
 def short(summary):
@@ -331,9 +406,11 @@ def main():
         if index["missing"].get(key, 0) >= 3:
             continue  # tried three times, no replay
         cached = pathlib.Path(args.cache) / f"{key}.aoe2record" if args.cache else None
+        downloaded = False
         if cached and cached.exists():
             record = cached.read_bytes()
         else:
+            downloaded = True
             record = download(g["id"], [p["id"] for t in g["teams"] for p in t])
             if record and cached:
                 cached.parent.mkdir(parents=True, exist_ok=True)
@@ -349,21 +426,22 @@ def main():
         if summary is None:
             print(f"{key}: no slot data")
             continue
-        path.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        write(path, json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
         index["games"][key] = short(summary)
         index["missing"].pop(key, None)
         done += 1
         print(f"{key}: ok ({round(summary['length'] / 60000)} min)", flush=True)
         if args.limit and done >= args.limit:
             break
-        time.sleep(3)  # be gentle with the replay server
+        if downloaded:
+            time.sleep(3)  # be gentle with the replay server
     before = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
     after = json.dumps({**index, "built": None}, ensure_ascii=False, separators=(",", ":"))
     if before and json.dumps({**json.loads(before), "built": None}, ensure_ascii=False, separators=(",", ":")) == after:
         print("nothing new")
         return
     index["built"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    INDEX.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write(INDEX, json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     print(f"parsed {done} new games, {len(index['games'])} in total")
 
 
