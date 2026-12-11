@@ -9,5 +9,6 @@
   "fullConfidenceGames": 50,
   "minConfidence": 0.05,
   "refreshSeconds": 120,
-  "inactiveDays": 30
+  "inactiveDays": 30,
+  "awardMinGames": 25
 }

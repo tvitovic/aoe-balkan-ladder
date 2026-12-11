@@ -544,3 +544,9 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .gsvg polyline.edge { stroke: rgba(40, 25, 10, .55); stroke-width: 4.6; }
 .glegend i { border-top-width: 4px; filter: drop-shadow(0 0 1px rgba(40, 25, 10, .9)); }
 .g-tip i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4); }
+.award li span small.a-games { display: block; font-size: .7rem; opacity: .6; font-weight: 400; text-align: right; }
+.xcheck a { color: var(--accent, #b8862b); }
+/* Tavern Gossip rows: avatar and name from the left, value on the right */
+.award li > .ava { margin: 0; flex: none; }
+.award li > .plink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.award li > span:last-child { margin-left: auto; text-align: right; }

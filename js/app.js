@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261210235615';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261210235615';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261210235615';
-import { expectedWin } from './split.js?v=20261210235615';
-import { renderProfile } from './profile.js?v=20261210235615';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261210235615';
+import { computeLadder } from './ladder.js?v=20261211103746';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211103746';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211103746';
+import { expectedWin } from './split.js?v=20261211103746';
+import { renderProfile } from './profile.js?v=20261211103746';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats } from './replays.js?v=20261211103746';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -305,7 +305,7 @@ function showProfile(nick, scroll = true) {
   return true;
 }
 
-const H = () => ({ esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar });
+const H = () => ({ esc, civIcon, dateFmt, sparkline, signed, cls, r0, avatar, minGames: cfg.awardMinGames });
 // Replay stats only of games that count for the ladder (same games as everywhere else).
 const countedReplays = (idx) => {
   const ids = new Set(lastCounted.map((g) => String(g.id)));

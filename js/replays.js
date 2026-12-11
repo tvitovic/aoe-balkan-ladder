@@ -42,7 +42,7 @@ export function playerReplayStats(nick, index, byProfile) {
   const G = e.games;
   return {
     games: G.length,
-    feudal: avg(G.map((g) => g.feudal)), castle: avg(G.map((g) => g.castle)), imperial: avg(G.map((g) => g.imperial)),
+    feudal: avg(G.map((g) => (g.feudal >= 300000 ? g.feudal : null))),  // a click before 5:00 is a cancelled misclick castle: avg(G.map((g) => g.castle)), imperial: avg(G.map((g) => g.imperial)),
     darkIdle: avg(G.map((g) => g.darkIdle)), idleGames: G.filter((g) => g.darkIdle != null).length,
     apm: avg(G.map((g) => g.apm)), firstMilitary: avg(G.map((g) => g.firstMilitary)),
     castles: avg(G.map((g) => g.castles)), flares: avg(G.map((g) => g.flares)),
@@ -81,7 +81,10 @@ const AWARDS = [
 
 export function renderGossip(el, index, byProfile, h) {
   const { esc, avatar } = h;
-  const rows = [...perPlayer(index, byProfile).keys()].map((nick) => ({ nick, s: playerReplayStats(nick, index, byProfile) })).filter((r) => r.s.games >= 5);
+  const minGames = h.minGames ?? 25;
+  const all = [...perPlayer(index, byProfile).keys()].map((nick) => ({ nick, s: playerReplayStats(nick, index, byProfile) }));
+  const rows = all.filter((r) => r.s.games >= minGames);
+  const left = all.filter((r) => r.s.games < minGames).sort((a, b) => b.s.games - a.s.games);
   const n = Object.keys(index.games || {}).length;
   if (!n || !rows.length) { el.innerHTML = ''; return; }
   const plink = (x) => `<a class="plink" href="#player=${encodeURIComponent(x)}">${esc(x)}</a>`;
@@ -90,12 +93,13 @@ export function renderGossip(el, index, byProfile, h) {
     const top = rows.map((r) => ({ ...r, v: a.val(r.s) })).filter((r) => r.v != null).sort((x, y) => (a.high ? y.v - x.v : x.v - y.v)).slice(0, 3);
     if (!top.length) return '';
     return `<div class="award"><div class="a-icon">${a.icon}</div><div class="a-body"><div class="a-title">${a.title}</div><div class="a-note">${a.note}</div>
-      <ol>${top.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span>${a.fmt(r.v)}</span></li>`).join('')}</ol></div></div>`;
+      <ol>${top.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span>${a.fmt(r.v)}<small class="a-games">${r.s.games} games</small></span></li>`).join('')}</ol></div></div>`;
   });
   cards.push(`<div class="award"><div class="a-icon">🎯</div><div class="a-body"><div class="a-title">One Unit Is Enough</div><div class="a-note">most of one unit queued in a single game</div>
-    <ol>${spam.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span><a href="#game=${r.s.bestSpam.gameId}">${r.s.bestSpam.n} ${esc(r.s.bestSpam.unit)}</a></span></li>`).join('')}</ol></div></div>`);
+    <ol>${spam.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span><a href="#game=${r.s.bestSpam.gameId}">${r.s.bestSpam.n} ${esc(r.s.bestSpam.unit)}</a><small class="a-games">${r.s.games} games</small></span></li>`).join('')}</ol></div></div>`);
   el.innerHTML = `<h2 class="section-title">Tavern Gossip</h2>
-    <p class="sub">From the replays of ${n} games this season (players with 5+ games). Times are in-game time; units counted when queued.</p>
+    <p class="sub">From the replays of ${n} games this season. Averages only for players with <b>${minGames}+ games</b> with a replay (${rows.length} players), so a few lucky games do not beat a whole season; the number under each value is the player's games.
+      ${left.length ? `Not enough games yet: ${left.map((r) => `${esc(r.nick)} (${r.s.games})`).join(', ')}.` : ''} Times are in-game time; units counted when queued.</p>
     <div class="awards">${cards.join('')}</div>`;
 }
 
@@ -112,7 +116,8 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const winners = game.teams.findIndex((t) => t.some((p) => p.won));
 
   const head = `<div class="panel-head"><div><h2>${esc(game.map || 'Unknown map')}</h2>
-      <p class="sub">${esc(game.name || '')} · ${dateFmt.format(new Date(game.started))}${s ? ` · ${mmss(s.length)} game time` : ''}</p></div>
+      <p class="sub">${esc(game.name || '')} · ${dateFmt.format(new Date(game.started))}${s ? ` · ${mmss(s.length)} game time` : ''}</p>
+      <p class="sub xcheck">Compare with: <a href="https://www.aoe2companion.com/matches/${game.id}" target="_blank" rel="noopener">aoe2companion</a> · <a href="https://www.aoe2insights.com/match/${game.id}/" target="_blank" rel="noopener">aoe2insights</a></p></div>
       <a class="back" href="#" onclick="history.back(); return false;">← Back</a></div>`;
   if (!s) {
     el.innerHTML = `${head}<p class="sub">No replay stats for this game (the replay was not available or not read yet).</p>`;
