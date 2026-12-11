@@ -1,0 +1,21 @@
+# Cloudflare Worker for the AoE Balkan Discord bot. Setup: see README.md.
+name = "aoe-balkan-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "7550c0597cd74b709285c95efbf70db1"
+
+[vars]
+SITE = "https://tvitovic.github.io/aoe-balkan-ladder"
+# Channel where new lobbies are posted automatically (the test channel first).
+CHANNEL_ID = "1580891358829219981"
+DISCORD_APP_ID = "1580967764414177443"
+DISCORD_PUBLIC_KEY = "ac1a362e9d2c6c2279163cf4cfe4d01353b6c15e285c4160763fce8da28777cb"
+# DISCORD_TOKEN is a secret: npx wrangler secret put DISCORD_TOKEN

@@ -1,0 +1,272 @@
+// AoE Balkan Discord bot (Cloudflare Worker).
+// - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date
+//   (players → civs when the game starts → winners and Komunjara Elo changes when it ends).
+// - Button "Podijeli timove": adds the best two team splits (Real Elo) to the same message.
+// - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
+
+import { computeLadder, skipReason } from '../../js/ladder.js';
+import { rankSplits, parseLobbyId } from '../../js/split.js';
+import { openLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
+import { render, splitOptions, statsEmbeds } from './render.js';
+
+const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
+const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
+const GAME_MAX = 5 * 3600e3;         // stop following a game after this long
+const STATE_TTL = 3 * 24 * 3600;     // seconds a lobby's state is kept (also stops re-posting it)
+const STATS_MAX = 3 * 3600e3;        // wait this long after the game for the site to parse its replay
+
+// ---------- Discord REST ----------
+async function discord(env, method, path, body) {
+  const r = await fetch(`https://discord.com/api/v10${path}`, {
+    method,
+    headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://github.com/tvitovic/aoe-balkan-ladder, 1.0)' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) {
+    const err = new Error(`${method} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+    err.status = r.status;
+    throw err;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const noPings = { allowed_mentions: { parse: [] } };
+
+// ---------- State (Workers KV) ----------
+const load = (env, id) => env.STATE.get(`lobby:${id}`, 'json');
+const save = (env, st) => env.STATE.put(`lobby:${st.id}`, JSON.stringify(st), { expirationTtl: STATE_TTL });
+const getActive = async (env) => (await env.STATE.get('active', 'json')) || [];
+const setActive = (env, list) => env.STATE.put('active', JSON.stringify([...new Set(list)]));
+
+// Ratings by nickname (Real Elo for splits, Komunjara Elo for show) and nickname by profile id.
+async function ratings(env, force = false) {
+  const cached = await env.STATE.get('ratings', 'json');
+  if (cached && !force && Date.now() - cached.at < RATINGS_MAX_AGE) return cached;
+  const { cfg, players, games } = await siteData(env.SITE);
+  const real = computeLadder(players, games, cfg).table;
+  const kom = computeLadder(players, games, komCfg(cfg)).table;
+  const out = {
+    at: Date.now(), lobbyMatch: cfg.lobbyMatch,
+    byProfile: Object.fromEntries(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname]))),
+    real: Object.fromEntries(real.map((s) => [s.nickname, Math.round(s.rating)])),
+    kom: Object.fromEntries(kom.map((s) => [s.nickname, Math.round(s.rating)])),
+  };
+  await env.STATE.put('ratings', JSON.stringify(out));
+  return out;
+}
+const komCfg = (cfg) => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
+
+const withNick = (R, list) => list.map((p) => ({ profileId: p.profileId ?? p.id, name: p.name, nick: R.byProfile[p.profileId ?? p.id] || null, civ: p.civ, won: p.won }));
+const sig = (list) => list.map((p) => p.profileId).join(',');
+
+// ---------- Message per lobby ----------
+async function post(env, st) {
+  const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...render(st, env.SITE), ...noPings });
+  st.messageId = msg.id;
+  await save(env, st);
+}
+async function edit(env, st) {
+  await save(env, st);
+  try {
+    await discord(env, 'PATCH', `/channels/${st.channelId}/messages/${st.messageId}`, { ...render(st, env.SITE), ...noPings });
+  } catch (e) {
+    if (e.status === 404) { st.phase = 'gone'; await save(env, st); return; } // message deleted: stop following
+    throw e;
+  }
+}
+
+function newState(R, l, channelId) {
+  return { id: l.id, name: l.name, map: l.map, total: l.total, phase: 'lobby', players: withNick(R, l.players), channelId, created: new Date().toISOString() };
+}
+
+// Komunjara Elo change of each listed player in a finished game (when it counts).
+async function komChanges(env, match) {
+  const { cfg, players, games } = await siteData(env.SITE);
+  const g = slim(match);
+  const all = games.some((x) => x.id === g.id) ? games : [...games, g];
+  const byProfile = new Map(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname])));
+  if (skipReason(g, byProfile, komCfg(cfg))) return null;
+  const detail = computeLadder(players, all, komCfg(cfg)).counted.find((x) => x.id === g.id);
+  return detail ? new Map(detail.rows.filter((r) => r.nickname).map((r) => [r.nickname, r.change])) : null;
+}
+
+async function applyMatch(env, R, st, m) {
+  const g = slim(m);
+  const teams = g.teams.map((t) => withNick(R, t));
+  const finished = m.finished && teams.some((t) => t.some((p) => p.won === true));
+  if (finished) {
+    const ch = await komChanges(env, m).catch(() => null);
+    if (ch) for (const p of teams.flat()) if (p.nick && ch.has(p.nick)) p.change = ch.get(p.nick);
+    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, statsPending: true });
+    await edit(env, st);
+    return true;
+  }
+  if (st.phase !== 'started' || sig(teams.flat()) !== sig((st.teams || []).flat())) {
+    Object.assign(st, { phase: 'started', teams, started: m.started, map: m.mapName || st.map });
+    await edit(env, st);
+  }
+  return false;
+}
+
+// Replay stats and analysis added to the same result message, once the site has parsed the replay (every ~30 min). True when done.
+async function postStats(env, R, st) {
+  const r = await fetch(`${env.SITE}/data/replays/${st.id}.json?t=${Date.now()}`, { headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } });
+  if (!r.ok) return false;
+  const rep = await r.json();
+  if (!rep.players?.length) return false;
+  st.extra = statsEmbeds(rep, (id) => R.byProfile[id], st.map);
+  st.statsPending = false;
+  await edit(env, st);
+  return true;
+}
+
+// ---------- Cron: every minute ----------
+async function tick(env) {
+  const R = await ratings(env);
+  const lobbies = await openLobbies(R.lobbyMatch);
+  let active = await getActive(env);
+  const keep = [];
+  const waiting = [];
+
+  for (const id of active) {
+    const st = await load(env, id);
+    if (!st || st.phase === 'gone') continue;
+    if (st.phase === 'lobby') {
+      const l = lobbies.get(id);
+      if (l) {
+        const players = withNick(R, l.players);
+        if (sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map) {
+          Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
+          if (st.split) st.split = splitOptions(players, R.real, rankSplits); // keep the split current
+          await edit(env, st);
+        }
+      } else {
+        Object.assign(st, { phase: 'starting', goneAt: new Date().toISOString() });
+        await edit(env, st);
+      }
+    }
+    if (st.phase === 'gone') continue;
+    keep.push(id);
+    if (st.phase === 'starting' || st.phase === 'started') waiting.push(st);
+    if (st.phase === 'done') {
+      if (!st.statsPending || await postStats(env, R, st).catch((e) => { console.warn(e.message); return false; }) || Date.now() - Date.parse(st.finished) > STATS_MAX) keep.pop();
+    }
+  }
+
+  if (waiting.length) {
+    let matches = [];
+    try { matches = await recentMatches(waiting.flatMap((st) => (st.teams?.flat() || st.players).map((p) => p.profileId))); }
+    catch (e) { console.warn(e.message); }
+    for (const st of waiting) {
+      let m = matches.find((x) => x.matchId === st.id);
+      if (!m && st.phase === 'starting') m = await ongoingMatch(st.id).catch(() => null);
+      if (m) {
+        await applyMatch(env, R, st, m);
+        continue;
+      }
+      const since = Date.now() - Date.parse(st.phase === 'starting' ? st.goneAt : st.started);
+      if (st.phase === 'starting' && since > START_WAIT) {
+        // Lobby closed without a game: remove its message.
+        await discord(env, 'DELETE', `/channels/${st.channelId}/messages/${st.messageId}`).catch((e) => { if (e.status !== 404) throw e; });
+        st.phase = 'cancelled';
+        await save(env, st);
+        keep.splice(keep.indexOf(st.id), 1);
+      }
+      else if (st.phase === 'started' && since > GAME_MAX) keep.splice(keep.indexOf(st.id), 1);
+    }
+  }
+
+  // New lobbies with at least one of our players go to the bot channel.
+  if (env.CHANNEL_ID) {
+    for (const l of lobbies.values()) {
+      if (keep.includes(l.id) || !l.players.some((p) => R.byProfile[p.profileId])) continue;
+      const old = await load(env, l.id);
+      if (old && old.phase !== 'cancelled') continue; // already posted (also when it was followed by /lobby)
+      await post(env, newState(R, l, env.CHANNEL_ID));
+      keep.push(l.id);
+    }
+  }
+  if (JSON.stringify(keep) !== JSON.stringify(active)) await setActive(env, keep);
+  console.log(`tick: ${lobbies.size} balkan lobbies open, following ${keep.length}`);
+}
+
+// ---------- Interactions (slash command and button) ----------
+const hex = (s) => new Uint8Array(s.match(/../g).map((h) => parseInt(h, 16)));
+async function verified(request, publicKey) {
+  const sigHex = request.headers.get('X-Signature-Ed25519');
+  const time = request.headers.get('X-Signature-Timestamp');
+  const body = await request.text();
+  if (!sigHex || !time) return null;
+  const key = await crypto.subtle.importKey('raw', hex(publicKey), { name: 'Ed25519' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('Ed25519', key, hex(sigHex), new TextEncoder().encode(time + body));
+  return ok ? JSON.parse(body) : null;
+}
+const json = (o) => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } });
+const ephemeral = (content) => json({ type: 4, data: { content, flags: 64 } });
+
+async function lobbyCommand(env, it) {
+  const reply = (content) => discord(env, 'PATCH', `/webhooks/${env.DISCORD_APP_ID}/${it.token}/messages/@original`, { content });
+  try {
+    const R = await ratings(env);
+    const arg = it.data.options?.find((o) => o.name === 'id')?.value;
+    const wanted = arg ? parseLobbyId(arg) : null;
+    if (arg && !wanted) return reply('Ne prepoznajem ID lobija. Pošalji broj ili link oblika `aoe2de://0/123456789`.');
+    const lobbies = await openLobbies(R.lobbyMatch);
+    const known = (l) => l.players.filter((p) => R.byProfile[p.profileId]).length;
+    const l = wanted ? lobbies.get(wanted) : [...lobbies.values()].filter(known).sort((a, b) => known(b) - known(a))[0];
+    let st = l ? await load(env, l.id) : null;
+    if (st && st.phase !== 'gone' && st.phase !== 'cancelled') {
+      return reply(`Već pratim ovaj lobi: https://discord.com/channels/${it.guild_id}/${st.channelId}/${st.messageId}`);
+    }
+    if (l) {
+      st = newState(R, l, it.channel_id);
+    } else if (wanted) {
+      // Not open any more: maybe the game is already running.
+      const m = await ongoingMatch(wanted).catch(() => null);
+      if (!m) return reply(`Ne nalazim otvoren lobi ni meč u toku s ID-jem ${wanted}.`);
+      st = { id: wanted, name: m.name, map: m.mapName, total: 8, phase: 'starting', players: [], channelId: it.channel_id, created: new Date().toISOString() };
+    } else {
+      return reply('Trenutno nema otvorenog balkan lobija s našim igračima.');
+    }
+    await post(env, st);
+    await setActive(env, [...(await getActive(env)), st.id]);
+    return reply(`Pratim lobi **${st.name || st.id}** ↓`);
+  } catch (e) {
+    console.error(e);
+    return reply('Nešto nije u redu, pokušaj ponovo za minut.');
+  }
+}
+
+async function splitButton(env, it, id) {
+  const st = await load(env, id);
+  if (!st || st.phase !== 'lobby') return ephemeral('Ovaj lobi više nije otvoren.');
+  if (st.players.length < 2) return ephemeral('Za podjelu trebaju bar 2 igrača u lobiju.');
+  const R = await ratings(env);
+  const split = splitOptions(st.players, R.real, rankSplits);
+  // Same players give the same split: repeated presses change nothing and write nothing (KV has a daily write limit).
+  if (JSON.stringify(split) !== JSON.stringify(st.split)) { st.split = split; await save(env, st); }
+  return json({ type: 7, data: render(st, env.SITE) });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (request.method !== 'POST') return new Response('AoE Balkan bot', { status: 200 });
+    const it = await verified(request, env.DISCORD_PUBLIC_KEY);
+    if (!it) return new Response('bad signature', { status: 401 });
+    if (it.type === 1) return json({ type: 1 });
+    if (it.type === 2 && it.data.name === 'lobby') {
+      ctx.waitUntil(lobbyCommand(env, it));
+      return json({ type: 5, data: { flags: 64 } });
+    }
+    if (it.type === 3) {
+      const m = it.data.custom_id.match(/^split:(\d+)$/);
+      if (m) return splitButton(env, it, Number(m[1]));
+    }
+    return ephemeral('Nepoznata komanda.');
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(tick(env).catch((e) => console.error('tick failed', e)));
+  },
+};
+
+// For tests.
+export { tick, ratings, applyMatch, save };

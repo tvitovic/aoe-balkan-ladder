@@ -1,0 +1,165 @@
+// Discord messages for one Balkan lobby. Pure functions: the same message is edited as the lobby
+// fills, the game starts and the result comes in.
+
+const ORANGE = 0xe67e22, RED = 0x8a1c1c, GREEN = 0x2e7d32, GREY = 0x7f8c8d;
+const r0 = Math.round;
+const ts = (iso, f = 't') => `<t:${Math.floor(Date.parse(iso) / 1000)}:${f}>`;
+// Discord markdown: names like "[BLKN] uux" must not turn into links or formatting.
+const md = (s) => String(s ?? '').replace(/([\\*_`~|>[\]()#-])/g, '\\$1');
+const pct = (x) => `${r0(x * 100)}%`;
+
+const who = (p) => (p.nick ? `**${md(p.nick)}**` : `${md(p.name)} *(gost)*`);
+
+function splitFields(split) {
+  if (!split?.options?.length) return [];
+  return split.options.map((o, i) => ({
+    name: `⚖️ Opcija ${'AB'[i]} · ${pct(o.winA)} – ${pct(1 - o.winA)} · razlika ${r0(o.diff)}`,
+    value: `**Tim 1** (Ø ${r0(o.avgA)}): ${o.a.map(who).join(', ')}\n**Tim 2** (Ø ${r0(o.avgB)}): ${o.b.map(who).join(', ')}`,
+  }));
+}
+
+// Which proposed option the teams in the started game match, if any.
+function playedOption(split, teams) {
+  if (!split?.options?.length || teams.length !== 2) return null;
+  const key = (list) => list.map((p) => p.profileId).sort().join(',');
+  const real = teams.map(key).sort().join('|');
+  const i = split.options.findIndex((o) => [key(o.a), key(o.b)].sort().join('|') === real);
+  return i < 0 ? null : 'AB'[i];
+}
+
+const linkRow = (site, id, phase) => ({
+  type: 1,
+  components: [
+    ...(phase === 'lobby' ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
+    phase === 'done'
+      ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}/#game=${id}` }
+      : { type: 2, style: 5, label: 'Tablica', url: site },
+  ],
+});
+
+export function render(st, site) {
+  const head = st.map ? `Mapa: ${md(st.map)}` : '';
+  const embed = { title: st.name || 'balkan', color: ORANGE, fields: [], footer: { text: `Lobby ID: ${st.id}` } };
+
+  if (st.phase === 'lobby') {
+    const n = st.players.length;
+    embed.description = [`🟢 **Lobi otvoren** · ${n}/${st.total || 8} igrača`, head, `\`aoe2de://0/${st.id}\``].filter(Boolean).join('\n');
+    embed.fields.push({ name: 'Igrači', value: n ? st.players.map(who).join('\n') : '–' });
+    embed.fields.push(...splitFields(st.split));
+    if (st.split) embed.footer.text += ` · Split po Real Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
+    return { embeds: [embed], components: [linkRow(site, st.id, 'lobby')] };
+  }
+
+  if (st.phase === 'closed') {
+    embed.color = GREY;
+    embed.description = ['⚪ **Lobi zatvoren** bez meča', head].filter(Boolean).join('\n');
+    return { embeds: [embed], components: [linkRow(site, st.id, 'closed')] };
+  }
+
+  if (st.phase === 'starting') {
+    embed.color = RED;
+    embed.description = ['⏳ **Meč počinje…**', head].filter(Boolean).join('\n');
+    embed.fields.push({ name: 'Igrači', value: st.players.map(who).join('\n') || '–' });
+    return { embeds: [embed], components: [linkRow(site, st.id, 'starting')] };
+  }
+
+  // started or done: teams with civs (and the result when done)
+  const done = st.phase === 'done';
+  const played = playedOption(st.split, st.teams || []);
+  embed.color = done ? GREEN : RED;
+  embed.footer.text = `Game ID: ${st.id}${done && st.counted ? ' · ± Komunjara Elo' : ''}`;
+  const lines = [done ? '🏁 **Meč završen!**' : `⚔️ **Meč u toku** · počeo ${ts(st.started)}`, head];
+  if (done && st.finished) {
+    const sec = Math.round((Date.parse(st.finished) - Date.parse(st.started)) / 1000);
+    lines.push(`Trajanje: ${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s (stvarno vrijeme)`);
+  }
+  if (played) lines.push(`${done ? 'Odigrana' : 'Igra se'} **Opcija ${played}** iz predloga podjele`);
+  embed.description = lines.filter(Boolean).join('\n');
+  (st.teams || []).forEach((team, i) => {
+    const won = done && team.some((p) => p.won);
+    embed.fields.push({
+      name: `Tim ${i + 1}${won ? ' 🏆 Pobjednici' : ''}`,
+      value: team.map((p) => {
+        const change = done && p.change != null ? ` \`${p.change > 0 ? '+' : ''}${r0(p.change)}\`` : '';
+        return `${who(p)} — ${md(p.civ || '?')}${won ? ' 🏆' : ''}${change}`;
+      }).join('\n') || '–',
+    });
+  });
+  return { embeds: [embed, ...(done && st.extra ? st.extra : [])], components: [linkRow(site, st.id, st.phase)] };
+}
+
+// Best and second best split (Opcija A and B) for the players in the lobby.
+export function splitOptions(players, ratings, rankSplits) {
+  const list = players.map((p) => ({ ...p, key: p.nick || `p${p.profileId}`, guest: !p.nick, rating: p.nick ? ratings[p.nick] : null }));
+  const known = list.filter((p) => p.rating != null);
+  const avg = known.length ? known.reduce((s, p) => s + p.rating, 0) / known.length : 1400;
+  for (const p of list) if (p.rating == null) p.rating = avg;
+  const strip = (t) => t.map(({ profileId, nick, name }) => ({ profileId, nick, name }));
+  const options = rankSplits(list).slice(0, 2).map((o) => ({ a: strip(o.a), b: strip(o.b), avgA: o.avgA, avgB: o.avgB, diff: o.diff, winA: o.winA }));
+  return { options, players: list.length, guests: list.filter((p) => p.guest).length };
+}
+
+// Follow-up reply with replay stats (data/replays/<id>.json from the site), posted once the site has parsed the replay.
+const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`);
+const pad = (s, n, right = false) => { s = String(s); s = s.length > n ? s.slice(0, n) : s; return right ? s.padStart(n) : s.padEnd(n); };
+
+import { analyze } from './analyze.js';
+
+// Replay stats and match analysis: extra embeds added to the result message.
+export function statsEmbeds(rep, nickOf, map) {
+  const P = rep.players.map((p) => ({ ...p, nick: nickOf(p.id) || p.name }));
+  const top = (p) => Object.entries(p.units || {}).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0];
+  const row = (p) => {
+    const t = top(p);
+    return `${pad(p.nick, 10)} ${pad(mmss(p.feudal), 6, true)} ${pad(mmss(p.castle), 6, true)} ${pad(mmss(p.imperial), 6, true)} ${pad(p.villagers ?? '–', 4, true)} ${pad(p.military ?? '–', 4, true)} ${pad(p.apm ?? '–', 4, true)}  ${t ? `${t[1]} ${t[0]}` : '–'}`;
+  };
+  const teams = [...new Set(P.map((p) => p.team))];
+  const lines = [];
+  teams.forEach((team, i) => {
+    const list = P.filter((p) => p.team === team);
+    const won = list.some((p) => p.won);
+    lines.push(`${pad(`Tim ${i + 1}${won ? ' *' : ''}`, 10)} ${pad('Feudal', 6, true)} ${pad('Castle', 6, true)} ${pad('Imp', 6, true)} ${pad('Vil', 4, true)} ${pad('Voj', 4, true)} ${pad('APM', 4, true)}  Top unit`);
+    lines.push(...list.map(row));
+  });
+
+  const best = (key, low = false) => {
+    const has = P.filter((p) => p[key] != null && (low || p[key] > 0));
+    if (!has.length) return null;
+    return has.reduce((a, b) => ((low ? b[key] < a[key] : b[key] > a[key]) ? b : a));
+  };
+  const award = (name, key, fmt, low = false) => {
+    const p = best(key, low);
+    return p ? { name, value: `${md(p.nick)} · ${fmt(p[key])}`, inline: true } : null;
+  };
+  const n = (x) => Math.round(x).toLocaleString('en');
+  const fields = [
+    award('⚡ Najbrži Castle', 'castle', mmss, true),
+    award('⚔️ Najviše vojske', 'military', n),
+    award('🗡️ Prvi napad', 'firstAttack', mmss, true),
+    award('🖱️ Najveći APM', 'apm', n),
+    award('🎁 Najviše tributa', 'tributeSent', n),
+    award('🏰 Najviše castlova', 'castles', n),
+  ].filter(Boolean);
+
+  const embeds = [{
+      title: '📊 Statistika meča',
+      color: 0x8a1c1c,
+      description: `\`\`\`\n${lines.join('\n')}\n\`\`\`\n* pobjednici · vremena su vrijeme u igri`,
+      fields: fields.length ? [{ name: '🏅 Nagrade meča', value: '\u200b' }, ...fields] : [],
+  }];
+  const a = analyze(rep, nickOf);
+  if (a) {
+    const list = (xs) => xs.map((x) => `• ${x}`).join('\n');
+    embeds.push({
+      title: '🔍 Zašto je meč tako završio',
+      color: 0x2e7d32,
+      fields: [
+        ...(a.win.length ? [{ name: '✅ Pobjednici su', value: list(a.win) }] : []),
+        ...(a.lose.length ? [{ name: '❌ Poraženima je falilo', value: list(a.lose) }] : []),
+        ...(a.note.length ? [{ name: '\u200b', value: list(a.note) }] : []),
+      ],
+      footer: { text: 'Procjena iz snimka (komande igrača), ne iz stanja igre' },
+    });
+  }
+  return embeds;
+}

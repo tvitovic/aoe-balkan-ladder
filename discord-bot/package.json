@@ -1,0 +1,12 @@
+{
+  "name": "aoe-balkan-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/simulate.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
