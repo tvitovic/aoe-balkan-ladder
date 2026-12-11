@@ -80,6 +80,7 @@ export function renderProfile(el, s, counted, h) {
         <li><span>Record</span><b>${s.wins}–${s.losses}${games ? ` (${Math.round((100 * s.wins) / games)}%)` : ''}</b></li>
         <li><span>Season start / Peak</span><b>${r0(s.start)} / ${r0(s.peak)}</b></li>
         <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
+        ${s.real ? `<li><span title="Rating used by the Team Splitter">Real Elo</span><b>${r0(s.real.rating)} <small>#${s.real.rank}</small></b></li>` : ''}
         <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
         <li><span>aoe2companion</span><span>${s.player.profileIds.map((id) => `<a href="https://www.aoe2companion.com/players/${id}" target="_blank" rel="noopener">${id}</a>`).join(', ')}</span></li>
       </ul>

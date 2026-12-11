@@ -3,6 +3,8 @@
 // Uses the official elos frozen at the season start (p.start), not the daily-refreshed ones,
 // so the ladder's starting point never moves.
 export function startRating(p, cfg) {
+  // Komunjara Elo: everyone starts from the same rating.
+  if (cfg.flatStart != null) return cfg.flatStart;
   const e = p.start || p;
   const parts = [];
   const ladders = [

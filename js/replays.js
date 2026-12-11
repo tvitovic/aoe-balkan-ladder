@@ -89,7 +89,9 @@ export const TYPES = [
     parts: [['apm', 1, 'APM', n0], ['deletedVillagers', 1, 'own villagers deleted / game', n1], ['flares', 1, 'flares / game', n1]] },
   { key: 'late', icon: '🐌', title: 'Late Bloomer', line: 'Slow start, big finish. The TC was resting, not idle.',
     parts: [['feudal', 1, 'Feudal click', mmss], ['darkIdle', 1, 'idle TC before Feudal', mmss], ['castle', 1, 'Castle click', mmss]] },
-  { key: 'minimal', icon: '🍃', title: 'The Minimalist', line: 'Why make 200 units when 120 will do?',
+  { key: 'ecoonly', icon: '🏡', title: 'All Eco, No War', line: 'Builds the perfect economy and forgets to use it.',
+    parts: [['villagers', 1, 'villagers / game', n0], ['military', -1, 'military units / game', n0], ['attacks', -1, 'army moves into enemy bases / game', n1]] },
+  { key: 'minimal', icon: '🍃', title: 'The Minimalist', line: 'Does more with less: smaller army, fewer villagers, fewer farms.',
     parts: [['military', -1, 'military units / game', n0], ['villagers', -1, 'villagers / game', n0], ['farms', -1, 'farms / game', n0]] },
 ];
 const ALL_ROUNDER = { key: 'allround', icon: '🎖️', title: 'All-Rounder', line: 'No weak spot, no obvious habit. Suspicious.' };

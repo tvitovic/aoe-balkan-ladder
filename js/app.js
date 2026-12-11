@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261211134401';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211134401';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211134401';
-import { expectedWin } from './split.js?v=20261211134401';
-import { renderProfile } from './profile.js?v=20261211134401';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211134401';
+import { computeLadder } from './ladder.js?v=20261211155804';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211155804';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211155804';
+import { expectedWin } from './split.js?v=20261211155804';
+import { renderProfile } from './profile.js?v=20261211155804';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211155804';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -38,7 +38,10 @@ let lastCounted = [];
 let openGame = null;      // match id whose detail page is shown
 let byProfileAll = new Map();
 let showInactive = false;
-let ladder = { table: [], players: [] }; // latest result, shared with the splitter
+let ladder = { table: [], players: [] }; // Real Elo, shared with the splitter
+let home = { table: [], counted: [] };    // Komunjara Elo: the ranking shown first
+// Komunjara Elo: same games and scoring as Real Elo, but its own season and everyone starts at 1000.
+const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
 async function getJSON(url) {
   const r = await fetch(url, { cache: 'no-cache' });
@@ -83,14 +86,18 @@ function setLive(state, text) {
 
 function render() {
   const all = [...games.values()];
-  const { table, counted } = computeLadder(players, all, cfg);
+  const real = computeLadder(players, all, cfg);
+  const { table, counted } = computeLadder(players, all, komCfg());
+  ladder = { table: real.table, players };
+  home = { table, counted };
+  lastCounted = real.counted;   // replay stats, awards and player types use the whole season
 
   // Rank movement: compare with the ladder before the most recent session (games within 12 h of the last one).
   const last = counted.at(-1);
   let prevRank = [];
   if (last) {
     const cutoff = new Date(new Date(last.started) - 12 * 3600e3).toISOString();
-    const before = computeLadder(players, all.filter((g) => g.started < cutoff), cfg).table;
+    const before = computeLadder(players, all.filter((g) => g.started < cutoff), komCfg()).table;
     prevRank = before;
   }
 
@@ -109,8 +116,7 @@ function render() {
   renderTable(visible, prevRank);
   renderBattles(counted.slice(-8).reverse());
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
-  ladder = { table, players };
-  lastCounted = counted;
+  renderReal(real.table, isActive);
   loadReplayIndex().then((idx) => {
     const ci = countedReplays(idx);
     renderGossip($('#gossip'), ci, byProfileAll, H());
@@ -222,6 +228,7 @@ function toggleDetail(tr, s, forceOpen = false) {
       <li><span>Season start</span><b>${r0(s.start)}</b></li>
       <li><span>Peak</span><b>${r0(s.peak)}</b></li>
       <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
+      <li><span title="Rating used by the Team Splitter">Real Elo</span><b>${realOf(s.nickname)}</b></li>
       <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
       <li><span>Last game</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
       <li><span>Profile</span><span>${links}</span></li>
@@ -287,9 +294,34 @@ function renderCrew(table) {
   }).join('');
 }
 
+const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 function renderSeasonLine() {
-  const w = cfg.startWeights;
-  $('#season-line').textContent = `Season from ${new Date(cfg.seasonStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${players.length} players`;
+  $('#season-line').textContent = `Komunjara Elo · everyone started at ${cfg.komunjara.startRating} on ${longDate(cfg.komunjara.seasonStart)} · ${players.length} players`;
+  $('#real-line').textContent = `Used by the Team Splitter · starts from each player's official 1v1 Elo on ${longDate(cfg.seasonStart)}`;
+}
+
+const realOf = (nick) => {
+  const s = ladder.table.find((x) => x.nickname === nick);
+  return s ? `${r0(s.rating)} <small>#${ladder.table.indexOf(s) + 1}</small>` : '–';
+};
+
+// ---------- Real Elo tab: the rating the Team Splitter uses ----------
+function renderReal(table, isActive) {
+  const komRating = new Map(home.table.map((s) => [s.nickname, s.rating]));
+  const list = showInactive ? table : table.filter(isActive);
+  $('#real-body').innerHTML = list.map((s, i) => {
+    const n = s.wins + s.losses;
+    return `<tr class="row ${i < 3 ? `r${i + 1}` : ''}">
+      <td class="c-rank"><span class="rank-badge">${i + 1}</span></td>
+      <td class="c-player"><div class="pwrap">${avatar(s.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(s.nickname)}">${esc(s.nickname)}</a><span class="ign">${esc(s.player.inGameName)}</span></div></div></td>
+      <td class="c-rating"><span class="rating">${r0(s.rating)}</span></td>
+      <td class="c-num">${r0(s.start)}</td>
+      <td class="c-num">${n}</td>
+      <td class="c-wl">${s.wins}–${s.losses}</td>
+      <td class="c-num">${n ? Math.round((100 * s.wins) / n) + '%' : '–'}</td>
+      <td class="c-num">${komRating.has(s.nickname) ? r0(komRating.get(s.nickname)) : '–'}</td>
+    </tr>`;
+  }).join('');
 }
 
 // ---------- Official 1v1 tab: ranked by current RM 1v1 Elo ----------
@@ -317,13 +349,15 @@ function renderOfficial() {
 
 // ---------- Player profile (#player=<nickname>) ----------
 function showProfile(nick, scroll = true) {
-  const s = ladder.table.find((x) => x.nickname === nick);
-  if (!s) return false;
+  const k = home.table.find((x) => x.nickname === nick);
+  if (!k) return false;
+  const r = ladder.table.find((x) => x.nickname === nick);
+  const s = { ...k, real: r && { rating: r.rating, rank: ladder.table.indexOf(r) + 1 } };
   openProfile = nick;
   document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
   openGame = null;
-  renderProfile($('#profile'), s, lastCounted, H());
+  renderProfile($('#profile'), s, home.counted, H());
   loadReplayIndex().then((idx) => { if (openProfile === nick) fillReplayBox(nick, countedReplays(idx)); });
   document.title = `${nick} · AoE Balkan Ladder`;
   if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
@@ -374,7 +408,7 @@ function showGame(id) {
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'game'; });
   document.title = `${game.map || 'Game'} · AoE Balkan Ladder`;
   scrollTo({ top: 0, behavior: 'smooth' });
-  renderGame($('#game'), game, lastCounted.find((g) => g.id === id), byProfileAll, H());
+  renderGame($('#game'), game, home.counted.find((g) => g.id === id) || lastCounted.find((g) => g.id === id), byProfileAll, H());
   return true;
 }
 
@@ -386,7 +420,7 @@ function route() {
   if (openProfile || openGame) {
     openProfile = null; openGame = null;
     document.title = 'AoE Balkan Ladder · AoE II Community Rankings';
-    showTab(location.hash.startsWith('#split') ? 'splitter' : 'ranking');
+    showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real' })[location.hash] || 'ranking');
   }
 }
 
@@ -423,6 +457,7 @@ for (const btn of document.querySelectorAll('.tab')) {
     if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
     if (btn.dataset.tab === 'crew') history.replaceState(null, '', '#crew');
+    if (btn.dataset.tab === 'real') history.replaceState(null, '', '#real');
     openProfile = null; openGame = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
@@ -463,8 +498,7 @@ async function checkOngoing() {
   try { list = await fetchOngoing(cfg.lobbyMatch); } catch (e) { console.warn(e); return; }
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
-  const rating = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
-  // Only games our players are in.
+  const rating = new Map(home.table.map((s) => [s.nickname, s.rating]));
   // Only games that will count: our players in it, and a 4v4 (cfg.teamSize).
   const size = cfg.teamSize ?? 4;
   list = list.filter((m) => (m.players || []).some((p) => byProfile.has(p.profileId))
@@ -501,7 +535,7 @@ async function checkLobbies() {
   try { list = await fetchOpenLobbies(cfg.lobbyMatch); } catch (e) { console.warn(e); return; }
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
-  const rating = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
+  const rating = new Map(home.table.map((s) => [s.nickname, s.rating]));
   list.sort((a, b) => b.players.length - a.players.length);
   setLobbyShortcuts(list);
   $('#lobbies').innerHTML = list.map((l) => {
@@ -547,6 +581,7 @@ async function main() {
   if (location.hash.startsWith('#split')) showTab('splitter');
   if (location.hash === '#official') showTab('official');
   if (location.hash === '#crew') showTab('crew');
+  if (location.hash === '#real') showTab('real');
   render();
   initSplitter(() => ladder);
   route();

@@ -5,10 +5,17 @@
   "teamSize": 4,
   "k": 32,
   "strengthSplit": 0.05,
-  "startWeights": { "rm1v1": 1, "rmTeam": 0 },
+  "startWeights": {
+    "rm1v1": 1,
+    "rmTeam": 0
+  },
   "fullConfidenceGames": 50,
   "minConfidence": 0.05,
   "refreshSeconds": 120,
   "inactiveDays": 30,
-  "awardMinGames": 25
+  "awardMinGames": 25,
+  "komunjara": {
+    "seasonStart": "2026-10-25T11:00:00.000Z",
+    "startRating": 1000
+  }
 }
