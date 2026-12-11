@@ -566,7 +566,7 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .g-tip .g-tip-ev, .g-tip .g-tip-ev div { display: block; }
 .g-tip:has(.g-tip-ev) { width: 230px; }
 /* In-game icons on the chart */
-.gsvg .g-mark { cursor: help; }
+.gsvg .g-mark { cursor: default; }
 .gsvg .g-mark rect { stroke: rgba(30, 20, 8, .9); stroke-width: 1; }
 .gsvg .g-mark:hover rect { stroke: #fff; stroke-width: 2; }
 .gsvg .g-mark text { font-size: 11px; }
@@ -580,7 +580,7 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .gsvg .g-badge-n { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
 .g-when { font-size: 11.5px; opacity: .85; white-space: normal !important; display: block !important; }
 /* Player types */
-.ptypes { margin-left: 6px; font-size: 14px; white-space: nowrap; cursor: help; }
+.ptypes { margin-left: 6px; font-size: 14px; white-space: nowrap; cursor: default; }
 .ptypes span + span { margin-left: 2px; }
 .ptype-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin-bottom: 18px; }
 .ptype { display: flex; gap: 10px; background: rgba(255, 250, 235, .6); border: 1px solid var(--parch-edge); border-radius: 8px; padding: 10px 12px; }

@@ -1,4 +1,4 @@
-import { rankSplits, parseLobbyId } from './split.js?v=20261211132019';
+import { rankSplits, parseLobbyId } from './split.js?v=20261211133030';
 
 const SOCKET = 'wss://socket.aoe2companion.com/listen?handler=lobbies';
 const FIND_TIMEOUT_MS = 6000;
