@@ -5,7 +5,7 @@
   "teamSize": 4,
   "k": 32,
   "strengthSplit": 0.05,
-  "startWeights": { "rm1v1": 0.9, "rmTeam": 0.1 },
+  "startWeights": { "rm1v1": 1, "rmTeam": 0 },
   "fullConfidenceGames": 50,
   "minConfidence": 0.05,
   "refreshSeconds": 120,

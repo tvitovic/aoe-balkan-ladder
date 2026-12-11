@@ -10,11 +10,15 @@ export function startRating(p, cfg) {
     [e.rmTeam, e.rmTeamGames, cfg.startWeights.rmTeam],
   ];
   for (const [rating, games, weight] of ladders) {
-    if (rating == null) continue;
+    if (rating == null || !weight) continue;
     const confidence = Math.max(Math.min(1, (games || 0) / cfg.fullConfidenceGames), cfg.minConfidence);
     parts.push([rating, weight * confidence]);
   }
-  if (!parts.length) return 1000;
+  // No rating on the weighted ladders (e.g. no 1v1 Elo): fall back to any official Elo, else 1000.
+  if (!parts.length) {
+    const any = ladders.find(([rating]) => rating != null);
+    return (any ? any[0] : 1000) + (p.manualFactor || 0);
+  }
   const total = parts.reduce((s, [, w]) => s + w, 0);
   return parts.reduce((s, [r, w]) => s + r * w, 0) / total + (p.manualFactor || 0);
 }
