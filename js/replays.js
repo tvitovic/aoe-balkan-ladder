@@ -229,7 +229,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
       <td>${p.firstMilitary == null ? '–' : `${mmss(p.firstMilitary)}<small>${esc(p.firstMilitaryUnit || '')}</small>`}</td>
       <td>${p.castles ? `${p.castles}<small>first ${mmss(p.firstCastle)}</small>` : '0'}</td>
       <td>${p.villagers}</td><td>${p.military}</td>
-      <td class="topu">${top ? `<div>${unitIcons[top[0]] ? `<img src="img/aoe/${unitIcons[top[0]]}.png" alt="" title="${esc(top[0])}">` : ''}<b>${top[1]}</b></div><small>${esc(top[0])}</small>` : '–'}</td>
+      <td class="topu">${top ? `<div class="tu">${unitIcons[top[0]] ? `<img src="img/aoe/${unitIcons[top[0]]}.png" alt="">` : '<i></i>'}<span><b>${top[1]}</b><small>${esc(top[0])}</small></span></div>` : '–'}</td>
       <td>${p.apm}</td><td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>first ${mmss(p.firstAttack)}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${p.tcEnemy ?? '–'} tiles to enemy</small></td>` : '<td>–</td>'}<td>${p.tributeSent ? p.tributeSent.toLocaleString('en') : '0'}</td>
       <td>${p.flares}</td><td>${p.sold + p.bought}</td>
       <td class="${ch != null ? cls(ch) : ''}">${ch != null ? signed(ch, 1) : '–'}</td></tr>`;

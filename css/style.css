@@ -598,8 +598,10 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .crew-type > span { font-size: 22px; line-height: 1.1; }
 .crew-type b { display: block; font-family: var(--display); color: var(--blood); font-size: 14px; }
 .crew-type i { display: block; font-size: 12.5px; color: var(--ink-soft); }
-/* Top unit: in-game icon + big count */
-.gtable td.topu div { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.gtable td.topu img { width: 30px; height: 30px; border: 1px solid var(--gold); border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
-.gtable td.topu b { font-family: var(--display); font-size: 19px; color: var(--blood); font-weight: 900; }
-.gtable td.topu small { font-weight: 600; color: var(--ink); }
+/* Top unit: in-game icon, count and name side by side */
+.gtable td.topu { text-align: left; }
+.gtable td.topu .tu { display: flex; align-items: center; gap: 7px; min-width: 120px; }
+.gtable td.topu img, .gtable td.topu .tu > i { width: 26px; height: 26px; flex: none; border: 1px solid var(--gold); border-radius: 3px; }
+.gtable td.topu .tu > span { display: flex; flex-direction: column; line-height: 1.15; }
+.gtable td.topu b { font-size: 15px; color: var(--blood); font-weight: 800; }
+.gtable td.topu small { margin: 0; font-style: normal; font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; }

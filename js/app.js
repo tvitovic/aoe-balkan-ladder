@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261211133428';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211133428';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211133428';
-import { expectedWin } from './split.js?v=20261211133428';
-import { renderProfile } from './profile.js?v=20261211133428';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211133428';
+import { computeLadder } from './ladder.js?v=20261211133610';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211133610';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211133610';
+import { expectedWin } from './split.js?v=20261211133610';
+import { renderProfile } from './profile.js?v=20261211133610';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211133610';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
