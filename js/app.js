@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261212194817';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212194817';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212194817';
-import { expectedWin } from './split.js?v=20261212194817';
-import { renderProfile } from './profile.js?v=20261212194817';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212194817';
+import { computeLadder } from './ladder.js?v=20261212214115';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212214115';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212214115';
+import { expectedWin } from './split.js?v=20261212214115';
+import { renderProfile } from './profile.js?v=20261212214115';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212214115';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -504,6 +504,7 @@ async function checkOngoing() {
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
   const rating = new Map(home.table.map((s) => [s.nickname, s.rating]));
+  const kom = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
   // Only games that will count: our players in it, and a 4v4 (cfg.teamSize).
   const size = cfg.teamSize ?? 4;
   list = list.filter((m) => (m.players || []).some((p) => byProfile.has(p.profileId))
@@ -511,25 +512,32 @@ async function checkOngoing() {
   $('#ongoing').innerHTML = list.map((m) => {
     const teams = teamsOf(m).map((t) => t.map((p) => {
       const nick = byProfile.get(p.profileId);
-      return { nick, name: p.name, civ: p.civName, civKey: p.civ, rating: nick ? rating.get(nick) : null };
+      return { nick, name: p.name, civ: p.civName, civKey: p.civ, rating: nick ? rating.get(nick) : null,
+        kom: nick ? kom.get(nick) ?? null : null };
     }));
     // Guests count at the average of listed players, as in the ladder.
-    const known = teams.flat().filter((p) => p.rating != null);
-    const stand = known.length ? known.reduce((a, p) => a + p.rating, 0) / known.length : 1400;
-    const avg = teams.map((t) => t.reduce((a, p) => a + (p.rating ?? stand), 0) / t.length);
+    const teamAvg = (key) => {
+      const known = teams.flat().filter((p) => p[key] != null);
+      const stand = known.length ? known.reduce((a, p) => a + p[key], 0) / known.length : 1000;
+      return teams.map((t) => t.reduce((a, p) => a + (p[key] ?? stand), 0) / t.length);
+    };
+    const avg = teamAvg('rating');
     const two = teams.length === 2;
+    // Season points at stake come from the season rating; the chance to win from Komunjara Elo, as in the Team Splitter.
     const win = two ? expectedWin(avg[0], avg[1]) : null;
+    const komAvg = two ? teamAvg('kom') : null;
+    const odds = two ? expectedWin(komAvg[0], komAvg[1]) : null;
     const mins = Math.max(0, Math.round((Date.now() - Date.parse(m.started)) / 60000));
     const side = (t, i) => `<div class="side live-side">
-        <div class="result">TEAM ${i + 1}${two ? ` · ${r0(avg[i])}` : ''}</div>
-        <ul>${t.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span>${p.rating != null ? r0(p.rating) : 'guest'}</span></li>`).join('')}</ul>
-        ${two ? `<div class="stake">win <b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b></div>` : ''}
+        <div class="result" title="Team average, Komunjara Elo">TEAM ${i + 1}${two ? ` · ${r0(komAvg[i])}` : ''}</div>
+        <ul>${t.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span title="Komunjara Elo">${p.kom != null ? r0(p.kom) : 'guest'}</span></li>`).join('')}</ul>
+        ${two ? `<div class="stake" title="Rating points for this team, about the same for each player: Komunjara Elo and the Season 1 ranking each use their own ratings">Komunjara: win <b class="pos">+${(cfg.k * (1 - (i ? 1 - odds : odds))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - odds : odds)).toFixed(0)}</b><br>Season: win <b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b></div>` : ''}
       </div>`;
     return `<article class="ongoing-card">
       <header><span class="live-badge"><span class="dot"></span>Battle in progress</span>
         <span><b>${esc(m.mapName || 'Unknown map')}</b> · ${esc(m.name)} · started ${mins} min ago</span></header>
       <div class="sides">${teams.map(side).join('<span class="vs">vs</span>')}</div>
-      ${two ? `<div class="odds" title="Chance to win from ladder ratings"><span style="width:${r0(win * 100)}%">${r0(win * 100)}%</span><span style="width:${100 - r0(win * 100)}%">${100 - r0(win * 100)}%</span></div>` : ''}
+      ${two ? `<div class="odds" title="Chance to win from Komunjara Elo (team averages ${r0(komAvg[0])} vs ${r0(komAvg[1])}), as in the Team Splitter"><span style="width:${r0(odds * 100)}%">${r0(odds * 100)}%</span><span style="width:${100 - r0(odds * 100)}%">${100 - r0(odds * 100)}%</span></div>` : ''}
     </article>`;
   }).join('');
 }
@@ -540,14 +548,14 @@ async function checkLobbies() {
   try { list = await fetchOpenLobbies(cfg.lobbyMatch); } catch (e) { console.warn(e); return; }
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
-  const rating = new Map(home.table.map((s) => [s.nickname, s.rating]));
+  const rating = new Map(ladder.table.map((s) => [s.nickname, s.rating])); // Komunjara Elo, as in the Team Splitter
   list.sort((a, b) => b.players.length - a.players.length);
   setLobbyShortcuts(list);
   $('#lobbies').innerHTML = list.map((l) => {
     const total = l.totalSlotCount || 8;
     const chips = l.players.map((p) => {
       const nick = byProfile.get(p.profileId);
-      return `<span class="lchip ${nick ? '' : 'guest'}">${esc(nick || p.name)}${nick ? ` <b>${r0(rating.get(nick))}</b>` : ''}</span>`;
+      return `<span class="lchip ${nick ? '' : 'guest'}">${esc(nick || p.name)}${nick ? ` <b title="Komunjara Elo">${r0(rating.get(nick))}</b>` : ''}</span>`;
     }).join('');
     return `<article class="lobby-card">
       <header><span class="lobby-badge">⚑ Gathering</span>

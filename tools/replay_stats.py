@@ -33,7 +33,7 @@ RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its repla
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 9  # bump to re-parse all replays after changing the stats
+VERSION = 10  # bump to re-parse all replays after changing the stats
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -189,7 +189,7 @@ def summarise(game, record, objects, technologies, recorder=None):
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
         "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0, "siege": 0,
         "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
-        "moves": [], "placed": [],
+        "moves": [], "placed": [], "spots": set(),
         "tcQueue": [],
         "timeline": {"villagers": [0] * buckets, "military": [0] * buckets, "buildings": [0] * buckets,
                      "techs": [0] * buckets, "apm": [0] * buckets},
@@ -231,6 +231,13 @@ def summarise(game, record, objects, technologies, recorder=None):
         elif name == "BUILD":
             bid = a["building_id"]
             s["builders"].update(a.get("object_ids") or [])
+            # A second placement of the same building on the same tile (a re-placed or re-ordered
+            # foundation) counts once. Farms and fish traps are rebuilt on the same spot for real.
+            if bid != 50 and bid != FISH_TRAP:
+                spot = (bid, int(a["x"]), int(a["y"]))
+                if spot in s["spots"]:
+                    continue
+                s["spots"].add(spot)
             s["placed"].append((ms, a["x"], a["y"], bid))
             if ms < 8 * 60000:
                 s["early"].append((a["x"], a["y"]))
