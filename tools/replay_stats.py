@@ -33,7 +33,7 @@ RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its repla
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 8  # bump to re-parse all replays after changing the stats
+VERSION = 9  # bump to re-parse all replays after changing the stats
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -44,6 +44,10 @@ TECHS = {             # technology id -> key
     101: "feudal", 102: "castle", 103: "imperial", 22: "loom", 213: "wheelbarrow", 249: "handCart",
     202: "doubleBit", 203: "bowSaw", 14: "horseCollar", 13: "heavyPlow", 55: "goldMining", 278: "stoneMining",
 }
+# "Advanced" techs: Hand Cart, last economy upgrades, monastery and university technologies.
+ADV_TECHS = {249, 221, 12, 182, 279,                                   # Hand Cart, Two-Man Saw, Crop Rotation, Gold/Stone Shaft
+             316, 319, 441, 439, 231, 252, 45, 233, 230, 438,          # monastery
+             50, 51, 47, 93, 377, 380, 608, 322, 54, 194, 64}          # university
 VILLAGER = {83, 293}
 NOT_MILITARY = VILLAGER | {128, 13, 2356, 17, 545, 125}  # trade cart, fishing ships, trade cog, transport, monk
 CASTLES = {82, 1251, 1665}
@@ -84,7 +88,7 @@ def names():
 
 
 def download(match_id, profile_ids):
-    """Replay file bytes (the .aoe2record inside the zip), or None if no copy is available."""
+    """(replay file bytes, profile id of the player whose copy it is), or (None, None) if no copy is available."""
     for pid in profile_ids:
         url = f"https://aoe.ms/replay/?gameId={match_id}&profileId={pid}"
         req = urllib.request.Request(url, headers={"User-Agent": "aoe-balkan-ladder"})
@@ -107,13 +111,13 @@ def download(match_id, profile_ids):
                 time.sleep(5)
         if data and data[:2] == b"PK":
             z = zipfile.ZipFile(io.BytesIO(data))
-            return z.read(z.namelist()[0])
+            return z.read(z.namelist()[0]), pid
         time.sleep(0.5)
-    return None
+    return None, None
 
 
 def read_actions(record):
-    """(game ms, action name, payload) for every player command, and the game length."""
+    """(game ms, action name, payload) for every player command, player chat messages (ms, player, text), and the game length."""
     from mgz import fast
     f = io.BytesIO(record)
     header_len = struct.unpack("<I", f.read(4))[0]
@@ -121,6 +125,7 @@ def read_actions(record):
     fast.meta(f)
     t = 0
     actions = []
+    chats = []
     while True:
         try:
             op, payload = fast.operation(f)
@@ -132,7 +137,13 @@ def read_actions(record):
             t += payload[0]
         elif op == fast.Operation.ACTION:
             actions.append((t, payload[0].name, payload[1]))
-    return actions, t
+        elif op == fast.Operation.CHAT:
+            try:
+                m = json.loads(payload)
+                chats.append((t, m.get("player"), m.get("message") or ""))
+            except (ValueError, AttributeError):
+                pass
+    return actions, chats, t
 
 
 def write(path, text):
@@ -161,8 +172,8 @@ def events_of(s, objects):
     return sorted(ev, key=lambda e: e[0])
 
 
-def summarise(game, record, objects, technologies):
-    actions, length = read_actions(record)
+def summarise(game, record, objects, technologies, recorder=None):
+    actions, chats, length = read_actions(record)
     players = {}
     for team_no, team in enumerate(game["teams"]):
         for p in team:
@@ -174,7 +185,7 @@ def summarise(game, record, objects, technologies):
         "actions": 0, "tech": {}, "units": collections.Counter(), "buildings": collections.Counter(),
         "villagers": 0, "military": 0, "firstMilitary": None, "firstMilitaryUnit": None,
         "firstCastle": None, "castles": 0, "towers": 0, "townCenters": 0, "walls": 0, "farms": 0,
-        "techs": 0, "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
+        "techs": 0, "techSet": set(), "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
         "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0, "siege": 0,
         "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
@@ -250,6 +261,7 @@ def summarise(game, record, objects, technologies):
         elif name == "RESEARCH":
             tid = a["technology_id"]
             s["techs"] += 1
+            s["techSet"].add(tid)
             if tid not in s["marked"]:
                 if tid in MARK_TECHS:
                     s["events"].append([ms, "t", MARK_TECHS[tid], icon("tech", tid)])
@@ -314,6 +326,34 @@ def summarise(game, record, objects, technologies):
                 return True
         return False
 
+    # Army moves (3+ units that never built anything) near an enemy base, with the enemy whose base it was.
+    def army_moves(pid):
+        s = st[pid]
+        return [(ms, x, y) for ms, x, y, ids in s["moves"] if len([i for i in ids if i not in s["builders"]]) >= ARMY and near_enemy(pid, x, y)]
+    hits = {pid: [] for pid in players}   # pid -> times enemy armies came into his base
+    for pid in players:
+        for ms, x, y in army_moves(pid):
+            q = min(enemies[pid], key=lambda q: dist((x, y), base[q]))
+            hits[q].append(ms)
+    # First victim: per team, the player whose base the enemy's first army move went to.
+    victims = set()
+    for team in {i["team"] for i in players.values()}:
+        firsts = [(min(hits[q]), q) for q in players if players[q]["team"] == team and hits[q]]
+        if firsts:
+            victims.add(min(firsts)[1])
+
+    # Player chat seen in this copy of the replay (messages to everyone, and team messages of the recorder's team:
+    # the other team's team chat is not in the file). Left out: lobby chat (before the game), system lines,
+    # taunts and messages of numbers only, and plain "gg" / "wp" (everyone says it at the end).
+    chat = collections.Counter()
+    for ms, who, text in chats:
+        words = text.lower().replace(",", " ").replace("!", " ").split()
+        if ms <= 1000 or who not in players or "<player_id" in text or not words or "".join(words).isdigit():
+            continue
+        if all(w in ("gg", "wp", "ggwp", "ggs", "gl", "hf", "glhf") for w in words):
+            continue
+        chat[who] += 1
+
     out_players = []
     for pid, info in sorted(players.items()):
         s = st[pid]
@@ -335,6 +375,9 @@ def summarise(game, record, objects, technologies):
         # Army moves near an enemy base: 3+ units that never built anything (so not villagers).
         attacks = [ms for ms, x, y, ids in s["moves"] if len([i for i in ids if i not in s["builders"]]) >= ARMY and near_enemy(pid, x, y)]
         forward = [p for p in s["placed"] if p[3] not in (50,) and near_enemy(pid, p[1], p[2])]
+        # Base size: median distance of own buildings (not farms or fish traps) from the player's base.
+        own = [dist((p[1], p[2]), base[pid]) for p in s["placed"] if pid in base and p[3] not in (50, FISH_TRAP)]
+        spread = round(sorted(own)[len(own) // 2], 1) if len(own) >= 5 else None
         # Nomad start: no starting TC, the player placed one. How close was it to enemies?
         nomad = s["firstTc"] is not None and not started_with_tc
         tc_enemy = tc_ally = None
@@ -363,6 +406,10 @@ def summarise(game, record, objects, technologies):
             "tradeUnits": s["tradeUnits"], "firstTrade": s["firstTrade"], "rams": s["rams"], "siege": s["siege"],
             "palisade": s["palisade"], "stone": s["stone"],
             "attacks": len(attacks), "firstAttack": attacks[0] if attacks else None, "forward": len(forward),
+            "forwardCastles": len([p for p in forward if p[3] in CASTLES]),
+            "uniqueTechs": len(s["techSet"] & UNIQUE_TECHS.keys()), "advTechs": len(s["techSet"] & ADV_TECHS),
+            "spread": spread, "hits": len(hits[pid]), "firstVictim": (pid in victims) if any(players[v]["team"] == info["team"] for v in victims) else None,
+            "chat": chat[pid], "recorder": info["id"] == recorder,
             "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
             "tcEnemy": tc_enemy, "tcAlly": tc_ally,
             "units": dict(s["units"].most_common(12)),
@@ -380,7 +427,8 @@ SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loo
          "doubleBit", "horseCollar", "darkIdle", "villagers", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
          "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly",
-         "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege"]
+         "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege",
+         "forwardCastles", "uniqueTechs", "advTechs", "spread", "hits", "firstVictim", "chat", "recorder"]
 
 
 def short(summary):
@@ -419,12 +467,14 @@ def main():
         downloaded = False
         if cached and cached.exists():
             record = cached.read_bytes()
+            recorder = json.loads(cached.with_suffix(".json").read_text()).get("recorder") if cached.with_suffix(".json").exists() else None
         else:
             downloaded = True
-            record = download(g["id"], [p["id"] for t in g["teams"] for p in t])
+            record, recorder = download(g["id"], [p["id"] for t in g["teams"] for p in t])
             if record and cached:
                 cached.parent.mkdir(parents=True, exist_ok=True)
                 cached.write_bytes(record)
+                cached.with_suffix(".json").write_text(json.dumps({"recorder": recorder}))
         if record is None:
             if key in index["games"]:
                 print(f"{key}: replay not available now, keeping old stats")
@@ -432,7 +482,7 @@ def main():
             index["missing"][key] = index["missing"].get(key, 0) + 1
             print(f"{key}: no replay")
             continue
-        summary = summarise(g, record, objects, technologies)
+        summary = summarise(g, record, objects, technologies, recorder)
         if summary is None:
             print(f"{key}: no slot data")
             continue
