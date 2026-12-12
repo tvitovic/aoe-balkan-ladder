@@ -16,6 +16,7 @@ Usage:  python tools/replay_stats.py [--limit N]
 """
 import argparse
 import collections
+import datetime
 import io
 import json
 import pathlib
@@ -28,6 +29,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAMES = ROOT / "data" / "games.json"
+RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its replay
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
@@ -408,8 +410,11 @@ def main():
             old = json.loads(path.read_text(encoding="utf-8"))
             if old.get("version") == VERSION:
                 continue
-        if index["missing"].get(key, 0) >= 3:
-            continue  # tried three times, no replay
+        # aoe.ms often has the replay only an hour or more after the game: keep trying every run
+        # for a day after the game ends, then stop after three failed tries.
+        age = time.time() - datetime.datetime.fromisoformat(g["finished"].replace("Z", "+00:00")).timestamp() if g.get("finished") else RETRY_FOR
+        if index["missing"].get(key, 0) >= 3 and age >= RETRY_FOR:
+            continue
         cached = pathlib.Path(args.cache) / f"{key}.aoe2record" if args.cache else None
         downloaded = False
         if cached and cached.exists():

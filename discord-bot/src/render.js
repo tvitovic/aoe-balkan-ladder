@@ -27,11 +27,12 @@ function playedOption(split, teams) {
   return i < 0 ? null : 'AB'[i];
 }
 
-const linkRow = (site, id, phase) => ({
+// The game-stats link shows only once the replay stats are in the message (before that the site page is empty too).
+const linkRow = (site, id, phase, stats = false) => ({
   type: 1,
   components: [
     ...(phase === 'lobby' ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
-    phase === 'done'
+    phase === 'done' && stats
       ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}/#game=${id}` }
       : { type: 2, style: 5, label: 'Tablica', url: site },
   ],
@@ -85,7 +86,7 @@ export function render(st, site) {
       }).join('\n') || '–',
     });
   });
-  return { embeds: [embed, ...(done && st.extra ? st.extra : [])], components: [linkRow(site, st.id, st.phase)] };
+  return { embeds: [embed, ...(done && st.extra ? st.extra : [])], components: [linkRow(site, st.id, st.phase, !!st.extra)] };
 }
 
 // Best and second best split (Opcija A and B) for the players in the lobby.

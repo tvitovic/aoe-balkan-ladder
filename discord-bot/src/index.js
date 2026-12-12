@@ -13,7 +13,7 @@ const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 3
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
 const GAME_MAX = 5 * 3600e3;         // stop following a game after this long
 const STATE_TTL = 3 * 24 * 3600;     // seconds a lobby's state is kept (also stops re-posting it)
-const STATS_MAX = 3 * 3600e3;        // wait this long after the game for the site to parse its replay
+const STATS_MAX = 24 * 3600e3;       // wait this long after the game for the site to parse its replay (aoe.ms can take an hour or more)
 
 // ---------- Discord REST ----------
 async function discord(env, method, path, body) {
