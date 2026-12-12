@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261212155943';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212155943';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212155943';
-import { expectedWin } from './split.js?v=20261212155943';
-import { renderProfile } from './profile.js?v=20261212155943';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212155943';
+import { computeLadder } from './ladder.js?v=20261212192416';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212192416';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212192416';
+import { expectedWin } from './split.js?v=20261212192416';
+import { renderProfile } from './profile.js?v=20261212192416';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212192416';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -452,6 +452,9 @@ document.addEventListener('pointermove', (e) => {
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== name; });
+  // On a phone the tab row scrolls sideways: keep the chosen tab in view.
+  const tab = document.querySelector(`.tab[data-tab="${name}"]`), row = tab?.parentElement;
+  if (row && row.scrollWidth > row.clientWidth) row.scrollBy({ left: tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
 }
 for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {

@@ -229,17 +229,25 @@ export async function renderGame(el, game, detail, byProfile, h) {
       <td>${mmss(p.feudal)}</td><td>${mmss(p.castle)}</td><td>${mmss(p.imperial)}</td>
       <td>${p.darkIdle == null ? '–' : mmss(p.darkIdle)}</td>
       <td>${p.firstMilitary == null ? '–' : `${mmss(p.firstMilitary)}<small>${esc(p.firstMilitaryUnit || '')}</small>`}</td>
-      <td>${p.castles ? `${p.castles}<small>first ${mmss(p.firstCastle)}</small>` : '0'}</td>
       <td>${p.villagers}</td><td>${p.military}</td>
       <td class="topu">${top ? `<div class="tu">${unitIcons[top[0]] ? `<img src="img/aoe/${unitIcons[top[0]]}.png" alt="">` : '<i></i>'}<span><b>${top[1]}</b><small>${esc(top[0])}</small></span></div>` : '–'}</td>
-      <td>${p.apm}</td><td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>first ${mmss(p.firstAttack)}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${p.tcEnemy ?? '–'} tiles to enemy</small></td>` : '<td>–</td>'}<td>${p.tributeSent ? p.tributeSent.toLocaleString('en') : '0'}</td>
-      <td>${p.flares}</td><td>${p.sold + p.bought}</td>
+      <td>${p.apm}</td>
       <td class="${ch != null ? cls(ch) : ''}">${ch != null ? signed(ch, 1) : '–'}</td></tr>`;
   }).join('');
+  // Second table: army moves, nomad start, walls, teamwork and market (kept apart so neither table needs side scrolling).
+  const market = (p) => (p.sold + p.bought ? `${p.sold + p.bought}<small>${p.bought} bought · ${p.sold} sold</small>` : '0');
+  const rowsAct = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
+      <td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>first ${mmss(p.firstAttack)}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${p.tcEnemy ?? '–'} tiles to enemy</small></td>` : '<td>–</td>'}
+      <td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.tributeSent ? p.tributeSent.toLocaleString('en') : '0'}</td>
+      <td>${p.flares}</td><td>${market(p)}</td></tr>`).join('');
   const table = `<div class="table-wrap"><table class="gtable"><thead><tr><th>Player</th><th>Feudal</th><th>Castle</th><th>Imperial</th>
-      <th title="Town Center idle before the Feudal click (only maps with a starting TC)">Dark Age idle</th><th>First army</th><th>Castles</th>
-      <th>Villagers</th><th>Military</th><th>Top unit</th><th>APM</th><th title="Wall tiles placed (palisade + stone)">Walls</th><th title="Army moves (3+ units) into an enemy base">Attacks</th><th title="Nomad maps: when the Town Center was placed and how far from the nearest enemy TC">Nomad TC</th><th>Tribute sent</th><th>Flares</th><th title="Market buys + sells">Market</th><th>Pts</th></tr></thead>
-      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="18">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rowsFor(t)}</tbody>`).join('')}
+      <th title="Town Center idle before the Feudal click (only maps with a starting TC)">Dark Age idle</th><th>First army</th>
+      <th title="Villagers queued">Villagers</th><th title="Military units queued">Military</th><th>Top unit</th><th title="Actions per minute">APM</th><th title="Komunjara Elo change from this game">Pts</th></tr></thead>
+      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rowsFor(t)}</tbody>`).join('')}
+    </table></div>`;
+  const tableAct = `<h3 class="section-title">Attacks, teamwork &amp; market</h3>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr><th>Player</th><th title="Army moves (3+ units) into an enemy base">Attacks</th><th title="Nomad maps: when the Town Center was placed and how far from the nearest enemy TC">Nomad TC</th><th title="Wall tiles placed (palisade + stone)">Walls</th><th title="Resources sent to teammates">Tribute sent</th><th>Flares</th><th title="Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)">Market ×100</th></tr></thead>
+      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rowsAct(t)}</tbody>`).join('')}
     </table></div>`;
 
   const first = (n, t) => `${n ?? 0}${t != null ? `<small>first ${mmss(t)}</small>` : ''}`;
@@ -291,6 +299,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
     <div class="glegend">${P.map((p, j) => `<span style="--pc:${p.color}" class="${p.team === winners ? '' : 'dashed'}" data-j="${j}" title="Click to show only this player"><i></i>${nm(p)}</span>`).join('')}</div>
     <h3 class="g-h">Players</h3>
     ${table}
+    ${tableAct}
     ${table2}`;
 
   let metric = 'villagers', focus = null;

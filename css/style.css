@@ -216,7 +216,7 @@ tr.detail td { background: rgba(255, 250, 235, .85); padding: 14px 18px; text-al
 }
 .battle header { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
 .battle header b { font-family: var(--display); color: var(--ink); font-size: 14px; }
-.sides { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: start; }
+.sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
 .vs { font-family: var(--deco); color: var(--blood); font-weight: 900; align-self: center; }
 .side { border-radius: 6px; padding: 6px 8px; }
 .side.won { background: rgba(47, 122, 42, .12); box-shadow: inset 0 0 0 1px rgba(47, 122, 42, .35); }
@@ -249,7 +249,22 @@ footer a { color: var(--gold); }
   .detail-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat .value { font-size: 17px; }
-  .tab { font-size: 13px; padding: 9px 12px 8px; }
+  .tab { font-size: 13px; padding: 9px 12px 8px; white-space: nowrap; flex: none; }
+  /* Phone: tabs in one row that scrolls sideways (the active one is scrolled into view). */
+  .tabs { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-top: 4px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  /* Phone: battle teams one under the other. */
+  .sides { grid-template-columns: minmax(0, 1fr); }
+  .sides > .vs { display: none; }
+  /* Phone: rating tables keep rank, player and ratings (counts, W–L and form are in the row details and profile). */
+  table.ladder .c-num, table.ladder .c-wl, table.ladder .c-form { display: none; }
+  table.ladder { min-width: 0; }
+  table.ladder td { padding: 8px 6px; }
+  table.ladder .ptypes { display: block; margin: 0; font-size: 13px; }
+  table.ladder .pname, table.ladder .ign { white-space: normal; overflow-wrap: anywhere; }
+  table.ladder .pwrap { gap: 8px; }
+  table.ladder .ava { width: 32px; height: 32px; }
+  table.ladder .pname { font-size: 15px; }
   body { font-size: 16px; }
 }
 
@@ -512,7 +527,7 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .glegend span { display: inline-flex; align-items: center; gap: 6px; }
 .glegend i { width: 22px; height: 0; border-top: 3px solid var(--pc); }
 .glegend .dashed i { border-top-style: dashed; }
-.gtable { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 1250px; }
+.gtable { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 840px; }
 .gtable th { font-family: var(--display); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 6px 5px; border-bottom: 2px solid var(--parch-edge); text-align: right; white-space: nowrap; }
 .gtable th:first-child { text-align: left; }
 .gtable td { padding: 5px; text-align: right; border-bottom: 1px dotted rgba(184, 149, 90, .5); white-space: nowrap; vertical-align: middle; }
@@ -605,3 +620,10 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
 .gtable td.topu .tu > span { display: flex; flex-direction: column; line-height: 1.15; }
 .gtable td.topu b { font-size: 15px; color: var(--blood); font-weight: 800; }
 .gtable td.topu small { margin: 0; font-style: normal; font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; }
+
+/* ---------- Phone fixes that must come after the rules above ---------- */
+@media (max-width: 720px) {
+  table.official { min-width: 0; }
+  .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pstats .stat { min-width: 0; }
+}
