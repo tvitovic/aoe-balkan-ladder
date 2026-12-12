@@ -3,9 +3,9 @@
 A Cloudflare Worker (free plan) that keeps one Discord message per Balkan lobby up to date:
 
 1. **Lobby open**: players in the lobby and a **⚖️ Split teams** button. The button adds the best and
-   second best team split (Opcija A and B) by Real Elo, the same split as the site's Team Splitter.
+   second best team split (Opcija A and B) by Komunjara Elo, the same split as the site's Team Splitter.
 2. **Game running**: teams with civs, and which option (A or B) is being played.
-3. **Game over**: winners, duration, and each player's Komunjara Elo change when the game counts.
+3. **Game over**: winners, duration, and each player's Season 1 rating change when the game counts.
 
 It checks the aoe2companion lobby feed every minute (cron). New Balkan lobbies with at least one listed player
 are posted to `CHANNEL_ID`. `/lobby` finds a lobby on demand (`/lobby id:<number or aoe2de:// link>` for a

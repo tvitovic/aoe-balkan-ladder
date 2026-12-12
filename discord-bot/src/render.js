@@ -46,7 +46,7 @@ export function render(st, site) {
     embed.description = [`🟢 **Lobi otvoren** · ${n}/${st.total || 8} igrača`, head, `\`aoe2de://0/${st.id}\``].filter(Boolean).join('\n');
     embed.fields.push({ name: 'Igrači', value: n ? st.players.map(who).join('\n') : '–' });
     embed.fields.push(...splitFields(st.split));
-    if (st.split) embed.footer.text += ` · Split po Real Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
+    if (st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
     return { embeds: [embed], components: [linkRow(site, st.id, 'lobby')] };
   }
 
@@ -67,7 +67,7 @@ export function render(st, site) {
   const done = st.phase === 'done';
   const played = playedOption(st.split, st.teams || []);
   embed.color = done ? GREEN : RED;
-  embed.footer.text = `Game ID: ${st.id}${done && st.counted ? ' · ± Komunjara Elo' : ''}`;
+  embed.footer.text = `Game ID: ${st.id}${done && st.counted ? ' · ± Season 1' : ''}`;
   const lines = [done ? '🏁 **Meč završen!**' : `⚔️ **Meč u toku** · počeo ${ts(st.started)}`, head];
   if (done && st.finished) {
     const sec = Math.round((Date.parse(st.finished) - Date.parse(st.started)) / 1000);

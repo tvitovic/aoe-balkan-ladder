@@ -64,7 +64,7 @@ export function playerReplayStats(nick, index, byProfile) {
   };
 }
 
-// ---------- Player types ("Komunjare") ----------
+// ---------- Player types (Achievements tab) ----------
 // Play styles made of several stats, so they are not the same as the single-stat season awards.
 // Each part: [stat, +1 = more is the style / -1 = less is the style, label, format].
 const n1 = (v) => v.toFixed(1), n0 = (v) => Math.round(v).toLocaleString('en');

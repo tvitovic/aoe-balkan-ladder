@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261211155804';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261211155804';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261211155804';
-import { expectedWin } from './split.js?v=20261211155804';
-import { renderProfile } from './profile.js?v=20261211155804';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261211155804';
+import { computeLadder } from './ladder.js?v=20261212155943';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212155943';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212155943';
+import { expectedWin } from './split.js?v=20261212155943';
+import { renderProfile } from './profile.js?v=20261212155943';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212155943';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -38,9 +38,9 @@ let lastCounted = [];
 let openGame = null;      // match id whose detail page is shown
 let byProfileAll = new Map();
 let showInactive = false;
-let ladder = { table: [], players: [] }; // Real Elo, shared with the splitter
-let home = { table: [], counted: [] };    // Komunjara Elo: the ranking shown first
-// Komunjara Elo: same games and scoring as Real Elo, but its own season and everyone starts at 1000.
+let ladder = { table: [], players: [] }; // Komunjara Elo (1v1 start since 1 Sep), shared with the splitter
+let home = { table: [], counted: [] };    // Season ranking: shown first
+// Season ranking: same games and scoring as Komunjara Elo, but its own season and everyone starts at 1000.
 const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
 async function getJSON(url) {
@@ -228,7 +228,7 @@ function toggleDetail(tr, s, forceOpen = false) {
       <li><span>Season start</span><b>${r0(s.start)}</b></li>
       <li><span>Peak</span><b>${r0(s.peak)}</b></li>
       <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
-      <li><span title="Rating used by the Team Splitter">Real Elo</span><b>${realOf(s.nickname)}</b></li>
+      <li><span title="Rating used by the Team Splitter">Komunjara Elo</span><b>${realOf(s.nickname)}</b></li>
       <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
       <li><span>Last game</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
       <li><span>Profile</span><span>${links}</span></li>
@@ -296,7 +296,9 @@ function renderCrew(table) {
 
 const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 function renderSeasonLine() {
-  $('#season-line').textContent = `Komunjara Elo · everyone started at ${cfg.komunjara.startRating} on ${longDate(cfg.komunjara.seasonStart)} · ${players.length} players`;
+  const k = cfg.komunjara;
+  $('#season-title').textContent = k.seasonName;
+  $('#season-line').textContent = `${longDate(k.seasonStart)} – ${k.seasonEnd ? longDate(k.seasonEnd) : 'ongoing'} · everyone started at ${k.startRating} · ${players.length} players`;
   $('#real-line').textContent = `Used by the Team Splitter · starts from each player's official 1v1 Elo on ${longDate(cfg.seasonStart)}`;
 }
 
@@ -305,7 +307,7 @@ const realOf = (nick) => {
   return s ? `${r0(s.rating)} <small>#${ladder.table.indexOf(s) + 1}</small>` : '–';
 };
 
-// ---------- Real Elo tab: the rating the Team Splitter uses ----------
+// ---------- Komunjara Elo tab: the rating the Team Splitter uses ----------
 function renderReal(table, isActive) {
   const komRating = new Map(home.table.map((s) => [s.nickname, s.rating]));
   const list = showInactive ? table : table.filter(isActive);

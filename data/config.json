@@ -15,7 +15,9 @@
   "inactiveDays": 30,
   "awardMinGames": 25,
   "komunjara": {
+    "seasonName": "Season 1",
     "seasonStart": "2026-10-25T11:00:00.000Z",
+    "seasonEnd": null,
     "startRating": 1000
   }
 }

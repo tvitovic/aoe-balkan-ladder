@@ -1,7 +1,7 @@
 // AoE Balkan Discord bot (Cloudflare Worker).
 // - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date
-//   (players → civs when the game starts → winners and Komunjara Elo changes when it ends).
-// - Button "Podijeli timove": adds the best two team splits (Real Elo) to the same message.
+//   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
+// - Button "Podijeli timove": adds the best two team splits (Komunjara Elo) to the same message.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 
 import { computeLadder, skipReason } from '../../js/ladder.js';
@@ -37,7 +37,7 @@ const save = (env, st) => env.STATE.put(`lobby:${st.id}`, JSON.stringify(st), { 
 const getActive = async (env) => (await env.STATE.get('active', 'json')) || [];
 const setActive = (env, list) => env.STATE.put('active', JSON.stringify([...new Set(list)]));
 
-// Ratings by nickname (Real Elo for splits, Komunjara Elo for show) and nickname by profile id.
+// Ratings by nickname (Komunjara Elo for splits, Season 1 ranking for show) and nickname by profile id.
 async function ratings(env, force = false) {
   const cached = await env.STATE.get('ratings', 'json');
   if (cached && !force && Date.now() - cached.at < RATINGS_MAX_AGE) return cached;
@@ -78,7 +78,7 @@ function newState(R, l, channelId) {
   return { id: l.id, name: l.name, map: l.map, total: l.total, phase: 'lobby', players: withNick(R, l.players), channelId, created: new Date().toISOString() };
 }
 
-// Komunjara Elo change of each listed player in a finished game (when it counts).
+// Season 1 rating change of each listed player in a finished game (when it counts).
 async function komChanges(env, match) {
   const { cfg, players, games } = await siteData(env.SITE);
   const g = slim(match);

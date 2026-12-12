@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261211155804">
-  <link rel="stylesheet" href="css/balkan.css?v=20261211155804">
+  <link rel="stylesheet" href="css/style.css?v=20261212155943">
+  <link rel="stylesheet" href="css/balkan.css?v=20261212155943">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 56 12v18c0 15-10 26-24 30C18 56 8 45 8 30V12z' fill='%238a1c1c' stroke='%23d9b45a' stroke-width='4'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -72,19 +72,19 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="tab active" role="tab" aria-selected="true" data-tab="ranking">⚔ Komunjara Elo</button>
+    <button class="tab active" role="tab" aria-selected="true" data-tab="ranking">⚔ Ranking</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="splitter">⚖ Team Splitter</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="official">🏆 Official RM</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="crew">🎭 Komunjare</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="real">📐 Real Elo</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="crew">🏅 Achievements</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="real">📐 Komunjara Elo</button>
   </nav>
 
   <main>
     <section id="ranking" class="panel" role="tabpanel">
       <div class="panel-head">
         <div>
-          <h2>Hall of Champions</h2>
-          <p class="sub" id="season-line">Season from 1 September 2026</p>
+          <h2 id="season-title">Season 1</h2>
+          <p class="sub" id="season-line"></p>
         </div>
         <div class="head-tools">
           <label class="switch"><input type="checkbox" id="inactive-toggle"><span class="track"></span><span id="inactive-label">Show inactive</span></label>
@@ -140,7 +140,7 @@
               <th class="c-rating">1v1 Elo</th>
               <th class="c-rating">Highest</th>
               <th class="c-num">1v1 games</th>
-              <th class="c-num" title="Rating used by the Team Splitter">Real Elo</th>
+              <th class="c-num" title="Rating used by the Team Splitter">Komunjara Elo</th>
             </tr>
           </thead>
           <tbody id="official-body"></tbody>
@@ -151,7 +151,7 @@
     <section id="real" class="panel" role="tabpanel" hidden>
       <div class="panel-head">
         <div>
-          <h2>Real Elo</h2>
+          <h2>Komunjara Elo</h2>
           <p class="sub" id="real-line">Used by the Team Splitter</p>
         </div>
       </div>
@@ -161,12 +161,12 @@
             <tr>
               <th class="c-rank">#</th>
               <th class="c-player">Player</th>
-              <th class="c-rating">Real Elo</th>
+              <th class="c-rating">Komunjara Elo</th>
               <th class="c-num" title="Starting rating from the official 1v1 Elo">Start</th>
               <th class="c-num">Games</th>
               <th class="c-wl">W–L</th>
               <th class="c-num">Win %</th>
-              <th class="c-num">Komunjara</th>
+              <th class="c-num" title="Rating in the Season 1 ranking">Season 1</th>
             </tr>
           </thead>
           <tbody id="real-body"></tbody>
@@ -177,7 +177,7 @@
     <section id="crew" class="panel" role="tabpanel" hidden>
       <div class="panel-head">
         <div>
-          <h2>Komunjare</h2>
+          <h2>Achievements</h2>
           <p class="sub">Who is who, read from the replays</p>
         </div>
       </div>
@@ -215,6 +215,6 @@
     Civilization icons via aoe2companion. Fan-made community page, not affiliated with Microsoft or World's Edge. Age of Empires is a trademark of Microsoft.
   </footer>
 
-  <script type="module" src="js/app.js?v=20261211155804"></script>
+  <script type="module" src="js/app.js?v=20261212155943"></script>
 </body>
 </html>
