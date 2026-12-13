@@ -8,13 +8,38 @@ const ts = (iso, f = 't') => `<t:${Math.floor(Date.parse(iso) / 1000)}:${f}>`;
 const md = (s) => String(s ?? '').replace(/([\\*_`~|>[\]()#-])/g, '\\$1');
 const pct = (x) => `${r0(x * 100)}%`;
 
-const who = (p) => (p.nick ? `**${md(p.nick)}**` : `${md(p.name)} *(gost)*`);
+import EMOJI from './emojis.js';
 
-function splitFields(split) {
+// Player name linking to the player's profile on the ladder (guests: their aoe2companion page).
+// L = { profile } base URL of the ladder page, or null for plain names.
+const urlPart = (s) => encodeURIComponent(s).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+const who = (p, L) => {
+  if (!L) return p.nick ? `**${md(p.nick)}**` : `${md(p.name)} *(gost)*`;
+  return p.nick
+    ? `[**${md(p.nick)}**](${L.profile}#player=${urlPart(p.nick)})`
+    : `[${md(p.name)}](https://www.aoe2companion.com/players/${p.profileId}) *(gost)*`;
+};
+// Embed field values are capped at 1024 characters: links (long URLs) are dropped when they do not fit.
+const fieldValue = (build, L) => {
+  const v = build(L);
+  return v.length <= 1024 ? v : build(null).slice(0, 1024);
+};
+
+// Player colour and civ icon: the bot's application emojis (emojis.mjs), plain circles until they are uploaded.
+const COLOR_HEX = ['#405BFF', '#FF0000', '#00FF00', '#FFFF00', '#00FFFF', '#FF57B3', '#797979', '#FF9600'];
+const COLOR_PLAIN = ['🔵', '🔴', '🟢', '🟡', '🩵', '🟣', '⚪', '🟠'];
+const emoji = (name) => (EMOJI[name] ? `<:${name}:${EMOJI[name]}>` : '');
+const colorDot = (hex) => {
+  const i = COLOR_HEX.indexOf(String(hex || '').toUpperCase());
+  return i < 0 ? '' : `${emoji(`p${i + 1}`) || COLOR_PLAIN[i]} `;
+};
+const civIcon = (key) => (key && emoji(key) ? `${emoji(key)} ` : '');
+
+function splitFields(split, L) {
   if (!split?.options?.length) return [];
   return split.options.map((o, i) => ({
     name: `⚖️ Opcija ${'AB'[i]} · ${pct(o.winA)} – ${pct(1 - o.winA)} · razlika ${r0(o.diff)}`,
-    value: `**Tim 1** (Ø ${r0(o.avgA)}): ${o.a.map(who).join(', ')}\n**Tim 2** (Ø ${r0(o.avgB)}): ${o.b.map(who).join(', ')}`,
+    value: fieldValue((l) => `**Tim 1** (Ø ${r0(o.avgA)}): ${o.a.map((p) => who(p, l)).join(', ')}\n**Tim 2** (Ø ${r0(o.avgB)}): ${o.b.map((p) => who(p, l)).join(', ')}`, L),
   }));
 }
 
@@ -38,15 +63,17 @@ const linkRow = (site, id, phase, stats = false) => ({
   ],
 });
 
-export function render(st, site) {
+// profile: base URL of the ladder page whose #player=<nickname> opens a profile (the new aoebalkan.com page).
+export function render(st, site, profile = site) {
+  const L = { profile };
   const head = st.map ? `Mapa: ${md(st.map)}` : '';
   const embed = { title: st.name || 'balkan', color: ORANGE, fields: [], footer: { text: `Lobby ID: ${st.id}` } };
 
   if (st.phase === 'lobby') {
     const n = st.players.length;
     embed.description = [`🟢 **Lobi otvoren** · ${n}/${st.total || 8} igrača`, head, `\`aoe2de://0/${st.id}\``].filter(Boolean).join('\n');
-    embed.fields.push({ name: 'Igrači', value: n ? st.players.map(who).join('\n') : '–' });
-    embed.fields.push(...splitFields(st.split));
+    embed.fields.push({ name: 'Igrači', value: n ? fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) : '–' });
+    embed.fields.push(...splitFields(st.split, L));
     if (st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
     return { embeds: [embed], components: [linkRow(site, st.id, 'lobby')] };
   }
@@ -60,7 +87,7 @@ export function render(st, site) {
   if (st.phase === 'starting') {
     embed.color = RED;
     embed.description = ['⏳ **Meč počinje…**', head].filter(Boolean).join('\n');
-    embed.fields.push({ name: 'Igrači', value: st.players.map(who).join('\n') || '–' });
+    embed.fields.push({ name: 'Igrači', value: fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) || '–' });
     return { embeds: [embed], components: [linkRow(site, st.id, 'starting')] };
   }
 
@@ -80,10 +107,10 @@ export function render(st, site) {
     const won = done && team.some((p) => p.won);
     embed.fields.push({
       name: `Tim ${i + 1}${won ? ' 🏆 Pobjednici' : ''}`,
-      value: team.map((p) => {
+      value: fieldValue((l) => team.map((p) => {
         const change = done && p.change != null ? ` \`${p.change > 0 ? '+' : ''}${r0(p.change)}\`` : '';
-        return `${who(p)} — ${md(p.civ || '?')}${won ? ' 🏆' : ''}${change}`;
-      }).join('\n') || '–',
+        return `${colorDot(p.color)}${civIcon(p.civKey)}${who(p, l)} — ${md(p.civ || '?')}${won ? ' 🏆' : ''}${change}`;
+      }).join('\n'), L) || '–',
     });
   });
   return { embeds: [embed, ...(done && st.extra ? st.extra : [])], components: [linkRow(site, st.id, st.phase, !!st.extra)] };

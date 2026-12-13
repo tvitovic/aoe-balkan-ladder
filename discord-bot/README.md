@@ -18,6 +18,9 @@ specific one) and posts it in the channel where it was called. Ratings come from
 - `src/aoe.js`: lobby feed, match lookups, site data
 - `src/render.js`: message layout (Serbian/Croatian text)
 - `register.mjs`: registers `/lobby` on one server
+- `emojis.mjs`: uploads civ icons and the 8 player colours as application emojis and writes their ids to
+  `src/emojis.js` (`$env:DISCORD_TOKEN="..."; node emojis.mjs`, then deploy). Until then the colours show as
+  plain circles and civs only as text.
 - `test/simulate.mjs`: local run with a fake Discord and KV (`npm test`)
 
 The Worker imports `../js/ladder.js` and `../js/split.js`, so ratings and splits match the site exactly.
@@ -35,5 +38,8 @@ The Worker imports `../js/ladder.js` and `../js/split.js`, so ratings and splits
 6. In the Developer Portal set **Interactions Endpoint URL** to the Worker URL that deploy prints.
 7. Register the command:
    `$env:DISCORD_TOKEN="..."; $env:DISCORD_APP_ID="..."; $env:DISCORD_GUILD_ID="..."; node register.mjs`
+
+Player names link to `<PROFILE_URL>#player=<nickname>` (`wrangler.toml`; the ladder page on aoebalkan.com),
+guests to their aoe2companion page.
 
 Logs: `npx wrangler tail`.

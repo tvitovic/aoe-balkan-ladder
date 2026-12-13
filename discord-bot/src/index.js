@@ -55,19 +55,21 @@ async function ratings(env, force = false) {
 }
 const komCfg = (cfg) => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
-const withNick = (R, list) => list.map((p) => ({ profileId: p.profileId ?? p.id, name: p.name, nick: R.byProfile[p.profileId ?? p.id] || null, civ: p.civ, won: p.won }));
+const withNick = (R, list) => list.map((p) => ({ profileId: p.profileId ?? p.id, name: p.name, nick: R.byProfile[p.profileId ?? p.id] || null, civ: p.civ, civKey: p.civKey, color: p.color, won: p.won }));
 const sig = (list) => list.map((p) => p.profileId).join(',');
 
 // ---------- Message per lobby ----------
+// Player names link to their profile on PROFILE_URL (the ladder page on aoebalkan.com), else on the ladder site.
+const view = (env, st) => render(st, env.SITE, env.PROFILE_URL || env.SITE);
 async function post(env, st) {
-  const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...render(st, env.SITE), ...noPings });
+  const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...view(env, st), ...noPings });
   st.messageId = msg.id;
   await save(env, st);
 }
 async function edit(env, st) {
   await save(env, st);
   try {
-    await discord(env, 'PATCH', `/channels/${st.channelId}/messages/${st.messageId}`, { ...render(st, env.SITE), ...noPings });
+    await discord(env, 'PATCH', `/channels/${st.channelId}/messages/${st.messageId}`, { ...view(env, st), ...noPings });
   } catch (e) {
     if (e.status === 404) { st.phase = 'gone'; await save(env, st); return; } // message deleted: stop following
     throw e;
@@ -244,7 +246,7 @@ async function splitButton(env, it, id) {
   const split = splitOptions(st.players, R.real, rankSplits);
   // Same players give the same split: repeated presses change nothing and write nothing (KV has a daily write limit).
   if (JSON.stringify(split) !== JSON.stringify(st.split)) { st.split = split; await save(env, st); }
-  return json({ type: 7, data: render(st, env.SITE) });
+  return json({ type: 7, data: view(env, st) });
 }
 
 export default {
