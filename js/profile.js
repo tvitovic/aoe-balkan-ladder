@@ -1,5 +1,6 @@
 // Player profile: season games of one player and stats by map, civ, teammate and opponent.
 // Uses only counted games (the same ones the ladder uses).
+import { t, tn } from './i18n.js?v=20261213223023';
 
 // Pure: collects everything the profile shows for one nickname.
 export function playerStats(nick, counted) {
@@ -18,8 +19,8 @@ export function playerStats(nick, counted) {
     const team = g.rows.filter((r) => r.team === me.team && r !== me);
     const opp = g.rows.filter((r) => r.team !== me.team);
     games.push({ g, me, team, opp, after: me.before + me.change });
-    add(maps, g.map || 'Unknown map', me.won).change += me.change;
-    add(civs, me.civ || 'Unknown', me.won, { civKey: me.civKey }).change += me.change;
+    add(maps, g.map || t('Unknown map'), me.won).change += me.change;
+    add(civs, me.civ || t('Unknown'), me.won, { civKey: me.civKey }).change += me.change;
     for (const t of team) if (t.nickname) add(mates, t.nickname, me.won).change += me.change;
     for (const o of opp) if (o.nickname) add(foes, o.nickname, me.won).change += me.change;
   }
@@ -47,15 +48,15 @@ export function renderProfile(el, s, counted, h) {
   // Best = most rating points won, worst = most points lost.
   const top = (list) => { const e = list.reduce((a, b) => (b.change > (a?.change ?? -Infinity) ? b : a), null); return e && e.change > 0 ? e : null; };
   const low = (list) => { const e = list.reduce((a, b) => (b.change < (a?.change ?? Infinity) ? b : a), null); return e && e.change < 0 ? e : null; };
-  const rec = (e) => `${signed(e.change, 0)} pts · ${e.wins}–${e.games - e.wins} in ${e.games}`;
+  const rec = (e) => t('{pts} pts · {w}–{l} in {n}', { pts: signed(e.change, 0), w: e.wins, l: e.games - e.wins, n: e.games });
   const card = (label, value, note, extra = '') => `<div class="stat ${extra}"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
 
   const tables = [];
-  const table = (title, list, nameCell, empty) => {
+  const table = (title, one, list, nameCell, empty) => {
     const id = tables.push({ list, nameCell }) - 1;
     return `<div class="pbox"><h3>${title}</h3>
-      ${list.length ? `<div class="pscroll"><table class="ptable" data-t="${id}"><thead><tr><th data-k="name">${title.replace(/s$/, '')}</th>
-        <th data-k="games">Games</th><th data-k="wins">W–L</th><th data-k="rate">Win %</th><th data-k="change" class="sorted">Pts ▾</th></tr></thead>
+      ${list.length ? `<div class="pscroll"><table class="ptable" data-t="${id}"><thead><tr><th data-k="name">${one}</th>
+        <th data-k="games">${t('Games')}</th><th data-k="wins">${t('W–L')}</th><th data-k="rate">${t('Win %')}</th><th data-k="change" class="sorted">${t('Pts')} ▾</th></tr></thead>
         <tbody>${rowsHtml(sortBy(list, 'change'), nameCell)}</tbody></table></div>` : `<p class="sub">${empty}</p>`}
     </div>`;
   };
@@ -68,20 +69,20 @@ export function renderProfile(el, s, counted, h) {
       <div class="prof-title">
         ${avatar(s.nickname, 'big')}
         <span class="rank-badge">${s.rank}</span>
-        <div><h2>${esc(s.nickname)}</h2><p class="sub">${esc(s.player.inGameName || '')} · rank ${s.rank} · ${games} games this season</p></div>
+        <div><h2>${esc(s.nickname)}</h2><p class="sub">${esc(s.player.inGameName || '')} · ${t('rank {n}', { n: s.rank })} · ${tn(games, '{n} games this season')}</p></div>
       </div>
-      <a class="back" href="#">← Back to rankings</a>
+      <a class="back" href="#">${t('← Back to rankings')}</a>
     </div>
 
     <div class="prof-top">
-      <div class="prof-rating"><span class="label">Rating</span><b>${r0(s.rating)}</b>
-        <span class="${cls(s.rating - s.start)}">${signed(s.rating - s.start, 0)} since season start</span></div>
+      <div class="prof-rating"><span class="label">${t('Rating')}</span><b>${r0(s.rating)}</b>
+        <span class="${cls(s.rating - s.start)}">${t('{d} since season start', { d: signed(s.rating - s.start, 0) })}</span></div>
       <ul class="facts">
-        <li><span>Record</span><b>${s.wins}–${s.losses}${games ? ` (${Math.round((100 * s.wins) / games)}%)` : ''}</b></li>
-        <li><span>Season start / Peak</span><b>${r0(s.start)} / ${r0(s.peak)}</b></li>
-        <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
-        ${s.real ? `<li><span title="Rating used by the Team Splitter">Komunjara Elo</span><b>${r0(s.real.rating)} <small>#${s.real.rank}</small></b></li>` : ''}
-        <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
+        <li><span>${t('Record')}</span><b>${s.wins}–${s.losses}${games ? ` (${Math.round((100 * s.wins) / games)}%)` : ''}</b></li>
+        <li><span>${t('Season start / Peak')}</span><b>${r0(s.start)} / ${r0(s.peak)}</b></li>
+        <li><span>${t('Best win streak')}</span><b>${s.bestStreak}</b></li>
+        ${s.real ? `<li><span title="${t('Rating used by the Team Splitter')}">Komunjara Elo</span><b>${r0(s.real.rating)} <small>#${s.real.rank}</small></b></li>` : ''}
+        <li><span>${t('Official 1v1 / Team today')}</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
         <li><span>aoe2companion</span><span>${s.player.profileIds.map((id) => `<a href="https://www.aoe2companion.com/players/${id}" target="_blank" rel="noopener">${id}</a>`).join(', ')}</span></li>
       </ul>
     </div>
@@ -97,26 +98,26 @@ export function renderProfile(el, s, counted, h) {
         ['Worst civ', low(st.civs), (e) => `${civIcon(e.civKey, e.key)}${esc(e.key)}`],
         ['Worst partner', low(st.mates), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
         ['Nemesis', low(st.foes), (e) => `${avatar(e.key, 'sm')}${plink(e.key)}`],
-      ].map(([label, e, name]) => card(label, e ? name(e) : '–', e ? rec(e) : 'none yet', label.startsWith('Worst') || label === 'Nemesis' ? 'bad' : '')).join('')}
+      ].map(([label, e, name]) => card(t(label), e ? name(e) : '–', e ? rec(e) : t('none yet'), label.startsWith('Worst') || label === 'Nemesis' ? 'bad' : '')).join('')}
     </div>
 
     <div class="pgrid">
-      ${table('Maps', st.maps, (e) => esc(e.key), 'No games yet.')}
-      ${table('Civilizations', st.civs, (e) => `<span class="who">${civIcon(e.civKey, e.key)}${esc(e.key)}</span>`, 'No games yet.')}
-      ${table('Teammates', st.mates, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, 'No teammates from the ladder yet.')}
-      ${table('Opponents', st.foes, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, 'No opponents from the ladder yet.')}
+      ${table(t('Maps'), t('Map'), st.maps, (e) => esc(e.key), t('No games yet.'))}
+      ${table(t('Civilizations'), t('Civilization'), st.civs, (e) => `<span class="who">${civIcon(e.civKey, e.key)}${esc(e.key)}</span>`, t('No games yet.'))}
+      ${table(t('Teammates'), t('Teammate'), st.mates, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, t('No teammates from the ladder yet.'))}
+      ${table(t('Opponents'), t('Opponent'), st.foes, (e) => `<span class="who">${avatar(e.key, 'sm')}${plink(e.key)}</span>`, t('No opponents from the ladder yet.'))}
     </div>
 
     <div id="prof-replay"></div>
 
-    <h2 class="section-title">Game History</h2>
+    <h2 class="section-title">${t('Game History')}</h2>
     ${st.games.length ? `<div class="hist">${st.games.map(({ g, me, team, opp, after }) => `
       <div class="hrow ${me.won ? 'won' : 'lost'}">
-        <span class="pip ${me.won ? 'W' : 'L'}">${me.won ? 'W' : 'L'}</span>
-        <a class="h-when" href="#game=${g.id}" title="Game stats">${dateFmt.format(new Date(g.started))}<small>${esc(g.map || '')}</small></a>
+        <span class="pip ${me.won ? 'W' : 'L'}">${t(me.won ? 'W' : 'L')}</span>
+        <a class="h-when" href="#game=${g.id}" title="${t('Game stats')}">${dateFmt.format(new Date(g.started))}<small>${esc(g.map || '')}</small></a>
         <span class="h-teams"><span class="h-mates">${names([me, ...team], me)}</span><span class="vs">vs</span><span class="h-foes">${names(opp)}</span></span>
         <span class="h-change ${cls(me.change)}">${signed(me.change, 1)}<small>${r0(after)}</small></span>
-      </div>`).join('')}</div>` : '<p class="sub">No games this season yet.</p>'}
+      </div>`).join('')}</div>` : `<p class="sub">${t('No games this season yet.')}</p>`}
   `;
   for (const th of el.querySelectorAll('.ptable th[data-k]')) {
     th.addEventListener('click', () => {

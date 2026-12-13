@@ -1,4 +1,5 @@
-import { rankSplits, parseLobbyId } from './split.js?v=20261213183252';
+import { rankSplits, parseLobbyId } from './split.js?v=20261213223023';
+import { t, tn } from './i18n.js?v=20261213223023';
 
 const SOCKET = 'wss://socket.aoe2companion.com/listen?handler=lobbies';
 const FIND_TIMEOUT_MS = 6000;
@@ -22,7 +23,7 @@ export function initSplitter(ladderGetter) {
   $('#lobby-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const id = parseLobbyId($('#lobby-input').value);
-    if (!id) { status('warn', 'Paste a lobby link like aoe2de://0/123456789 or the lobby number.'); return; }
+    if (!id) { status('warn', t('Paste a lobby link like aoe2de://0/123456789 or the lobby number.')); return; }
     history.replaceState(null, '', `#split=${id}`);
     watchLobby(id);
   });
@@ -53,7 +54,7 @@ export function setLobbyShortcuts(list) {
   const box = $('#lobby-shortcuts');
   if (!box) return;
   box.innerHTML = list.length
-    ? `<span class="sub">Open Balkan lobbies:</span>` + list.map((l) => {
+    ? `<span class="sub">${t('Open Balkan lobbies:')}</span>` + list.map((l) => {
       const total = l.totalSlotCount || 8;
       return `<button type="button" class="shortcut ${l.matchId === lobbyId ? 'active' : ''}" data-id="${l.matchId}">${esc(l.name)} · ${l.players.length}/${total}</button>`;
     }).join('')
@@ -80,11 +81,11 @@ function closeSocket() {
 function watchLobby(id) {
   closeSocket();
   lobbyId = id; lobby = null; slots = new Map(); excluded.clear(); added = []; shownOptions = 2;
-  status('busy', `<span class="spinner"></span> Looking for lobby ${id}…`);
+  status('busy', `<span class="spinner"></span> ${t('Looking for lobby {id}…', { id })}`);
   renderAll();
   ws = new WebSocket(SOCKET);
   findTimer = setTimeout(() => {
-    if (!lobby) status('warn', `Lobby ${id} was not found among open lobbies. It may have started already. You can still add players by hand below.`);
+    if (!lobby) status('warn', t('Lobby {id} was not found among open lobbies. It may have started already. You can still add players by hand below.', { id }));
   }, FIND_TIMEOUT_MS);
   ws.onmessage = (msg) => {
     let changed = false;
@@ -97,19 +98,19 @@ function watchLobby(id) {
       else if (ev.type === 'slotUpdated') slots.set(d.slot, { ...slots.get(d.slot), ...d });
       else if (ev.type === 'slotRemoved') slots.delete(d.slot);
       else if (ev.type === 'lobbyRemoved') {
-        status('warn', 'The lobby has closed or the game has started. The split below uses the last players seen.');
+        status('warn', t('The lobby has closed or the game has started. The split below uses the last players seen.'));
         closeSocket();
         renderAll();
         return;
       }
     }
     if (changed) {
-      if (lobby) status('ok', `<span class="dot"></span> Watching <b>${esc(lobby.name || 'lobby')}</b> · ${esc(lobby.mapName || '')} · updates as players join or leave`);
+      if (lobby) status('ok', `<span class="dot"></span> ${t('Watching {name} · {map} · updates as players join or leave', { name: `<b>${esc(lobby.name || t('lobby'))}</b>`, map: esc(lobby.mapName || '') })}`);
       renderAll();
     }
   };
-  ws.onerror = () => status('warn', 'Could not reach the lobby feed. You can still add players by hand below.');
-  ws.onclose = () => { if (lobbyId === id && lobby) status('warn', 'Lost the lobby feed. Paste the link again to reconnect.'); };
+  ws.onerror = () => status('warn', t('Could not reach the lobby feed. You can still add players by hand below.'));
+  ws.onclose = () => { if (lobbyId === id && lobby) status('warn', t('Lost the lobby feed. Paste the link again to reconnect.')); };
 }
 
 // Everyone who is in: lobby players plus hand-added, minus switched off.
@@ -140,7 +141,7 @@ function renderAll() {
   const list = roster();
   const { table } = getLadder();
   const inList = new Set(list.map((p) => p.key));
-  $('#add-player').innerHTML = '<option value="">+ Add a player by hand…</option>' +
+  $('#add-player').innerHTML = `<option value="">${t('+ Add a player by hand…')}</option>` +
     table.filter((s) => !inList.has(s.nickname)).sort((a, b) => a.nickname.localeCompare(b.nickname))
       .map((s) => `<option value="${esc(s.nickname)}">${esc(s.nickname)} (${r0(s.rating)})</option>`).join('');
   $('#clear-lobby').hidden = !list.length && !lobbyId;
@@ -149,8 +150,8 @@ function renderAll() {
     <label class="chip ${p.guest ? 'guest' : ''} ${excluded.has(p.key) ? 'off' : ''}">
       <input type="checkbox" data-key="${esc(p.key)}" ${excluded.has(p.key) ? '' : 'checked'}>
       <span class="chip-name">${esc(p.nickname || p.name)}</span>
-      <span class="chip-rating">${p.guest ? 'guest' : r0(p.rating)}</span>
-    </label>`).join('') : '<p class="sub">No players yet. Paste a lobby link above, or add players by hand.</p>';
+      <span class="chip-rating">${p.guest ? t('guest') : r0(p.rating)}</span>
+    </label>`).join('') : `<p class="sub">${t('No players yet. Paste a lobby link above, or add players by hand.')}</p>`;
   for (const cb of document.querySelectorAll('#roster input')) {
     cb.addEventListener('change', () => { cb.checked ? excluded.delete(cb.dataset.key) : excluded.add(cb.dataset.key); renderAll(); });
   }
@@ -161,30 +162,30 @@ function renderOptions(list = roster()) {
   const active = list.filter((p) => !excluded.has(p.key));
   const guests = active.filter((p) => p.guest).length;
   $('#roster-note').textContent = active.length
-    ? `${active.length} players in${guests ? ` · ${guests} guest${guests > 1 ? 's' : ''} play at the average rating of the listed players` : ''}`
+    ? tn(active.length, '{n} players in') + (guests ? ` · ${tn(guests, '{n} guest plays at the average rating of the listed players', '{n} guests play at the average rating of the listed players')}` : '')
     : '';
   const box = $('#options');
   if (active.length < 2) { box.innerHTML = ''; $('#more-options').hidden = true; return; }
   const splits = rankSplits(active);
   const show = splits.slice(0, shownOptions);
   box.innerHTML = show.map((s, i) => {
-    const team = (t, avg, label) => `<div class="split-team">
+    const team = (members, avg, label) => `<div class="split-team">
       <div class="split-head"><span>${label}</span><b>${r0(avg)}</b></div>
-      <ol>${t.map((p) => `<li class="${p.guest ? 'guest' : ''}"><span>${esc(p.nickname || p.name)}</span><span>${p.guest ? 'guest' : r0(p.rating)}</span></li>`).join('')}</ol></div>`;
+      <ol>${members.map((p) => `<li class="${p.guest ? 'guest' : ''}"><span>${esc(p.nickname || p.name)}</span><span>${p.guest ? t('guest') : r0(p.rating)}</span></li>`).join('')}</ol></div>`;
     const pct = r0(s.winA * 100);
-    const text = `Team 1: ${s.a.map((p) => p.nickname || p.name).join(', ')} | Team 2: ${s.b.map((p) => p.nickname || p.name).join(', ')}`;
+    const text = `${t('Team 1')}: ${s.a.map((p) => p.nickname || p.name).join(', ')} | ${t('Team 2')}: ${s.b.map((p) => p.nickname || p.name).join(', ')}`;
     return `<article class="split ${i === 0 ? 'best' : ''}" style="animation-delay:${(i % 2) * 90}ms">
-      <header><h3>${i === 0 ? '⚖ Fairest split' : `Option ${i + 1}`}</h3><span class="gap">gap ${r0(s.diff)}</span></header>
-      <div class="split-body">${team(s.a, s.avgA, 'Team 1')}<span class="vs">vs</span>${team(s.b, s.avgB, 'Team 2')}</div>
-      <div class="odds" title="Expected chance to win from the team averages"><span style="width:${pct}%">${pct}%</span><span style="width:${100 - pct}%">${100 - pct}%</span></div>
-      <button type="button" class="copy" data-text="${esc(text)}">Copy for lobby chat</button>
+      <header><h3>${i === 0 ? `⚖ ${t('Fairest split')}` : t('Option {n}', { n: i + 1 })}</h3><span class="gap">${t('gap {n}', { n: r0(s.diff) })}</span></header>
+      <div class="split-body">${team(s.a, s.avgA, t('Team 1'))}<span class="vs">vs</span>${team(s.b, s.avgB, t('Team 2'))}</div>
+      <div class="odds" title="${t('Expected chance to win from the team averages')}"><span style="width:${pct}%">${pct}%</span><span style="width:${100 - pct}%">${100 - pct}%</span></div>
+      <button type="button" class="copy" data-text="${esc(text)}">${t('Copy for lobby chat')}</button>
     </article>`;
   }).join('');
   for (const b of box.querySelectorAll('.copy')) {
     b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.dataset.text); b.textContent = 'Copied ✓'; }
-      catch { b.textContent = 'Copy failed'; }
-      setTimeout(() => { b.textContent = 'Copy for lobby chat'; }, 1800);
+      try { await navigator.clipboard.writeText(b.dataset.text); b.textContent = t('Copied ✓'); }
+      catch { b.textContent = t('Copy failed'); }
+      setTimeout(() => { b.textContent = t('Copy for lobby chat'); }, 1800);
     });
   }
   $('#more-options').hidden = splits.length <= shownOptions;

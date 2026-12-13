@@ -1,9 +1,13 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261213183252';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261213183252';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261213183252';
-import { expectedWin } from './split.js?v=20261213183252';
-import { renderProfile } from './profile.js?v=20261213183252';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261213183252';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261213223023';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261213223023';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261213223023';
+import { expectedWin } from './split.js?v=20261213223023';
+import { renderProfile } from './profile.js?v=20261213223023';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261213223023';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261213223023';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261213223023';
+
+applyStatic();
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -13,7 +17,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const r0 = (x) => Math.round(x);
 const signed = (x, digits = 0) => {
   const v = Number(x.toFixed(digits));
-  return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+  return (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v), digits);
 };
 const CIV_ICONS = 'https://backend.cdn.aoe2companion.com/public/aoe2/de/civilizations/';
 const civIcon = (key, name) => (key || name
@@ -26,8 +30,8 @@ const avatar = (nick, extra = '') => {
   return `<span class="ava ${extra}" aria-hidden="true"><b>${esc([...String(nick).replace(/^[^\p{L}\p{N}]+/u, '')][0] || '?').toUpperCase()}</b>${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
 };
 const cls = (x) => (x > 0.05 ? 'pos' : x < -0.05 ? 'neg' : '');
-const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 
 let cfg, players, games = new Map();
 let shown = new Map();      // nickname -> rating currently on screen (for count-up)
@@ -44,7 +48,7 @@ let home = { table: [], counted: [] };    // Season ranking: shown first
 const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
 async function getJSON(url) {
-  const r = await fetch(url, { cache: 'no-cache' });
+  const r = await fetch(asset(url), { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   return r.json();
 }
@@ -109,8 +113,8 @@ function render() {
   visible.forEach((s, i) => { s.rank = i + 1; });
   const keep = new Set(visible.map((s) => s.nickname));
   prevRank = new Map((prevRank.length ? prevRank : []).filter((s) => keep.has(s.nickname)).map((s, i) => [s.nickname, i + 1]));
-  $('#inactive-label').textContent = `Show inactive (${hidden})`;
-  $('#inactive-toggle').closest('label').title = `Players with no counted game in the last ${days} days`;
+  $('#inactive-label').textContent = t('Show inactive ({n})', { n: hidden });
+  $('#inactive-toggle').closest('label').title = t('Players with no counted game in the last {days} days', { days });
 
   renderStats(visible, counted);
   renderTable(visible, prevRank);
@@ -139,10 +143,10 @@ function renderStats(table, counted) {
   const veteran = [...active].sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))[0];
   const card = (label, value, note) => `<div class="stat"><div class="label">${label}</div><div class="value">${esc(value)}</div><div class="note">${esc(note)}</div></div>`;
   $('#stats').innerHTML = [
-    card('Champion', top.nickname, `${r0(top.rating)} rating`),
-    sharp ? card('Best win rate', sharp.nickname, `${Math.round(100 * winPct(sharp))}% of ${sharp.wins + sharp.losses} games`) : '',
-    streaker.streak > 1 ? card('On fire', streaker.nickname, `${streaker.streak} wins in a row`) : card('Battles fought', counted.length, 'this season'),
-    card('Most battles', veteran.nickname, `${veteran.wins + veteran.losses} games`),
+    card(t('Champion'), top.nickname, t('{r} rating', { r: r0(top.rating) })),
+    sharp ? card(t('Best win rate'), sharp.nickname, tn(sharp.wins + sharp.losses, '{p}% of {n} games', { p: Math.round(100 * winPct(sharp)) })) : '',
+    streaker.streak > 1 ? card(t('On fire'), streaker.nickname, tn(streaker.streak, '{n} wins in a row')) : card(t('Battles fought'), counted.length, t('this season')),
+    card(t('Most battles'), veteran.nickname, tn(veteran.wins + veteran.losses, '{n} games')),
   ].join('');
 }
 
@@ -154,9 +158,9 @@ function renderTable(table, prevRank) {
     const prev = prevRank.get(s.nickname);
     const move = prev && prev !== s.rank
       ? `<span class="move ${prev > s.rank ? 'up' : 'down'}">${prev > s.rank ? '▲' : '▼'}${Math.abs(prev - s.rank)}</span>` : '';
-    const form = s.form.slice(-5).map((f) => `<span class="pip ${f}">${f}</span>`).join('');
-    const streak = s.streak >= 3 ? `<span class="streak hot">🔥 ${s.streak} win streak</span>`
-      : s.streak <= -3 ? `<span class="streak">${-s.streak} losses in a row</span>` : '';
+    const form = s.form.slice(-5).map((f) => `<span class="pip ${f}">${t(f)}</span>`).join('');
+    const streak = s.streak >= 3 ? `<span class="streak hot">🔥 ${tn(s.streak, '{n} win streak')}</span>`
+      : s.streak <= -3 ? `<span class="streak">${tn(-s.streak, '{n} losses in a row')}</span>` : '';
     const rankCls = s.rank <= 3 ? `r${s.rank}` : '';
     const delay = firstRender ? `style="animation-delay:${Math.min(i * 35, 900)}ms"` : '';
     return `<tr class="row ${rankCls}" data-nick="${esc(s.nickname)}" ${delay} tabindex="0" aria-expanded="false">
@@ -225,21 +229,21 @@ function toggleDetail(tr, s, forceOpen = false) {
   d.innerHTML = `<td colspan="8"><div class="detail-grid">
     ${sparkline(s.history, s.start)}
     <ul class="facts">
-      <li><span>Season start</span><b>${r0(s.start)}</b></li>
-      <li><span>Peak</span><b>${r0(s.peak)}</b></li>
-      <li><span>Best win streak</span><b>${s.bestStreak}</b></li>
-      <li><span title="Rating used by the Team Splitter">Komunjara Elo</span><b>${realOf(s.nickname)}</b></li>
-      <li><span>Official 1v1 / Team today</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
-      <li><span>Last game</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
-      <li><span>Profile</span><span>${links}</span></li>
+      <li><span>${t('Season start')}</span><b>${r0(s.start)}</b></li>
+      <li><span>${t('Peak')}</span><b>${r0(s.peak)}</b></li>
+      <li><span>${t('Best win streak')}</span><b>${s.bestStreak}</b></li>
+      <li><span title="${t('Rating used by the Team Splitter')}">Komunjara Elo</span><b>${realOf(s.nickname)}</b></li>
+      <li><span>${t('Official 1v1 / Team today')}</span><b>${s.player.rm1v1 ?? '–'} / ${s.player.rmTeam ?? '–'}</b></li>
+      <li><span>${t('Last game')}</span><b>${s.lastPlayed ? dateFmt.format(new Date(s.lastPlayed)) : '–'}</b></li>
+      <li><span>${t('Profile')}</span><span>${links}</span></li>
     </ul></div>
-    <a class="open-profile" href="#player=${encodeURIComponent(s.nickname)}">Open full profile: games, maps, civs, teammates →</a></td>`;
+    <a class="open-profile" href="#player=${encodeURIComponent(s.nickname)}">${t('Open full profile: games, maps, civs, teammates →')}</a></td>`;
   tr.after(d);
 }
 
 function sparkline(history, start) {
   const W = 600, H = 120, P = 8;
-  if (history.length < 2) return `<p class="sub">No games yet this season.</p>`;
+  if (history.length < 2) return `<p class="sub">${t('No games yet this season.')}</p>`;
   const rs = history.map((h) => h.r);
   const lo = Math.min(...rs, start) - 10, hi = Math.max(...rs, start) + 10;
   const x = (i) => P + (i / (history.length - 1)) * (W - 2 * P);
@@ -250,29 +254,29 @@ function sparkline(history, start) {
   let len = 0;
   for (let i = 1; i < history.length; i++) len += Math.hypot(x(i) - x(i - 1), y(rs[i]) - y(rs[i - 1]));
   const data = esc(JSON.stringify(history.map((h) => [h.t, Math.round(h.r)])));
-  return `<div class="spark-wrap" data-pts="${data}" data-lo="${lo}" data-hi="${hi}"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Rating over the season">
-    <defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1c1c" stop-opacity=".28"/><stop offset="1" stop-color="#8a1c1c" stop-opacity="0"/></linearGradient></defs>
+  return `<div class="spark-wrap" data-pts="${data}" data-lo="${lo}" data-hi="${hi}"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${t('Rating over the season')}">
+    <defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A1A" stop-opacity=".22"/><stop offset="1" stop-color="#8a1c1c" stop-opacity="0"/></linearGradient></defs>
     <line class="base" x1="${P}" x2="${W - P}" y1="${y(start)}" y2="${y(start)}"/>
     <path class="area" d="${area}"/>
     <path class="line" d="${line}" style="--len:${Math.ceil(len)}"/>
-    <text x="${W - P}" y="${Math.max(12, y(start) - 4)}" text-anchor="end">start ${r0(start)}</text>
+    <text x="${W - P}" y="${Math.max(12, y(start) - 4)}" text-anchor="end">${t('start {r}', { r: r0(start) })}</text>
   </svg><span class="spark-dot" hidden></span><span class="spark-tip" hidden></span></div>`;
 }
 
 function renderBattles(list) {
   $('#battles').innerHTML = list.map((g, i) => {
-    const side = (t) => {
-      const rows = g.rows.filter((r) => r.team === t);
+    const side = (team) => {
+      const rows = g.rows.filter((r) => r.team === team);
       const won = rows[0].won;
       return `<div class="side ${won ? 'won' : 'lost'}">
-        <div class="result">${won ? 'VICTORY' : 'DEFEAT'} · ${r0(g.avg[t])}</div>
+        <div class="result">${won ? t('VICTORY') : t('DEFEAT')} · ${r0(g.avg[team])}</div>
         <ul>${rows.map((r) => `<li class="${r.nickname ? '' : 'guest'}"><span class="who">${civIcon(r.civKey, r.civ)}${r.nickname ? `<a class="plink" href="#player=${encodeURIComponent(r.nickname)}">${esc(r.nickname)}</a>` : esc(r.name)} <span class="civ">${esc(r.civ || '')}</span></span>
-          <span class="${r.nickname ? cls(r.change) : ''}">${r.nickname ? signed(r.change, 1) : 'guest'}</span></li>`).join('')}</ul></div>`;
+          <span class="${r.nickname ? cls(r.change) : ''}">${r.nickname ? signed(r.change, 1) : t('guest')}</span></li>`).join('')}</ul></div>`;
     };
     return `<article class="battle" style="animation-delay:${i * 60}ms">
-      <header><b>${esc(g.map || 'Unknown map')}</b><span>${esc(g.name)} · ${dateFmt.format(new Date(g.started))} · <a class="gd" href="#game=${g.id}">Game stats →</a></span></header>
+      <header><b>${esc(g.map || t('Unknown map'))}</b><span>${esc(g.name)} · ${dateFmt.format(new Date(g.started))} · <a class="gd" href="#game=${g.id}">${t('Game stats →')}</a></span></header>
       <div class="sides">${side(0)}<span class="vs">vs</span>${side(1)}</div></article>`;
-  }).join('') || '<p class="sub">No battles yet.</p>';
+  }).join('') || `<p class="sub">${t('No battles yet.')}</p>`;
 }
 
 // ---------- Player types ----------
@@ -283,14 +287,14 @@ const typeIcons = (nick) => {
   return `<span class="ptypes">${t.types.map((x) => `<span title="${esc(x.title)}: ${esc(x.line)}">${x.icon}</span>`).join('')}</span>`;
 };
 const typeCard = (x) => `<div class="ptype"><span class="pt-icon">${x.icon}</span><div><b>${esc(x.title)}</b><i>${esc(x.line)}</i>
-  ${x.facts ? `<ul>${x.facts.map((f) => `<li>${esc(f.text)}${f.place ? ` <span class="pt-rank">#${f.place} of ${f.of}</span>` : ''}</li>`).join('')}</ul>` : ''}</div></div>`;
+  ${x.facts ? `<ul>${x.facts.map((f) => `<li>${esc(f.text)}${f.place ? ` <span class="pt-rank">${tEn('#{place} of {of}', { place: f.place, of: f.of })}</span>` : ''}</li>`).join('')}</ul>` : ''}</div></div>`;
 
 function renderCrew(table) {
   const order = table.map((s) => s.nickname).filter((n) => ptypes.has(n));
   $('#crew-body').innerHTML = order.map((n) => {
-    const t = ptypes.get(n);
-    return `<article class="crew-card"><header>${avatar(n)}<a class="plink" href="#player=${encodeURIComponent(n)}">${esc(n)}</a><small>${t.games} games</small></header>
-      ${t.types.map((x) => `<div class="crew-type"><span>${x.icon}</span><div><b>${esc(x.title)}</b><i>${esc(x.line)}</i></div></div>`).join('')}</article>`;
+    const pt = ptypes.get(n);
+    return `<article class="crew-card"><header>${avatar(n)}<a class="plink" href="#player=${encodeURIComponent(n)}">${esc(n)}</a><small>${tnEn(pt.games, '{n} games')}</small></header>
+      ${pt.types.map((x) => `<div class="crew-type"><span>${x.icon}</span><div><b>${esc(x.title)}</b><i>${esc(x.line)}</i></div></div>`).join('')}</article>`;
   }).join('');
 }
 
@@ -303,12 +307,16 @@ function renderCrew(table) {
   if (location.hash === '#how' && dlg?.showModal) dlg.showModal();   // shareable link straight to the explanation
 }
 
-const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// 'Season 1' from data/config.json -> 'Sezona 1'.
+const seasonName = (name) => String(name).replace(/^Season\b/, t('Season'));
+const longDate = (iso) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 function renderSeasonLine() {
   const k = cfg.komunjara;
-  $('#season-title').textContent = k.seasonName;
-  $('#season-line').textContent = `${longDate(k.seasonStart)} – ${k.seasonEnd ? longDate(k.seasonEnd) : 'ongoing'} · everyone started at ${k.startRating} · ${players.length} players`;
-  $('#real-line').textContent = `Used by the Team Splitter · every Balkan 4v4 since ${longDate(cfg.ratingStart)} · starts from the official 1v1 Elo`;
+  $('#season-title').textContent = seasonName(k.seasonName);
+  $('#season-line').textContent = t('{from} – {to} · everyone started at {r} · {players}', {
+    from: longDate(k.seasonStart), to: k.seasonEnd ? longDate(k.seasonEnd) : t('ongoing'), r: k.startRating,
+    players: tn(players.length, '{n} players') });
+  $('#real-line').textContent = t('Used by the Team Splitter · every Balkan 4v4 since {date} · starts from the official 1v1 Elo', { date: longDate(cfg.ratingStart) });
 }
 
 const realOf = (nick) => {
@@ -349,13 +357,13 @@ function renderOfficial() {
       <td class="c-rank"><span class="rank-badge">${rk}</span></td>
       <td class="c-player"><div class="pwrap">${avatar(p.nickname)}<div class="pcell"><a class="pname plink" href="#player=${encodeURIComponent(p.nickname)}">${esc(p.nickname)}</a><span class="ign">${esc(p.inGameName)}</span></div></div></td>
       <td class="c-rating"><span class="rating">${p.rm1v1 ?? '–'}</span></td>
-      <td class="c-rating c-peak">${p.rm1v1Max ?? '–'}${peakGap > 0 ? `<small>−${peakGap} from best</small>` : has ? '<small>at best</small>' : ''}</td>
+      <td class="c-rating c-peak">${p.rm1v1Max ?? '–'}${peakGap > 0 ? `<small>${t('−{n} from best', { n: peakGap })}</small>` : has ? `<small>${t('at best')}</small>` : ''}</td>
       <td class="c-num">${p.rm1v1Games ?? '–'}</td>
       <td class="c-num">${ladderRating.has(p.nickname) ? r0(ladderRating.get(p.nickname)) : '–'}</td>
     </tr>`;
   }).join('');
   const upd = (window.__elosUpdated || '');
-  $('#official-line').textContent = `Ranked by current RM 1v1 Elo · highest = best 1v1 Elo ever (all accounts)${upd ? ` · updated ${upd}` : ''}`;
+  $('#official-line').textContent = t('Ranked by current RM 1v1 Elo · highest = best 1v1 Elo ever (all accounts)') + (upd ? t(' · updated {date}', { date: upd }) : '');
 }
 
 // ---------- Player profile (#player=<nickname>) ----------
@@ -370,8 +378,8 @@ function showProfile(nick, scroll = true) {
   openGame = null;
   renderProfile($('#profile'), s, home.counted, H());
   loadReplayIndex().then((idx) => { if (openProfile === nick) fillReplayBox(nick, countedReplays(idx)); });
-  document.title = `${nick} · AoE Balkan Ladder`;
-  if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
+  setTitle(nick);
+  if (scroll) scrollToTop();
   return true;
 }
 
@@ -384,29 +392,32 @@ const countedReplays = (idx) => {
 
 // Replay averages on a profile (filled when data/replays.json has loaded).
 function fillReplayBox(nick, idx) {
+  const t = tEn, tn = tnEn, num = numEn, int = intEn;   // game terms: English in both languages
   const box = document.getElementById('prof-replay');
   if (!box) return;
   const s = playerReplayStats(nick, idx, byProfileAll);
   if (!s) { box.innerHTML = ''; return; }
   const mm = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
-  const f = (label, v, note = '') => `<div class="rstat"><span>${label}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
-  const t = playerTypes(idx, byProfileAll, cfg.awardMinGames).get(nick);
-  box.innerHTML = `${t ? `<h2 class="section-title">Player Type</h2><div class="ptype-list">${t.types.map(typeCard).join('')}</div>` : ''}
-    <h2 class="section-title">From the Replays</h2>
+  const f = (label, v, note = '') => `<div class="rstat"><span>${t(label)}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
+  const n1 = (v) => (v == null ? '–' : num(v, 1));
+  const games = (n) => tn(n, '{n} games');
+  const pt = playerTypes(idx, byProfileAll, cfg.awardMinGames).get(nick);
+  box.innerHTML = `${pt ? `<h2 class="section-title">${t('Player Type')}</h2><div class="ptype-list">${pt.types.map(typeCard).join('')}</div>` : ''}
+    <h2 class="section-title">${t('From the Replays')}</h2>
     <div class="rstats">
       ${f('Feudal Age', mm(s.feudal))}${f('Castle Age', mm(s.castle))}${f('Imperial Age', mm(s.imperial))}
-      ${f('Dark Age idle TC', mm(s.darkIdle), s.idleGames ? `${s.idleGames} games with a starting TC` : 'no games with a starting TC')}
+      ${f('Dark Age idle TC', mm(s.darkIdle), s.idleGames ? tn(s.idleGames, '{n} games with a starting TC') : t('no games with a starting TC'))}
       ${f('First military unit', mm(s.firstMilitary))}${f('First army at enemy', mm(s.firstAttack))}
-      ${f('Double-Bit Axe', mm(s.doubleBit))}${f('Horse Collar', mm(s.horseCollar))}${f('Wheelbarrow', mm(s.wheelbarrow), s.noWheelbarrow ? `skipped in ${s.noWheelbarrow} games` : '')}
-      ${f('Attacks / game', s.attacks?.toFixed(1) ?? '–', 'army moves into enemy bases')}${f('Wall tiles / game', s.walls != null ? Math.round(s.walls) : '–')}
-      ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? `${Math.round(s.tcEnemy ?? 0)} tiles from an enemy TC · ${s.nomadGames} games` : 'no nomad games')}
-      ${f('Villagers deleted / game', s.deletedVillagers?.toFixed(1) ?? '–')}
-      ${f('Town Centers / game', s.townCenters?.toFixed(1) ?? '–')}${f('Farms / game', s.farms != null ? Math.round(s.farms) : '–', s.firstFarm != null ? `first farm at ${mm(s.firstFarm)}` : '')}
-      ${f('Towers / game', s.towers?.toFixed(1) ?? '–', s.towerGames ? `first at ${mm(s.firstTower)} · ${s.towerGames} games` : 'never built one')}${f('Outposts / game', s.outposts?.toFixed(1) ?? '–')}${f('Fish traps / game', s.fishTraps?.toFixed(1) ?? '–')}
-      ${f('Trade units / game', s.tradeUnits != null ? Math.round(s.tradeUnits) : '–', s.tradeGames ? `first at ${mm(s.firstTrade)} · ${s.tradeGames} games` : 'no trade')}${f('Rams / game', s.rams?.toFixed(1) ?? '–')}
-      ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', s.castles?.toFixed(1) ?? '–')}
-      ${f('Flares / game', s.flares?.toFixed(1) ?? '–')}${f('Market trades / game', s.market?.toFixed(0) ?? '–')}
-      ${f('Tribute sent / game', s.tribute != null ? Math.round(s.tribute).toLocaleString('en') : '–')}
+      ${f('Double-Bit Axe', mm(s.doubleBit))}${f('Horse Collar', mm(s.horseCollar))}${f('Wheelbarrow', mm(s.wheelbarrow), s.noWheelbarrow ? tn(s.noWheelbarrow, 'skipped in {n} games') : '')}
+      ${f('Attacks / game', n1(s.attacks), t('army moves into enemy bases'))}${f('Wall tiles / game', s.walls != null ? Math.round(s.walls) : '–')}
+      ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? t('{tiles} from an enemy TC · {games}', { tiles: tn(Math.round(s.tcEnemy ?? 0), '{n} tiles'), games: games(s.nomadGames) }) : t('no nomad games'))}
+      ${f('Villagers deleted / game', n1(s.deletedVillagers))}
+      ${f('Town Centers / game', n1(s.townCenters))}${f('Farms / game', s.farms != null ? Math.round(s.farms) : '–', s.firstFarm != null ? t('first farm at {t}', { t: mm(s.firstFarm) }) : '')}
+      ${f('Towers / game', n1(s.towers), s.towerGames ? t('first at {t} · {games}|tower', { t: mm(s.firstTower), games: games(s.towerGames) }) : t('never built one'))}${f('Outposts / game', n1(s.outposts))}${f('Fish traps / game', n1(s.fishTraps))}
+      ${f('Trade units / game', s.tradeUnits != null ? Math.round(s.tradeUnits) : '–', s.tradeGames ? t('first at {t} · {games}|trade', { t: mm(s.firstTrade), games: games(s.tradeGames) }) : t('no trade'))}${f('Rams / game', n1(s.rams))}
+      ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', n1(s.castles))}
+      ${f('Flares / game', n1(s.flares))}${f('Market trades / game', s.market != null ? num(s.market, 0) : '–')}
+      ${f('Tribute sent / game', s.tribute != null ? int(s.tribute) : '–')}
       ${f('Biggest unit spam', s.bestSpam ? `${s.bestSpam.n}` : '–', s.bestSpam ? `<a href="#game=${s.bestSpam.gameId}">${esc(s.bestSpam.unit)}</a>` : '')}
     </div>`;
 }
@@ -417,8 +428,8 @@ function showGame(id) {
   openGame = id; openProfile = null;
   document.querySelectorAll('.tab').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'game'; });
-  document.title = `${game.map || 'Game'} · AoE Balkan Ladder`;
-  scrollTo({ top: 0, behavior: 'smooth' });
+  setTitle(game.map || t('Game'));
+  scrollToTop();
   renderGame($('#game'), game, home.counted.find((g) => g.id === id) || lastCounted.find((g) => g.id === id), byProfileAll, H());
   return true;
 }
@@ -430,7 +441,7 @@ function route() {
   if (p && showProfile(decodeURIComponent(p[1]))) return;
   if (openProfile || openGame) {
     openProfile = null; openGame = null;
-    document.title = 'AoE Balkan Ladder · AoE II Community Rankings';
+    setTitle(null, t('AoE Balkan Ladder · AoE II Community Rankings'));
     showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real', '#how': 'real' })[location.hash] || 'ranking');
   }
 }
@@ -445,14 +456,14 @@ document.addEventListener('pointermove', (e) => {
   const P = 8 / 600 * box.width, PY = 8 / 120 * box.height;
   const f = Math.min(1, Math.max(0, (e.clientX - box.left - P) / (box.width - 2 * P)));
   const i = Math.round(f * (pts.length - 1));
-  const [t, r] = pts[i];
+  const [when, r] = pts[i];
   const x = P + (i / (pts.length - 1)) * (box.width - 2 * P);
   const y = box.height - PY - ((r - lo) / (hi - lo)) * (box.height - 2 * PY);
   const dot = wrap.querySelector('.spark-dot'), tip = wrap.querySelector('.spark-tip');
   dot.hidden = tip.hidden = false;
   dot.style.left = `${x}px`; dot.style.top = `${y}px`;
   const diff = i ? r - pts[i - 1][1] : 0;
-  tip.innerHTML = `<b>${r}</b>${i ? ` <span class="${cls(diff)}">${signed(diff)}</span>` : ''}<small>${i ? dateFmt.format(new Date(t)) : 'Season start'}${i ? ` · game ${i}` : ''}</small>`;
+  tip.innerHTML = `<b>${r}</b>${i ? ` <span class="${cls(diff)}">${signed(diff)}</span>` : ''}<small>${i ? dateFmt.format(new Date(when)) : t('Season start')}${i ? t(' · game {n}', { n: i }) : ''}</small>`;
   tip.style.left = `${Math.min(Math.max(x, 60), box.width - 60)}px`;
   tip.style.top = `${y}px`;
 });
@@ -468,7 +479,7 @@ function showTab(name) {
 for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
-    if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname);
+    if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname + location.search);
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
     if (btn.dataset.tab === 'crew') history.replaceState(null, '', '#crew');
     if (btn.dataset.tab === 'real') history.replaceState(null, '', '#real');
@@ -481,7 +492,7 @@ for (const btn of document.querySelectorAll('.tab')) {
 // ---------- Embers ----------
 function embers() {
   const c = $('#embers');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const ctx = c.getContext('2d');
   let w, h;
   const resize = () => { w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio; };
@@ -537,16 +548,16 @@ async function checkOngoing() {
     const komAvg = two ? teamAvg('kom') : null;
     const odds = two ? expectedWin(komAvg[0], komAvg[1]) : null;
     const mins = Math.max(0, Math.round((Date.now() - Date.parse(m.started)) / 60000));
-    const side = (t, i) => `<div class="side live-side">
-        <div class="result" title="Team average, Komunjara Elo">TEAM ${i + 1}${two ? ` · ${r0(komAvg[i])}` : ''}</div>
-        <ul>${t.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span title="Komunjara Elo">${p.kom != null ? r0(p.kom) : 'guest'}</span></li>`).join('')}</ul>
-        ${two ? `<div class="stake" title="Rating points for this team, about the same for each player: Komunjara Elo and the Season 1 ranking each use their own ratings">Komunjara: win <b class="pos">+${(cfg.k * (1 - (i ? 1 - odds : odds))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - odds : odds)).toFixed(0)}</b><br>Season: win <b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b> · lose <b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b></div>` : ''}
+    const side = (team, i) => `<div class="side live-side">
+        <div class="result" title="${t('Team average, Komunjara Elo')}">${t('TEAM {n}', { n: i + 1 })}${two ? ` · ${r0(komAvg[i])}` : ''}</div>
+        <ul>${team.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span title="Komunjara Elo">${p.kom != null ? r0(p.kom) : t('guest')}</span></li>`).join('')}</ul>
+        ${two ? `<div class="stake" title="${t('Rating points for this team, about the same for each player: Komunjara Elo and the Season 1 ranking each use their own ratings')}">${t('Komunjara: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - odds : odds))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - odds : odds)).toFixed(0)}</b>` })}<br>${t('Season: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b>` })}</div>` : ''}
       </div>`;
     return `<article class="ongoing-card">
-      <header><span class="live-badge"><span class="dot"></span>Battle in progress</span>
-        <span><b>${esc(m.mapName || 'Unknown map')}</b> · ${esc(m.name)} · started ${mins} min ago</span></header>
+      <header><span class="live-badge"><span class="dot"></span>${t('Battle in progress')}</span>
+        <span><b>${esc(m.mapName || t('Unknown map'))}</b> · ${esc(m.name)} · ${t('started {n} min ago', { n: mins })}</span></header>
       <div class="sides">${teams.map(side).join('<span class="vs">vs</span>')}</div>
-      ${two ? `<div class="odds" title="Chance to win from Komunjara Elo (team averages ${r0(komAvg[0])} vs ${r0(komAvg[1])}), as in the Team Splitter"><span style="width:${r0(odds * 100)}%">${r0(odds * 100)}%</span><span style="width:${100 - r0(odds * 100)}%">${100 - r0(odds * 100)}%</span></div>` : ''}
+      ${two ? `<div class="odds" title="${t('Chance to win from Komunjara Elo (team averages {a} vs {b}), as in the Team Splitter', { a: r0(komAvg[0]), b: r0(komAvg[1]) })}"><span style="width:${r0(odds * 100)}%">${r0(odds * 100)}%</span><span style="width:${100 - r0(odds * 100)}%">${100 - r0(odds * 100)}%</span></div>` : ''}
     </article>`;
   }).join('');
 }
@@ -567,9 +578,9 @@ async function checkLobbies() {
       return `<span class="lchip ${nick ? '' : 'guest'}">${esc(nick || p.name)}${nick ? ` <b title="Komunjara Elo">${r0(rating.get(nick))}</b>` : ''}</span>`;
     }).join('');
     return `<article class="lobby-card">
-      <header><span class="lobby-badge">⚑ Gathering</span>
-        <span><b>${esc(l.name)}</b> · ${esc(l.mapName || '')} · ${l.players.length}/${total} players${l.password ? ' · 🔒' : ''}</span>
-        <a class="split-link" href="#split=${l.matchId}">⚖ Split teams</a></header>
+      <header><span class="lobby-badge">⚑ ${t('Gathering')}</span>
+        <span><b>${esc(l.name)}</b> · ${esc(l.mapName || '')} · ${t('{n}/{total} players', { n: l.players.length, total })}${l.password ? ' · 🔒' : ''}</span>
+        <a class="split-link" href="#split=${l.matchId}">⚖ ${t('Split teams')}</a></header>
       <div class="lchips">${chips}</div>
     </article>`;
   }).join('');
@@ -582,10 +593,10 @@ async function refresh() {
   try {
     const added = await fetchLive();
     if (added) render();
-    setLive('on', `Live · checked ${timeFmt.format(new Date())}`);
+    setLive('on', t('Live · checked {time}', { time: timeFmt.format(new Date()) }));
   } catch (e) {
     console.warn('Live update failed', e);
-    setLive('off', 'Live data unavailable · showing saved games');
+    setLive('off', t('Live data unavailable · showing saved games'));
   }
 }
 
@@ -610,7 +621,7 @@ async function main() {
   // "Split teams" links on lobby cards point to #split=<id>.
   addEventListener('hashchange', () => {
     const m = location.hash.match(/^#split=(\d+)/);
-    if (m) { showTab('splitter'); openLobby(Number(m[1])); scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (m) { showTab('splitter'); openLobby(Number(m[1])); scrollToTop(); }
     route();
   });
   $('#inactive-toggle').addEventListener('change', (e) => { showInactive = e.target.checked; lastRanks = null; render(); });
@@ -620,6 +631,6 @@ async function main() {
 
 main().catch((e) => {
   console.error(e);
-  $('#ladder-body').innerHTML = `<tr><td colspan="8" class="loading">Could not load the ladder: ${esc(e.message)}</td></tr>`;
+  $('#ladder-body').innerHTML = `<tr><td colspan="8" class="loading">${t('Could not load the ladder: {msg}', { msg: esc(e.message) })}</td></tr>`;
 });
 

@@ -1,19 +1,21 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261213223023';
+import { asset } from './page.js?v=20261213223023';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 const COLORS = ['#2f6fd6', '#d2322d', '#2e9a3c', '#d9a514', '#1aa7b8', '#8e44ad', '#7a7a7a', '#e2721b'];
 const METRICS = [
-  ['villagers', 'Villagers', 'Villagers made (total)'],
-  ['military', 'Military', 'Military units made (total)'],
-  ['buildings', 'Buildings', 'Buildings placed (total)'],
-  ['techs', 'Techs', 'Technologies researched (total)'],
-  ['apm', 'APM', 'Actions per minute in each 5 minutes'],
+  ['villagers', t('Villagers'), t('Villagers made (total)')],
+  ['military', t('Military'), t('Military units made (total)')],
+  ['buildings', t('Buildings'), t('Buildings placed (total)')],
+  ['techs', t('Techs'), t('Technologies researched (total)')],
+  ['apm', t('APM'), t('Actions per minute in each 5 minutes')],
 ];
 
 let indexPromise = null;
 export function loadReplayIndex() {
-  indexPromise ||= fetch('data/replays.json').then((r) => (r.ok ? r.json() : { games: {} })).catch(() => ({ games: {} }));
+  indexPromise ||= fetch(asset('data/replays.json')).then((r) => (r.ok ? r.json() : { games: {} })).catch(() => ({ games: {} }));
   return indexPromise;
 }
 
@@ -70,37 +72,37 @@ export function playerReplayStats(nick, index, byProfile) {
 // ---------- Player types (Achievements tab) ----------
 // Play styles made of several stats, so they are not the same as the single-stat season awards.
 // Each part: [stat, +1 = more is the style / -1 = less is the style, label, format].
-const n1 = (v) => v.toFixed(1), n0 = (v) => Math.round(v).toLocaleString('en');
+const n1 = (v) => num(v, 1), n0 = (v) => int(v);
 export const TYPES = [
-  { key: 'boomer', icon: '🌾', title: 'The Boomer', line: 'Villagers first, villagers second, army maybe at 30 minutes.',
-    parts: [['villagers', 1, 'villagers / game', n0], ['townCenters', 1, 'Town Centers / game', n1], ['farms', 1, 'farms / game', n0], ['firstMilitary', 1, 'first military unit', mmss]] },
-  { key: 'rusher', icon: '🏇', title: 'The Rusher', line: 'Has seen your Dark Age. Did not like it.',
-    parts: [['firstMilitary', -1, 'first military unit', mmss], ['firstAttack', -1, 'first army at an enemy base', mmss], ['feudal', -1, 'Feudal click', mmss]] },
-  { key: 'turtle', icon: '🐢', title: 'The Turtle', line: 'Walls, towers, castles. Come and get it (nobody does).',
-    parts: [['walls', 1, 'wall tiles / game', n0], ['towers', 1, 'towers / game', n1], ['castles', 1, 'castles / game', n1], ['attacks', -1, 'army moves into enemy bases / game', n1]] },
-  { key: 'brawler', icon: '🥊', title: 'Frontline Brawler', line: 'Lives in the enemy base. Pays rent there.',
-    parts: [['attacks', 1, 'army moves into enemy bases / game', n1], ['forward', 1, 'buildings near enemy bases / game', n1], ['military', 1, 'military units / game', n0]] },
-  { key: 'tycoon', icon: '💼', title: 'The Tycoon', line: 'Trade carts on the road, market on speed dial.',
-    parts: [['tradeUnits', 1, 'trade units / game', n0], ['market', 1, 'market trades / game', n0], ['firstTrade', -1, 'first trade unit', mmss]] },
-  { key: 'support', icon: '🤝', title: 'The Caretaker', line: 'Feeds the team, flares the danger, never asks for thanks.',
-    parts: [['tribute', 1, 'resources sent / game', n0], ['flares', 1, 'flares / game', n1]] },
-  { key: 'siege', icon: '🔨', title: 'Siege Breaker', line: 'If it has walls, it will have rams under it.',
-    parts: [['rams', 1, 'rams / game', n1], ['castles', 1, 'castles / game', n1], ['forward', 1, 'buildings near enemy bases / game', n1]] },
-  { key: 'nerd', icon: '🧪', title: 'Tech Nerd', line: 'Unique techs, Hand Cart, university and monastery: researches it all.',
-    parts: [['techs', 1, 'techs / game', n0], ['uniqueTechs', 1, 'unique techs / game', n1], ['advTechs', 1, 'Hand Cart, last eco, university & monastery techs / game', n1]] },
-  { key: 'chaos', icon: '🎲', title: 'Chaos Agent', line: 'Clicks everything, deletes villagers, drops castles in your base.',
-    parts: [['apm', 1, 'APM', n0], ['deletedVillagers', 1, 'own villagers deleted / game', n1], ['attacks', 1, 'army moves into enemy bases / game', n1], ['forwardCastles', 1, 'castles near enemy bases / game', n1]] },
-  { key: 'late', icon: '🐌', title: 'Late Bloomer', line: 'Slow start, big finish. The TC was resting, not idle.',
-    parts: [['feudal', 1, 'Feudal click', mmss], ['darkIdle', 1, 'idle TC before Feudal', mmss], ['castle', 1, 'Castle click', mmss], ['firstMilitary', 1, 'first military unit', mmss]] },
-  { key: 'ecoonly', icon: '🏡', title: 'All Eco, No War', line: 'Builds the perfect economy and forgets to use it.',
-    parts: [['villagers', 1, 'villagers / game', n0], ['military', -1, 'military units / game', n0], ['attacks', -1, 'army moves into enemy bases / game', n1]] },
-  { key: 'homebody', icon: '🏠', title: 'The Homebody', line: 'Small, tidy base: everything a few steps from the Town Center.',
-    parts: [['spread', -1, 'tiles: typical building distance from base', n0], ['townCenters', -1, 'Town Centers / game', n1]] },
-  { key: 'sprawler', icon: '🗺️', title: 'Land Grabber', line: 'Town Centers all over the map. Base? Which one?',
-    parts: [['spread', 1, 'tiles: typical building distance from base', n0], ['townCenters', 1, 'Town Centers / game', n1]] },
+  { key: 'boomer', icon: '🌾', title: t('The Boomer'), line: t('Villagers first, villagers second, army maybe at 30 minutes.'),
+    parts: [['villagers', 1, t('villagers / game'), n0], ['townCenters', 1, t('Town Centers / game|fact'), n1], ['farms', 1, t('farms / game'), n0], ['firstMilitary', 1, t('first military unit'), mmss]] },
+  { key: 'rusher', icon: '🏇', title: t('The Rusher'), line: t('Has seen your Dark Age. Did not like it.'),
+    parts: [['firstMilitary', -1, t('first military unit'), mmss], ['firstAttack', -1, t('first army at an enemy base'), mmss], ['feudal', -1, t('Feudal click'), mmss]] },
+  { key: 'turtle', icon: '🐢', title: t('The Turtle'), line: t('Walls, towers, castles. Come and get it (nobody does).'),
+    parts: [['walls', 1, t('wall tiles / game'), n0], ['towers', 1, t('towers / game'), n1], ['castles', 1, t('castles / game'), n1], ['attacks', -1, t('army moves into enemy bases / game'), n1]] },
+  { key: 'brawler', icon: '🥊', title: t('Frontline Brawler'), line: t('Lives in the enemy base. Pays rent there.'),
+    parts: [['attacks', 1, t('army moves into enemy bases / game'), n1], ['forward', 1, t('buildings near enemy bases / game'), n1], ['military', 1, t('military units / game'), n0]] },
+  { key: 'tycoon', icon: '💼', title: t('The Tycoon'), line: t('Trade carts on the road, market on speed dial.'),
+    parts: [['tradeUnits', 1, t('trade units / game'), n0], ['market', 1, t('market trades / game'), n0], ['firstTrade', -1, t('first trade unit'), mmss]] },
+  { key: 'support', icon: '🤝', title: t('The Caretaker'), line: t('Feeds the team, flares the danger, never asks for thanks.'),
+    parts: [['tribute', 1, t('resources sent / game'), n0], ['flares', 1, t('flares / game'), n1]] },
+  { key: 'siege', icon: '🔨', title: t('Siege Breaker'), line: t('If it has walls, it will have rams under it.'),
+    parts: [['rams', 1, t('rams / game'), n1], ['castles', 1, t('castles / game'), n1], ['forward', 1, t('buildings near enemy bases / game'), n1]] },
+  { key: 'nerd', icon: '🧪', title: t('Tech Nerd'), line: t('Unique techs, Hand Cart, university and monastery: researches it all.'),
+    parts: [['techs', 1, t('techs / game'), n0], ['uniqueTechs', 1, t('unique techs / game'), n1], ['advTechs', 1, t('Hand Cart, last eco, university & monastery techs / game'), n1]] },
+  { key: 'chaos', icon: '🎲', title: t('Chaos Agent'), line: t('Clicks everything, deletes villagers, drops castles in your base.'),
+    parts: [['apm', 1, t('APM'), n0], ['deletedVillagers', 1, t('own villagers deleted / game'), n1], ['attacks', 1, t('army moves into enemy bases / game'), n1], ['forwardCastles', 1, t('castles near enemy bases / game'), n1]] },
+  { key: 'late', icon: '🐌', title: t('Late Bloomer'), line: t('Slow start, big finish. The TC was resting, not idle.'),
+    parts: [['feudal', 1, t('Feudal click'), mmss], ['darkIdle', 1, t('idle TC before Feudal'), mmss], ['castle', 1, t('Castle click'), mmss], ['firstMilitary', 1, t('first military unit'), mmss]] },
+  { key: 'ecoonly', icon: '🏡', title: t('All Eco, No War'), line: t('Builds the perfect economy and forgets to use it.'),
+    parts: [['villagers', 1, t('villagers / game'), n0], ['military', -1, t('military units / game'), n0], ['attacks', -1, t('army moves into enemy bases / game'), n1]] },
+  { key: 'homebody', icon: '🏠', title: t('The Homebody'), line: t('Small, tidy base: everything a few steps from the Town Center.'),
+    parts: [['spread', -1, t('tiles: typical building distance from base'), n0], ['townCenters', -1, t('Town Centers / game|fact'), n1]] },
+  { key: 'sprawler', icon: '🗺️', title: t('Land Grabber'), line: t('Town Centers all over the map. Base? Which one?'),
+    parts: [['spread', 1, t('tiles: typical building distance from base'), n0], ['townCenters', 1, t('Town Centers / game|fact'), n1]] },
 ];
-const ALL_ROUNDER = { key: 'allround', icon: '🎖️', title: 'All-Rounder', line: 'No weak spot, no obvious habit. Suspicious.' };
-const RECRUIT = { key: 'recruit', icon: '🥚', title: 'Fresh Recruit', line: 'Not enough replays yet to know what this one is.' };
+const ALL_ROUNDER = { key: 'allround', icon: '🎖️', title: t('All-Rounder'), line: t('No weak spot, no obvious habit. Suspicious.') };
+const RECRUIT = { key: 'recruit', icon: '🥚', title: t('Fresh Recruit'), line: t('Not enough replays yet to know what this one is.') };
 
 // Each player's types: style score = average of the player's z-scores on its stats, shrunk toward 0
 // for players with fewer games (score × games / (games + 25)). A player gets every style that scores
@@ -143,35 +145,35 @@ export function playerTypes(index, byProfile, minGames = 25) {
 
 // ---------- Season awards ----------
 const AWARDS = [
-  { icon: '📣', title: 'Flare Spammer', note: 'most flares per game', val: (s) => s.flares, fmt: (v) => `${v.toFixed(1)} flares/game`, high: true },
-  { icon: '💰', title: 'Market Tycoon', note: 'most market buys + sells per game', val: (s) => s.market, fmt: (v) => `${v.toFixed(0)} trades/game`, high: true },
-  { icon: '😴', title: 'Sleepy Town Center', note: 'most idle TC time before Feudal (maps with a starting TC)', val: (s) => (s.idleGames >= 3 ? s.darkIdle : null), fmt: (v) => `${mmss(v)} idle/game`, high: true },
-  { icon: '🪓', title: 'Blunt Axe', note: 'latest Double-Bit Axe click on average', val: (s) => s.doubleBit, fmt: (v) => `at ${mmss(v)}`, high: true },
-  { icon: '🐴', title: 'No Horse Collar', note: 'latest Horse Collar click on average', val: (s) => s.horseCollar, fmt: (v) => `at ${mmss(v)}`, high: true },
-  { icon: '🧱', title: 'Great Wall', note: 'most wall tiles placed per game', val: (s) => s.walls, fmt: (v) => `${Math.round(v)} tiles/game`, high: true },
-  { icon: '⚔️', title: 'Warmonger', note: 'big army and many army moves into enemy bases (both count equally, vs other players)', combo: ['military', 'attacks'],
-    fmt: (v, s) => `${Math.round(s.military)} units · ${s.attacks.toFixed(1)} attacks /game`, high: true },
-  { icon: '🏹', title: 'First Strike', note: 'earliest army (3+ units) at an enemy base on average', val: (s) => s.firstAttack, fmt: (v) => `at ${mmss(v)}`, high: false },
-  { icon: '🏗️', title: 'Forward Builder', note: 'most buildings placed near enemy bases per game', val: (s) => s.forward, fmt: (v) => `${v.toFixed(1)} per game`, high: true },
-  { icon: '🏕️', title: 'Bold Settler', note: 'nomad maps: Town Center closest to an enemy TC (3+ nomad games)', val: (s) => (s.nomadGames >= 3 ? s.tcEnemy : null), fmt: (v) => `${Math.round(v)} tiles away`, high: false },
-  { icon: '🎒', title: 'Homeless', note: 'nomad maps: latest Town Center placed on average (3+ nomad games)', val: (s) => (s.nomadGames >= 3 ? s.firstTc : null), fmt: (v) => `at ${mmss(v)}`, high: true },
-  { icon: '🏛️', title: 'Expansionist', note: 'most Town Centers placed per game', val: (s) => s.townCenters, fmt: (v) => `${v.toFixed(1)} TCs/game`, high: true },
-  { icon: '🚜', title: 'Farmer', note: 'most farms placed per game (mill reseeds not counted)', val: (s) => s.farms, fmt: (v) => `${Math.round(v)} farms/game`, high: true },
-  { icon: '🐟', title: 'Fish Farmer', note: 'most fish traps placed per game', val: (s) => s.fishTraps || null, fmt: (v) => `${v.toFixed(1)} traps/game`, high: true },
-  { icon: '🗼', title: 'Tower Lover', note: 'most towers placed per game', val: (s) => s.towers || null, fmt: (v) => `${v.toFixed(1)} towers/game`, high: true },
-  { icon: '⚡', title: 'Tower Rush', note: 'earliest first tower on average (games with a tower, 5+)', val: (s) => (s.towerGames >= 5 ? s.firstTower : null), fmt: (v) => `at ${mmss(v)}`, high: false },
-  { icon: '🔭', title: 'Lookout', note: 'most outposts placed per game', val: (s) => s.outposts || null, fmt: (v) => `${v.toFixed(1)} outposts/game`, high: true },
-  { icon: '🛤️', title: 'Silk Road', note: 'most trade carts / cogs queued per game', val: (s) => s.tradeUnits || null, fmt: (v) => `${Math.round(v)} per game`, high: true },
-  { icon: '🐏', title: 'Ram Lord', note: 'most rams queued per game', val: (s) => s.rams || null, fmt: (v) => `${v.toFixed(1)} rams/game`, high: true },
-  { icon: '💀', title: 'Villager Sacrifice', note: 'most own villagers deleted per game', val: (s) => s.deletedVillagers || null, fmt: (v) => `${v.toFixed(1)} per game`, high: true },
-  { icon: '🕊️', title: 'Pacifist', note: 'latest first military unit on average', val: (s) => s.firstMilitary, fmt: (v) => `first unit at ${mmss(v)}`, high: true },
-  { icon: '🏰', title: 'Castle Addict', note: 'most castles placed per game', val: (s) => s.castles, fmt: (v) => `${v.toFixed(1)} castles/game`, high: true },
-  { icon: '🎅', title: 'Santa Claus', note: 'most resources sent to teammates per game', val: (s) => s.tribute, fmt: (v) => `${Math.round(v).toLocaleString('en')} res/game`, high: true },
-  { icon: '🖱️', title: 'Fastest Fingers', note: 'highest actions per minute', val: (s) => s.apm, fmt: (v) => `${Math.round(v)} APM`, high: true },
-  { icon: '⏳', title: 'Feudal? Later.', note: 'latest Feudal Age click on average', val: (s) => s.feudal, fmt: (v) => `at ${mmss(v)}`, high: true },
-  { icon: '💬', title: 'Chatter', note: 'most chat messages per game (not taunts, numbers or plain gg)', val: (s) => s.chat || null, fmt: (v) => `${v.toFixed(1)} messages/game`, high: true },
-  { icon: '🩹', title: 'First Victim', note: 'most often the player whose base the enemy army went to first (10+ games)', val: (s) => (s.victimGames >= 10 ? s.firstVictim : null), fmt: (v) => `${Math.round(100 * v)}% of games`, high: true },
-  { icon: '🏳️', title: 'Early Exit', note: 'most games resigned 2+ minutes before the end', val: (s) => s.firstResigns || null, fmt: (v) => `${v} times`, high: true },
+  { icon: '📣', title: t('Flare Spammer'), note: t('most flares per game'), val: (s) => s.flares, fmt: (v) => t('{v} flares/game', { v: num(v, 1) }), high: true },
+  { icon: '💰', title: t('Market Tycoon'), note: t('most market buys + sells per game'), val: (s) => s.market, fmt: (v) => tn(Math.round(v), '{n} trades/game'), high: true },
+  { icon: '😴', title: t('Sleepy Town Center'), note: t('most idle TC time before Feudal (maps with a starting TC)'), val: (s) => (s.idleGames >= 3 ? s.darkIdle : null), fmt: (v) => t('{t} idle/game', { t: mmss(v) }), high: true },
+  { icon: '🪓', title: t('Blunt Axe'), note: t('latest Double-Bit Axe click on average'), val: (s) => s.doubleBit, fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
+  { icon: '🐴', title: t('No Horse Collar'), note: t('latest Horse Collar click on average'), val: (s) => s.horseCollar, fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
+  { icon: '🧱', title: t('Great Wall'), note: t('most wall tiles placed per game'), val: (s) => s.walls, fmt: (v) => tn(Math.round(v), '{n} tiles/game'), high: true },
+  { icon: '⚔️', title: t('Warmonger'), note: t('big army and many army moves into enemy bases (both count equally, vs other players)'), combo: ['military', 'attacks'],
+    fmt: (v, s) => t('{u} · {a} attacks /game', { u: tn(Math.round(s.military), '{n} units'), a: num(s.attacks, 1) }), high: true },
+  { icon: '🏹', title: t('First Strike'), note: t('earliest army (3+ units) at an enemy base on average'), val: (s) => s.firstAttack, fmt: (v) => t('at {t}', { t: mmss(v) }), high: false },
+  { icon: '🏗️', title: t('Forward Builder'), note: t('most buildings placed near enemy bases per game'), val: (s) => s.forward, fmt: (v) => t('{v} per game', { v: num(v, 1) }), high: true },
+  { icon: '🏕️', title: t('Bold Settler'), note: t('nomad maps: Town Center closest to an enemy TC (3+ nomad games)'), val: (s) => (s.nomadGames >= 3 ? s.tcEnemy : null), fmt: (v) => tn(Math.round(v), '{n} tiles away'), high: false },
+  { icon: '🎒', title: t('Homeless'), note: t('nomad maps: latest Town Center placed on average (3+ nomad games)'), val: (s) => (s.nomadGames >= 3 ? s.firstTc : null), fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
+  { icon: '🏛️', title: t('Expansionist'), note: t('most Town Centers placed per game'), val: (s) => s.townCenters, fmt: (v) => t('{v} TCs/game', { v: num(v, 1) }), high: true },
+  { icon: '🚜', title: t('Farmer'), note: t('most farms placed per game (mill reseeds not counted)'), val: (s) => s.farms, fmt: (v) => tn(Math.round(v), '{n} farms/game'), high: true },
+  { icon: '🐟', title: t('Fish Farmer'), note: t('most fish traps placed per game'), val: (s) => s.fishTraps || null, fmt: (v) => t('{v} traps/game', { v: num(v, 1) }), high: true },
+  { icon: '🗼', title: t('Tower Lover'), note: t('most towers placed per game'), val: (s) => s.towers || null, fmt: (v) => t('{v} towers/game', { v: num(v, 1) }), high: true },
+  { icon: '⚡', title: t('Tower Rush'), note: t('earliest first tower on average (games with a tower, 5+)'), val: (s) => (s.towerGames >= 5 ? s.firstTower : null), fmt: (v) => t('at {t}', { t: mmss(v) }), high: false },
+  { icon: '🔭', title: t('Lookout'), note: t('most outposts placed per game'), val: (s) => s.outposts || null, fmt: (v) => t('{v} outposts/game', { v: num(v, 1) }), high: true },
+  { icon: '🛤️', title: t('Silk Road'), note: t('most trade carts / cogs queued per game'), val: (s) => s.tradeUnits || null, fmt: (v) => t('{v} per game', { v: Math.round(v) }), high: true },
+  { icon: '🐏', title: t('Ram Lord'), note: t('most rams queued per game'), val: (s) => s.rams || null, fmt: (v) => t('{v} rams/game', { v: num(v, 1) }), high: true },
+  { icon: '💀', title: t('Villager Sacrifice'), note: t('most own villagers deleted per game'), val: (s) => s.deletedVillagers || null, fmt: (v) => t('{v} per game', { v: num(v, 1) }), high: true },
+  { icon: '🕊️', title: t('Pacifist'), note: t('latest first military unit on average'), val: (s) => s.firstMilitary, fmt: (v) => t('first unit at {t}', { t: mmss(v) }), high: true },
+  { icon: '🏰', title: t('Castle Addict'), note: t('most castles placed per game'), val: (s) => s.castles, fmt: (v) => t('{v} castles/game', { v: num(v, 1) }), high: true },
+  { icon: '🎅', title: t('Santa Claus'), note: t('most resources sent to teammates per game'), val: (s) => s.tribute, fmt: (v) => t('{v} res/game', { v: int(v) }), high: true },
+  { icon: '🖱️', title: t('Fastest Fingers'), note: t('highest actions per minute'), val: (s) => s.apm, fmt: (v) => `${Math.round(v)} APM`, high: true },
+  { icon: '⏳', title: t('Feudal? Later.'), note: t('latest Feudal Age click on average'), val: (s) => s.feudal, fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
+  { icon: '💬', title: t('Chatter'), note: t('most chat messages per game (not taunts, numbers or plain gg)'), val: (s) => s.chat || null, fmt: (v) => t('{v} messages/game', { v: num(v, 1) }), high: true },
+  { icon: '🩹', title: t('First Victim'), note: t('most often the player whose base the enemy army went to first (10+ games)'), val: (s) => (s.victimGames >= 10 ? s.firstVictim : null), fmt: (v) => t('{v}% of games', { v: Math.round(100 * v) }), high: true },
+  { icon: '🏳️', title: t('Early Exit'), note: t('most games resigned 2+ minutes before the end'), val: (s) => s.firstResigns || null, fmt: (v) => tn(v, '{n} times'), high: true },
 ];
 
 export function renderGossip(el, index, byProfile, h) {
@@ -197,24 +199,24 @@ export function renderGossip(el, index, byProfile, h) {
     const top = rows.map((r) => ({ ...r, v: val(r.s) })).filter((r) => r.v != null).sort((x, y) => (a.high ? y.v - x.v : x.v - y.v)).slice(0, 3);
     if (!top.length) return '';
     return `<div class="award"><div class="a-icon">${a.icon}</div><div class="a-body"><div class="a-title">${a.title}</div><div class="a-note">${a.note}</div>
-      <ol>${top.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span>${a.fmt(r.v, r.s)}<small class="a-games">${r.s.games} games</small></span></li>`).join('')}</ol></div></div>`;
+      <ol>${top.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span>${a.fmt(r.v, r.s)}<small class="a-games">${tn(r.s.games, '{n} games')}</small></span></li>`).join('')}</ol></div></div>`;
   });
-  cards.push(`<div class="award"><div class="a-icon">🎯</div><div class="a-body"><div class="a-title">One Unit Is Enough</div><div class="a-note">most of one unit queued in a single game</div>
-    <ol>${spam.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span><a href="#game=${r.s.bestSpam.gameId}">${r.s.bestSpam.n} ${esc(r.s.bestSpam.unit)}</a><small class="a-games">${r.s.games} games</small></span></li>`).join('')}</ol></div></div>`);
-  el.innerHTML = `<h2 class="section-title">Tavern Gossip</h2>
+  cards.push(`<div class="award"><div class="a-icon">🎯</div><div class="a-body"><div class="a-title">${t('One Unit Is Enough')}</div><div class="a-note">${t('most of one unit queued in a single game')}</div>
+    <ol>${spam.map((r, i) => `<li class="${i ? '' : 'first'}">${avatar(r.nick, 'sm')}${plink(r.nick)}<span><a href="#game=${r.s.bestSpam.gameId}">${r.s.bestSpam.n} ${esc(r.s.bestSpam.unit)}</a><small class="a-games">${tn(r.s.games, '{n} games')}</small></span></li>`).join('')}</ol></div></div>`);
+  el.innerHTML = `<h2 class="section-title">${t('Tavern Gossip')}</h2>
     <div class="awards">${cards.join('')}</div>`;
 }
 
 // ---------- One game ----------
 // Unit name -> in-game icon (img/aoe/units.json), loaded once.
 let unitIconsP = null;
-const loadUnitIcons = () => (unitIconsP ??= fetch('img/aoe/units.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+const loadUnitIcons = () => (unitIconsP ??= fetch(asset('img/aoe/units.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 
 export async function renderGame(el, game, detail, byProfile, h) {
   const { esc, civIcon, dateFmt, signed, cls, avatar } = h;
-  el.innerHTML = `<p class="sub">Loading replay stats…</p>`;
+  el.innerHTML = `<p class="sub">${t('Loading replay stats…')}</p>`;
   let s = null;
-  try { const r = await fetch(`data/replays/${game.id}.json`); if (r.ok) s = await r.json(); } catch { /* no stats */ }
+  try { const r = await fetch(asset(`data/replays/${game.id}.json`)); if (r.ok) s = await r.json(); } catch { /* no stats */ }
   const unitIcons = await loadUnitIcons();
   const nickOf = (id) => byProfile.get(id);
   const change = new Map((detail?.rows || []).map((r) => [r.name, r.change]));
@@ -222,12 +224,12 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const who = (p) => { const nick = nickOf(p.id); return `<span class="who">${nick ? avatar(nick, 'sm') : ''}${civIcon(civKey.get(p.id), p.civ)}${nick ? `<a class="plink" href="#player=${encodeURIComponent(nick)}">${esc(nick)}</a>` : `<i>${esc(p.name)}</i>`}</span>`; };
   const winners = game.teams.findIndex((t) => t.some((p) => p.won));
 
-  const head = `<div class="panel-head"><div><h2>${esc(game.map || 'Unknown map')}</h2>
-      <p class="sub">${esc(game.name || '')} · ${dateFmt.format(new Date(game.started))}${s ? ` · ${mmss(s.length)} game time` : ''}</p>
-      <p class="sub xcheck">Compare with: <a href="https://www.aoe2companion.com/matches/${game.id}" target="_blank" rel="noopener">aoe2companion</a> · <a href="https://www.aoe2insights.com/match/${game.id}/" target="_blank" rel="noopener">aoe2insights</a></p></div>
-      <a class="back" href="#" onclick="history.back(); return false;">← Back</a></div>`;
+  const head = `<div class="panel-head"><div><h2>${esc(game.map || t('Unknown map'))}</h2>
+      <p class="sub">${esc(game.name || '')} · ${new Date(game.started).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${s ? ` · ${t('{t} game time', { t: mmss(s.length) })}` : ''}</p>
+      <p class="sub xcheck">${t('Compare with:')} <a href="https://www.aoe2companion.com/matches/${game.id}" target="_blank" rel="noopener">aoe2companion</a> · <a href="https://www.aoe2insights.com/match/${game.id}/" target="_blank" rel="noopener">aoe2insights</a></p></div>
+      <a class="back" href="#" onclick="history.back(); return false;">${t('← Back')}</a></div>`;
   if (!s) {
-    el.innerHTML = `${head}<p class="sub">No replay stats for this game (the replay was not available or not read yet).</p>`;
+    el.innerHTML = `${head}<p class="sub">${t('No replay stats for this game (the replay was not available or not read yet).')}</p>`;
     return;
   }
 
@@ -246,36 +248,38 @@ export async function renderGame(el, game, detail, byProfile, h) {
       <td>${p.darkIdle == null ? '–' : mmss(p.darkIdle)}</td>
       <td>${p.firstMilitary == null ? '–' : `${mmss(p.firstMilitary)}<small>${esc(p.firstMilitaryUnit || '')}</small>`}</td>
       <td>${p.villagers}</td><td>${p.military}</td>
-      <td class="topu">${top ? `<div class="tu">${unitIcons[top[0]] ? `<img src="img/aoe/${unitIcons[top[0]]}.png" alt="">` : '<i></i>'}<span><b>${top[1]}</b><small>${esc(top[0])}</small></span></div>` : '–'}</td>
+      <td class="topu">${top ? `<div class="tu">${unitIcons[top[0]] ? `<img src="${asset(`img/aoe/${unitIcons[top[0]]}.png`)}" alt="">` : '<i></i>'}<span><b>${top[1]}</b><small>${esc(top[0])}</small></span></div>` : '–'}</td>
       <td>${p.apm}</td>
       <td class="${ch != null ? cls(ch) : ''}">${ch != null ? signed(ch, 1) : '–'}</td></tr>`;
   }).join('');
   // Second table: army moves, nomad start, walls, teamwork and market (kept apart so neither table needs side scrolling).
-  const market = (p) => (p.sold + p.bought ? `${p.sold + p.bought}<small>${p.bought} bought · ${p.sold} sold</small>` : '0');
+  const market = (p) => (p.sold + p.bought ? `${p.sold + p.bought}<small>${t('{b} bought · {s} sold', { b: p.bought, s: p.sold })}</small>` : '0');
   const rowsAct = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
-      <td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>first ${mmss(p.firstAttack)}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${p.tcEnemy ?? '–'} tiles to enemy</small></td>` : '<td>–</td>'}
-      <td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.tributeSent ? p.tributeSent.toLocaleString('en') : '0'}</td>
+      <td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>${t('first {t}', { t: mmss(p.firstAttack) })}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${t('{n} tiles to enemy', { n: p.tcEnemy ?? '–' })}</small></td>` : '<td>–</td>'}
+      <td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.tributeSent ? int(p.tributeSent) : '0'}</td>
       <td>${p.flares}</td><td>${market(p)}</td></tr>`).join('');
-  const table = `<div class="table-wrap"><table class="gtable"><thead><tr><th>Player</th><th>Feudal</th><th>Castle</th><th>Imperial</th>
-      <th title="Town Center idle before the Feudal click (only maps with a starting TC)">Dark Age idle</th><th>First army</th>
-      <th title="Villagers queued">Villagers</th><th title="Military units queued">Military</th><th>Top unit</th><th title="Actions per minute">APM</th><th title="Komunjara Elo change from this game">Pts</th></tr></thead>
-      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rowsFor(t)}</tbody>`).join('')}
+  const result = (i) => (i === winners ? t('VICTORY') : t('DEFEAT'));
+  const th = (label, title) => `<th${title ? ` title="${t(title)}"` : ''}>${t(label)}</th>`;
+  const table = `<div class="table-wrap"><table class="gtable"><thead><tr>${th('Player')}${th('Feudal')}${th('Castle')}${th('Imperial')}
+      ${th('Dark Age idle', 'Town Center idle before the Feudal click (only maps with a starting TC)')}${th('First army')}
+      ${th('Villagers', 'Villagers queued')}${th('Military', 'Military units queued')}${th('Top unit')}${th('APM', 'Actions per minute')}${th('Pts', 'Komunjara Elo change from this game')}</tr></thead>
+      ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${result(i)}</td></tr>${rowsFor(tm)}</tbody>`).join('')}
     </table></div>`;
-  const tableAct = `<h3 class="section-title">Attacks, teamwork &amp; market</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr><th>Player</th><th title="Army moves (3+ units) into an enemy base">Attacks</th><th title="Nomad maps: when the Town Center was placed and how far from the nearest enemy TC">Nomad TC</th><th title="Wall tiles placed (palisade + stone)">Walls</th><th title="Resources sent to teammates">Tribute sent</th><th>Flares</th><th title="Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)">Market ×100</th></tr></thead>
-      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rowsAct(t)}</tbody>`).join('')}
+  const tableAct = `<h3 class="section-title">${t('Attacks, teamwork &amp; market')}</h3>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Tribute sent', 'Resources sent to teammates')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
+      ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${result(i)}</td></tr>${rowsAct(tm)}</tbody>`).join('')}
     </table></div>`;
 
-  const first = (n, t) => `${n ?? 0}${t != null ? `<small>first ${mmss(t)}</small>` : ''}`;
+  const first = (n, ms) => `${n ?? 0}${ms != null ? `<small>${t('first {t}', { t: mmss(ms) })}</small>` : ''}`;
   const rows2 = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
       <td>${p.townCenters ?? '–'}</td><td>${first(p.castles, p.firstCastle)}</td><td>${first(p.towers, p.firstTower)}</td><td>${p.outposts ?? '–'}</td>
       <td>${p.siege ?? '–'}</td><td>${first(p.farms, p.firstFarm)}</td><td>${first(p.tradeUnits, p.firstTrade)}</td><td>${p.fishTraps ?? '–'}</td></tr>`).join('');
-  const table2 = s.players[0].outposts === undefined ? '' : `<h3 class="section-title">Buildings &amp; trade</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr><th>Player</th><th title="Town Centers placed">TCs</th><th title="Castles, Kreposts and Donjons placed">Castles</th><th>Towers</th><th>Outposts</th><th title="Siege units queued: rams, mangonels, scorpions, bombard cannons, trebuchets, siege towers…">Siege</th><th>Farms</th><th title="Trade carts and cogs queued">Trade</th><th>Fish traps</th></tr></thead>
-      ${teams.map((t, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="9">${i === winners ? 'VICTORY' : 'DEFEAT'}</td></tr>${rows2(t)}</tbody>`).join('')}
+  const table2 = s.players[0].outposts === undefined ? '' : `<h3 class="section-title">${t('Buildings &amp; trade')}</h3>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('TCs', 'Town Centers placed')}${th('Castles', 'Castles, Kreposts and Donjons placed')}${th('Towers')}${th('Outposts')}${th('Siege', 'Siege units queued: rams, mangonels, scorpions, bombard cannons, trebuchets, siege towers…')}${th('Farms')}${th('Trade', 'Trade carts and cogs queued')}${th('Fish traps')}</tr></thead>
+      ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="9">${result(i)}</td></tr>${rows2(tm)}</tbody>`).join('')}
     </table></div>`;
 
-  const award = (icon, title, p, text) => (p ? `<div class="gaward"><span>${icon}</span><div><b>${title}</b>${nm(p)} · ${text}</div></div>` : '');
+  const award = (icon, title, p, text) => (p ? `<div class="gaward"><span>${icon}</span><div><b>${t(title)}</b>${nm(p)} · ${text}</div></div>` : '');
   const tops = (p) => Object.entries(p.units).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0] || ['', 0];
   const spam = best((p) => tops(p)[1]);
   // Warmonger: big army and many attacks, each as a z-score among this game's players (needs at least one attack).
@@ -283,40 +287,40 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const zMil = zIn('military'), zAtt = zIn('attacks');
   const warmonger = best((p) => (p.attacks ? (zMil(p) + zAtt(p)) / 2 : null));
   const awards = [
-    award('🐎', 'Fastest Feudal', best((p) => p.feudal, false), `clicked at ${mmss(best((p) => p.feudal, false)?.feudal)}`),
-    award('🏰', 'First Castle', best((p) => p.firstCastle, false), `placed at ${mmss(best((p) => p.firstCastle, false)?.firstCastle)}`),
-    award('🛡️', 'Biggest Army', best((p) => p.military), `${best((p) => p.military)?.military} military units`),
+    award('🐎', 'Fastest Feudal', best((p) => p.feudal, false), t('clicked at {t}', { t: mmss(best((p) => p.feudal, false)?.feudal) })),
+    award('🏰', 'First Castle', best((p) => p.firstCastle, false), t('placed at {t}|castle', { t: mmss(best((p) => p.firstCastle, false)?.firstCastle) })),
+    award('🛡️', 'Biggest Army', best((p) => p.military), tn(best((p) => p.military)?.military, '{n} military units')),
     award('🎯', 'One Unit Is Enough', spam, `${tops(spam)[1]} ${esc(tops(spam)[0])}`),
-    award('🎅', 'Santa Claus', best((p) => p.tributeSent || null), `sent ${best((p) => p.tributeSent || null)?.tributeSent?.toLocaleString('en')} resources`),
-    award('📣', 'Flare Spammer', best((p) => p.flares || null), `${best((p) => p.flares || null)?.flares} flares`),
-    award('💰', 'Market Tycoon', best((p) => (p.sold + p.bought) || null), `${(() => { const b = best((p) => (p.sold + p.bought) || null); return b ? b.sold + b.bought : 0; })()} market trades`),
-    award('😴', 'Sleepy TC', best((p) => p.darkIdle || null), `${mmss(best((p) => p.darkIdle || null)?.darkIdle)} TC idle before Feudal`),
-    award('🕊️', 'Pacifist', best((p) => p.firstMilitary), `first military unit at ${mmss(best((p) => p.firstMilitary)?.firstMilitary)}`),
-    award('🪓', 'Blunt Axe', best((p) => p.doubleBit), `Double-Bit Axe at ${mmss(best((p) => p.doubleBit)?.doubleBit)}`),
-    award('🐴', 'No Horse Collar', best((p) => p.horseCollar), `Horse Collar at ${mmss(best((p) => p.horseCollar)?.horseCollar)}`),
-    award('🧱', 'Great Wall', best((p) => ((p.palisade ?? 0) + (p.stone ?? 0)) || null), `${(() => { const b = best((p) => ((p.palisade ?? 0) + (p.stone ?? 0)) || null); return b ? b.palisade + b.stone : 0; })()} wall tiles`),
-    award('⚔️', 'Warmonger', warmonger, `${warmonger?.military} military units · ${warmonger?.attacks} attacks`),
-    award('🏹', 'First Strike', best((p) => p.firstAttack, false), `army at an enemy base at ${mmss(best((p) => p.firstAttack, false)?.firstAttack)}`),
-    award('🏗️', 'Forward Builder', best((p) => p.forward || null), `${best((p) => p.forward || null)?.forward} buildings near enemy bases`),
-    award('🏕️', 'Bold Settler', best((p) => (p.nomad ? p.tcEnemy : null), false), `TC ${best((p) => (p.nomad ? p.tcEnemy : null), false)?.tcEnemy} tiles from an enemy TC`),
-    award('🎒', 'Homeless', best((p) => (p.nomad ? p.firstTc : null)), `Town Center placed at ${mmss(best((p) => (p.nomad ? p.firstTc : null))?.firstTc)}`),
-    award('🏛️', 'Expansionist', best((p) => p.townCenters || null), `${best((p) => p.townCenters || null)?.townCenters} Town Centers`),
-    award('🚜', 'Farmer', best((p) => p.farms || null), `${best((p) => p.farms || null)?.farms} farms`),
-    award('🐟', 'Fish Farmer', best((p) => p.fishTraps || null), `${best((p) => p.fishTraps || null)?.fishTraps} fish traps`),
-    award('⚡', 'Tower Rush', best((p) => p.firstTower, false), `first tower at ${mmss(best((p) => p.firstTower, false)?.firstTower)}`),
-    award('🔭', 'Lookout', best((p) => p.outposts || null), `${best((p) => p.outposts || null)?.outposts} outposts`),
-    award('🐏', 'Ram Lord', best((p) => p.rams || null), `${best((p) => p.rams || null)?.rams} rams`),
-    award('💀', 'Villager Sacrifice', best((p) => p.deletedVillagers || null), `deleted ${best((p) => p.deletedVillagers || null)?.deletedVillagers} own villagers`),
+    award('🎅', 'Santa Claus', best((p) => p.tributeSent || null), t('sent {n} resources', { n: (() => { const v = best((p) => p.tributeSent || null)?.tributeSent; return v == null ? v : int(v); })() })),
+    award('📣', 'Flare Spammer', best((p) => p.flares || null), tn(best((p) => p.flares || null)?.flares, '{n} flares')),
+    award('💰', 'Market Tycoon', best((p) => (p.sold + p.bought) || null), tn((() => { const b = best((p) => (p.sold + p.bought) || null); return b ? b.sold + b.bought : 0; })(), '{n} market trades')),
+    award('😴', 'Sleepy TC', best((p) => p.darkIdle || null), t('{t} TC idle before Feudal', { t: mmss(best((p) => p.darkIdle || null)?.darkIdle) })),
+    award('🕊️', 'Pacifist', best((p) => p.firstMilitary), t('first military unit at {t}', { t: mmss(best((p) => p.firstMilitary)?.firstMilitary) })),
+    award('🪓', 'Blunt Axe', best((p) => p.doubleBit), t('Double-Bit Axe at {t}', { t: mmss(best((p) => p.doubleBit)?.doubleBit) })),
+    award('🐴', 'No Horse Collar', best((p) => p.horseCollar), t('Horse Collar at {t}', { t: mmss(best((p) => p.horseCollar)?.horseCollar) })),
+    award('🧱', 'Great Wall', best((p) => ((p.palisade ?? 0) + (p.stone ?? 0)) || null), tn((() => { const b = best((p) => ((p.palisade ?? 0) + (p.stone ?? 0)) || null); return b ? b.palisade + b.stone : 0; })(), '{n} wall tiles')),
+    award('⚔️', 'Warmonger', warmonger, t('{units} · {attacks}', { units: tn(warmonger?.military, '{n} military units'), attacks: tn(warmonger?.attacks, '{n} attacks') })),
+    award('🏹', 'First Strike', best((p) => p.firstAttack, false), t('army at an enemy base at {t}', { t: mmss(best((p) => p.firstAttack, false)?.firstAttack) })),
+    award('🏗️', 'Forward Builder', best((p) => p.forward || null), tn(best((p) => p.forward || null)?.forward, '{n} buildings near enemy bases')),
+    award('🏕️', 'Bold Settler', best((p) => (p.nomad ? p.tcEnemy : null), false), tn(best((p) => (p.nomad ? p.tcEnemy : null), false)?.tcEnemy, 'TC {n} tiles from an enemy TC')),
+    award('🎒', 'Homeless', best((p) => (p.nomad ? p.firstTc : null)), t('Town Center placed at {t}', { t: mmss(best((p) => (p.nomad ? p.firstTc : null))?.firstTc) })),
+    award('🏛️', 'Expansionist', best((p) => p.townCenters || null), tn(best((p) => p.townCenters || null)?.townCenters, '{n} Town Centers')),
+    award('🚜', 'Farmer', best((p) => p.farms || null), tn(best((p) => p.farms || null)?.farms, '{n} farms')),
+    award('🐟', 'Fish Farmer', best((p) => p.fishTraps || null), tn(best((p) => p.fishTraps || null)?.fishTraps, '{n} fish traps')),
+    award('⚡', 'Tower Rush', best((p) => p.firstTower, false), t('first tower at {t}', { t: mmss(best((p) => p.firstTower, false)?.firstTower) })),
+    award('🔭', 'Lookout', best((p) => p.outposts || null), tn(best((p) => p.outposts || null)?.outposts, '{n} outposts')),
+    award('🐏', 'Ram Lord', best((p) => p.rams || null), tn(best((p) => p.rams || null)?.rams, '{n} rams')),
+    award('💀', 'Villager Sacrifice', best((p) => p.deletedVillagers || null), tn(best((p) => p.deletedVillagers || null)?.deletedVillagers, 'deleted {n} own villagers')),
     award('🖱️', 'Fastest Fingers', best((p) => p.apm), `${best((p) => p.apm)?.apm} APM`),
   ].join('');
 
   el.innerHTML = `${head}
     <div class="gawards">${awards}</div>
-    <h3 class="g-h">Every 5 minutes</h3>
+    <h3 class="g-h">${t('Every 5 minutes')}</h3>
     <div class="metric-tabs">${METRICS.map(([k, label], i) => `<button type="button" class="metric ${i ? '' : 'active'}" data-k="${k}">${label}</button>`).join('')}</div>
     <div class="gchart" id="gchart"></div>
-    <div class="glegend">${P.map((p, j) => `<span style="--pc:${p.color}" class="${p.team === winners ? '' : 'dashed'}" data-j="${j}" title="Click to show only this player"><i></i>${nm(p)}</span>`).join('')}</div>
-    <h3 class="g-h">Players</h3>
+    <div class="glegend">${P.map((p, j) => `<span style="--pc:${p.color}" class="${p.team === winners ? '' : 'dashed'}" data-j="${j}" title="${t('Click to show only this player')}"><i></i>${nm(p)}</span>`).join('')}</div>
+    <h3 class="g-h">${t('Players')}</h3>
     ${table}
     ${tableAct}
     ${table2}`;
@@ -352,7 +356,9 @@ function eventIcon([, kind, label]) {
   if (MONK_TECHS.includes(label)) return '✝️';
   return '•';
 }
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Event names from the replay: unit, tech and building names stay as in the game.
+const evLabel = (label) => String(label).replace(/^First unit: /, t('First unit: ')).replace(/^Switch to /, t('Switch to '));
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const KEY_TEXT = {
   villagers: 'Icons: Town Centers placed',
   buildings: 'Icons: castles, Feitorias, Wonders and Town Centers placed',
@@ -401,7 +407,7 @@ function drawChart(box, P, k, bucketMs, winners, label, nm, focus = null) {
   const marks = P.map((p, j) => (!shown(j) ? '' : groups[j].map(({ e, times }, ei) => {
     const cx = xMs(e[0]), cy = y(at(j, e[0]));
     const badge = times.length > 1 ? `<circle cx="${(cx + S / 2).toFixed(1)}" cy="${(cy - S / 2).toFixed(1)}" r="7" class="g-badge"/><text x="${(cx + S / 2).toFixed(1)}" y="${(cy - S / 2 + 3.5).toFixed(1)}" text-anchor="middle" class="g-badge-n">${times.length}</text>` : '';
-    const img = iconOf(e) ? `<image href="img/aoe/${iconOf(e)}.png" x="${(cx - S / 2).toFixed(1)}" y="${(cy - S / 2).toFixed(1)}" width="${S}" height="${S}"/>`
+    const img = iconOf(e) ? `<image href="${asset(`img/aoe/${iconOf(e)}.png`)}" x="${(cx - S / 2).toFixed(1)}" y="${(cy - S / 2).toFixed(1)}" width="${S}" height="${S}"/>`
       : `<text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle">${eventIcon(e)}</text>`;
     return `<g class="g-mark" data-j="${j}" data-e="${ei}"><rect x="${(cx - S / 2 - 1.5).toFixed(1)}" y="${(cy - S / 2 - 1.5).toFixed(1)}" width="${S + 3}" height="${S + 3}" rx="3" fill="${p.color}"/>${img}${badge}</g>`;
   }).join(''))).join('');
@@ -414,12 +420,12 @@ function drawChart(box, P, k, bucketMs, winners, label, nm, focus = null) {
     if (mark) {
       // Over an icon: show just that event, next to the icon.
       const p = P[+mark.dataset.j], grp = box._groups[+mark.dataset.j][+mark.dataset.e], ev = grp.e;
-      const when = grp.times.length > 1 ? `${grp.times.length}× at ${grp.times.map(mmss).join(', ')}` : mmss(ev[0]);
+      const when = grp.times.length > 1 ? t('{k}× at {times}', { k: grp.times.length, times: grp.times.map(mmss).join(', ') }) : mmss(ev[0]);
       const mr = mark.getBoundingClientRect();
       cur.setAttribute('visibility', 'hidden');
       tip.hidden = false;
       tip.classList.add('ev');
-      tip.innerHTML = `<div class="g-ev">${iconOf(ev) ? `<img src="img/aoe/${iconOf(ev)}.png" alt="">` : `<span>${eventIcon(ev)}</span>`}<div><b>${grp.times.length > 1 ? `${grp.times.length}× ` : ''}${esc(ev[2])}</b><div><i style="background:${p.color}"></i>${nm(p)}</div><div class="g-when">${when}</div></div></div>`;
+      tip.innerHTML = `<div class="g-ev">${iconOf(ev) ? `<img src="${asset(`img/aoe/${iconOf(ev)}.png`)}" alt="">` : `<span>${eventIcon(ev)}</span>`}<div><b>${grp.times.length > 1 ? `${grp.times.length}× ` : ''}${esc(evLabel(ev[2]))}</b><div><i style="background:${p.color}"></i>${nm(p)}</div><div class="g-when">${when}</div></div></div>`;
       const px = mr.left - r.left + mr.width / 2;
       tip.style.left = `${px > r.width / 2 ? px - 250 : px + 16}px`;
       tip.style.top = `${Math.max(0, mr.top - r.top - 10)}px`;
@@ -435,8 +441,8 @@ function drawChart(box, P, k, bucketMs, winners, label, nm, focus = null) {
     tip.hidden = false;
     const from = (minuteAt(i) - 5) * 60000, to = minuteAt(i) * 60000;
     const evs = P.flatMap((p, j) => (shown(j) ? (p.events || []).filter((e) => kinds.includes(e[1]) && e[0] > from && e[0] <= to).map((e) => ({ p, e })) : []));
-    tip.innerHTML = `<b>${minuteAt(i)} min</b>${vals.filter(({ p }) => shown(P.indexOf(p))).map(({ p, v }) => `<div><i style="background:${p.color}"></i>${nm(p)}<span>${v}</span></div>`).join('')}
-      ${evs.length ? `<div class="g-tip-ev">${evs.sort((a, b) => a.e[0] - b.e[0]).map(({ p, e }) => `<div>${eventIcon(e)} ${mmss(e[0])} ${nm(p)}: ${e[2]}</div>`).join('')}</div>` : ''}`;
+    tip.innerHTML = `<b>${t('{n} min', { n: minuteAt(i) })}</b>${vals.filter(({ p }) => shown(P.indexOf(p))).map(({ p, v }) => `<div><i style="background:${p.color}"></i>${nm(p)}<span>${v}</span></div>`).join('')}
+      ${evs.length ? `<div class="g-tip-ev">${evs.sort((a, b) => a.e[0] - b.e[0]).map(({ p, e }) => `<div>${eventIcon(e)} ${mmss(e[0])} ${nm(p)}: ${evLabel(e[2])}</div>`).join('')}</div>` : ''}`;
     const px = (x(i) / W) * r.width;
     tip.style.left = `${px > r.width / 2 ? px - 170 : px + 14}px`;
   });
