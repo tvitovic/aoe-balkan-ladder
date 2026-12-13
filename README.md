@@ -35,8 +35,19 @@ python tools/build_snapshot.py
 
 Refreshes `data/games.json`. A GitHub Actions job (`.github/workflows/refresh-games.yml`) does this every hour
 and commits the file when there are new games; it can also be started by hand from the repository's Actions tab.
-The same job refreshes the current official elos once a day (`python tools/refresh_elos.py`). The season's
-starting ratings use the frozen `start` values in `data/players.json`, so they never move.
+The file keeps every Balkan game from `ratingStart` in `data/config.json`; after the first run only the
+last 7 days are downloaded again. Replay stats are made only for games from `seasonStart`.
+The same job refreshes the current official elos once a day (`python tools/refresh_elos.py`), including each
+player's 1v1 over all their accounts (current, highest, games, games in the last 6 months).
+
+Komunjara Elo (the Team Splitter's rating, `js/ladder.js`, settings in `komunjaraElo` in `data/config.json`):
+- start: halfway between the current official 1v1 Elo and the highest ever, at least 50 below the highest;
+  recalculated every day
+- every Balkan 4v4 since `ratingStart`, K 32 (an even game is ±16)
+- a change that takes a player further from their start shrinks the further away they are, never below half;
+  when climbing, the first 150 points are free, and the pull is only as strong as the official 1v1 Elo is
+  settled (100 to 300 ranked 1v1 games on all accounts, and 20 in the last 6 months)
+- picture for players: `img/komunjara-elo-explained.png` (source: the `.html` next to it)
 
 ```powershell
 node tools/check.mjs

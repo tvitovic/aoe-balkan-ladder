@@ -1,8 +1,14 @@
 """Refresh each player's current official elos (RM 1v1 and RM Team) and Steam profile picture
 (`avatar`) in data/players.json.
 
-The season's starting ratings use the frozen `start` values in the same file, so this only
-changes what the site shows as the player's current official elo.
+Also stores, over all of a player's accounts, what Komunjara Elo needs for its starting point
+and for how settled the official 1v1 Elo is:
+  rm1v1All      current 1v1 Elo, accounts weighted by their 1v1 games in the last 6 months
+  rm1v1Max      highest 1v1 Elo ever on any account
+  rm1v1AllGames ranked 1v1 games on all accounts (the API's counter is sometimes reset, so the
+                rating history's game number is used when it is higher)
+  rm1v1Recent   ranked 1v1 games on all accounts in the last 6 months
+  rm1v1Last     date of the last ranked 1v1 game
 
 Usage:  python tools/refresh_elos.py
 """
@@ -10,6 +16,7 @@ import json
 import re
 import pathlib
 import time
+import datetime
 import urllib.error
 import urllib.request
 
@@ -57,6 +64,32 @@ def steam_avatar(steam_id):
     return m.group(1) if m else None
 
 
+RECENT_DAYS = 182
+
+
+def one_v_one(d):
+    """[rating, max, games, games in the last 6 months, last game] of one account's RM 1v1."""
+    lb = next((l for l in d.get("leaderboards") or [] if l["leaderboardId"] == "rm_1v1"), {})
+    hist = next((r["ratings"] for r in d.get("ratings") or [] if r["leaderboardId"] == "rm_1v1"), [])
+    cut = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=RECENT_DAYS)).isoformat()
+    counted = max([h["games"] for h in hist if isinstance(h.get("games"), int) and h["games"] < 100000] or [0])
+    return [lb.get("rating"), lb.get("maxRating"), max(lb.get("games") or 0, counted),
+            sum(1 for h in hist if h.get("date", "") >= cut), (lb.get("lastMatchTime") or "")[:10] or None]
+
+
+def combine(accounts):
+    """One player's 1v1 numbers over all their accounts."""
+    rated = [a for a in accounts if a[0] is not None]
+    weight = (lambda a: a[3]) if any(a[3] for a in rated) else (lambda a: a[2])
+    total = sum(weight(a) for a in rated)
+    return {
+        "rm1v1All": round(sum(a[0] * weight(a) for a in rated) / total) if total else (rated[0][0] if rated else None),
+        "rm1v1AllGames": sum(a[2] for a in accounts),
+        "rm1v1Recent": sum(a[3] for a in accounts),
+        "rm1v1Last": max((a[4] for a in accounts if a[4]), default=None),
+    }
+
+
 def main():
     data = json.loads(PATH.read_text(encoding="utf-8"))
     changed = 0
@@ -73,18 +106,20 @@ def main():
             "rmTeamGames": lb.get("rm_team", {}).get("games"),
             "rm1v1Max": lb.get("rm_1v1", {}).get("maxRating"),
         }
-        # Highest 1v1 ever: also look at the player's other accounts (e.g. Tomo, Sale).
+        # 1v1 over all the player's accounts (e.g. Tomo, Sale): highest ever, games, recent games.
+        accounts = [one_v_one(d)]
         for other in p["profileIds"]:
             if other == p["mainProfileId"]:
                 continue
             time.sleep(0.7)
-            olb = {l["leaderboardId"]: l for l in fetch_profile(other).get("leaderboards") or []}
-            m = olb.get("rm_1v1", {}).get("maxRating")
-            if m and (new["rm1v1Max"] or 0) < m:
-                new["rm1v1Max"] = m
+            od = fetch_profile(other)
+            if "leaderboards" in od:
+                accounts.append(one_v_one(od))
+        new["rm1v1Max"] = max([a[1] for a in accounts if a[1]] or [None], key=lambda m: m or 0)
+        new.update(combine(accounts))
         # Keep the old value when a ladder is missing from the answer (e.g. a temporary API gap).
         for k, v in new.items():
-            if v is not None and p.get(k) != v:
+            if (v is not None or k == "rm1v1Last") and p.get(k) != v:
                 p[k] = v
                 changed += 1
         # Profile picture: Steam account of the main profile, else of another listed profile.

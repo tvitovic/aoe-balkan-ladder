@@ -1,10 +1,49 @@
 // Rating engine. Pure functions, no DOM: runs in the browser and in Node (for checks).
 
-// Uses the official elos frozen at the season start (p.start), not the daily-refreshed ones,
-// so the ladder's starting point never moves.
+// Komunjara Elo (the rating the Team Splitter uses): all Balkan games from cfg.ratingStart.
+export const komunjaraEloCfg = (cfg) => ({ ...cfg, seasonStart: cfg.ratingStart || cfg.seasonStart });
+
+// Komunjara Elo's starting point, from today's official 1v1 over all the player's accounts:
+// halfway between the current Elo and the highest ever, but at least `backOff` below the highest.
+// No 1v1 Elo: the team Elo, else 1000.
+export function anchorRating(p, ke) {
+  const now = p.rm1v1All ?? p.rm1v1;
+  let r;
+  if (now != null) {
+    const max = Math.max(p.rm1v1Max ?? now, now);
+    r = Math.min((now + max) / 2, max - ke.backOff);
+  } else r = p.rmTeam ?? 1000;
+  return r + (p.manualFactor || 0);
+}
+
+// How settled the official 1v1 Elo is, 0..1: grows from settledGames[0] to settledGames[1] ranked
+// 1v1 games (all accounts), times recent activity (settledRecent games in the last 6 months = full).
+export function settledShare(p, ke) {
+  const [lo, hi] = ke.settledGames;
+  const games = p.rm1v1AllGames ?? p.rm1v1Games ?? 0;
+  const byGames = Math.min(1, Math.max(0, (games - lo) / (hi - lo)));
+  return byGames * Math.min(1, (p.rm1v1Recent ?? 0) / ke.settledRecent);
+}
+
+// Share of a rating change that is kept. Changes that take a player further from their starting
+// point (anchor) shrink the further away they already are: 1 / (1 + w * (x / pullDistance)^2),
+// never below minShare. Climbing: the first freeClimb points are free and w is how settled the
+// official Elo is. Falling: w = 1 from the start.
+export function pullShare(change, before, anchor, settled, ke) {
+  const d = before - anchor;
+  if (!change || Math.sign(change) !== Math.sign(d)) return 1;
+  const up = change > 0;
+  const x = Math.abs(d) - (up ? ke.freeClimb : 0);
+  if (x <= 0) return 1;
+  const w = up ? settled : 1;
+  return Math.max(ke.minShare, 1 / (1 + w * (x / ke.pullDistance) ** 2));
+}
+
+// Season ranking (cfg.flatStart): everyone starts from the same rating. Komunjara Elo
+// (cfg.komunjaraElo): see anchorRating. Otherwise the official elos frozen in p.start.
 export function startRating(p, cfg) {
-  // Komunjara Elo: everyone starts from the same rating.
   if (cfg.flatStart != null) return cfg.flatStart;
+  if (cfg.komunjaraElo) return anchorRating(p, cfg.komunjaraElo);
   const e = p.start || p;
   const parts = [];
   const ladders = [
@@ -48,10 +87,11 @@ export function computeLadder(players, games, cfg) {
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
 
+  const ke = cfg.flatStart == null ? cfg.komunjaraElo : null;
   const state = new Map(players.map((p) => {
     const start = startRating(p, cfg);
     return [p.nickname, {
-      nickname: p.nickname, player: p, start, rating: start, peak: start,
+      nickname: p.nickname, player: p, start, rating: start, peak: start, settled: ke ? settledShare(p, ke) : null,
       wins: 0, losses: 0, streak: 0, bestStreak: 0, form: [], lastChange: null, lastPlayed: null,
       history: [{ t: cfg.seasonStart, r: start }],
     }];
@@ -75,7 +115,11 @@ export function computeLadder(players, games, cfg) {
         const before = ratingOf(p);
         const effective = avg[i] + cfg.strengthSplit * (before - avg[i]);
         const expected = 1 / (1 + 10 ** ((opp - effective) / 400));
-        const change = cfg.k * ((won ? 1 : 0) - expected);
+        let change = cfg.k * ((won ? 1 : 0) - expected);
+        if (ke && nickOf(p)) {
+          const s = state.get(nickOf(p));
+          change *= pullShare(change, before, s.start, s.settled, ke);
+        }
         detail.rows.push({ team: i, nickname: nickOf(p) || null, name: p.name, civ: p.civ, civKey: p.civKey, won, before, change, expected });
       }
     });

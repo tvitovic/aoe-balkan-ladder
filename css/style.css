@@ -627,3 +627,12 @@ a.h-when:hover { color: var(--blood); text-decoration: underline; }
   .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pstats .stat { min-width: 0; }
 }
+
+/* Komunjara Elo "How it works": small link, picture in a modal */
+.how-link { color: var(--ink-soft); font-size: .92em; text-decoration: underline dotted; text-underline-offset: 3px; }
+.how-link:hover { color: var(--blood); }
+.how-dialog { padding: 0; border: 0; background: transparent; width: min(760px, 94vw); max-height: 92vh; overflow: auto; }
+.how-dialog::backdrop { background: rgba(20, 12, 4, .72); }
+.how-dialog img { display: block; width: 100%; height: auto; }
+.how-close { position: sticky; top: 8px; float: right; margin: 8px 8px -44px 0; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--gold); background: var(--blood); color: var(--gold-hi); font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; }

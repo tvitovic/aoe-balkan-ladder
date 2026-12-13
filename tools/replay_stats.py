@@ -459,6 +459,8 @@ def main():
     for g in sorted(games, key=lambda g: g["started"], reverse=True):
         if len(g["teams"]) != 2 or any(len(t) != size for t in g["teams"]):
             continue
+        if g["started"] < CONFIG["seasonStart"]:
+            continue  # games.json goes back to January for Komunjara Elo; stats are for the season
         key = str(g["id"])
         path = OUT_DIR / f"{key}.json"
         if path.exists() and key in index["games"]:

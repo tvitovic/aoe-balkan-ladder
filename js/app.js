@@ -1,9 +1,9 @@
-import { computeLadder } from './ladder.js?v=20261212214115';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261212214115';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261212214115';
-import { expectedWin } from './split.js?v=20261212214115';
-import { renderProfile } from './profile.js?v=20261212214115';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261212214115';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261213183252';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261213183252';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261213183252';
+import { expectedWin } from './split.js?v=20261213183252';
+import { renderProfile } from './profile.js?v=20261213183252';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261213183252';
 
 const API = 'https://data.aoe2companion.com/api/matches';
 const MAX_LIVE_PAGES = 8;
@@ -66,7 +66,7 @@ async function fetchLive() {
     const d = await getJSON(url);
     const ms = d.matches || [];
     for (const m of ms) {
-      if (m.started < cfg.seasonStart || !(m.name || '').toLowerCase().includes(cfg.lobbyMatch)) continue;
+      if (m.started < cfg.ratingStart || !(m.name || '').toLowerCase().includes(cfg.lobbyMatch)) continue;
       const before = games.get(m.matchId);
       const g = slim(m);
       if (!before || JSON.stringify(before) !== JSON.stringify(g)) { games.set(m.matchId, g); added++; }
@@ -86,11 +86,11 @@ function setLive(state, text) {
 
 function render() {
   const all = [...games.values()];
-  const real = computeLadder(players, all, cfg);
+  const real = computeLadder(players, all, komunjaraEloCfg(cfg));
   const { table, counted } = computeLadder(players, all, komCfg());
   ladder = { table: real.table, players };
   home = { table, counted };
-  lastCounted = real.counted;   // replay stats, awards and player types use the whole season
+  lastCounted = real.counted.filter((g) => g.started >= cfg.seasonStart);   // replay stats, awards and player types: from cfg.seasonStart
 
   // Rank movement: compare with the ladder before the most recent session (games within 12 h of the last one).
   const last = counted.at(-1);
@@ -294,12 +294,21 @@ function renderCrew(table) {
   }).join('');
 }
 
+// "How it works" for Komunjara Elo: the explainer picture in a modal (the link still opens it without JS).
+{
+  const dlg = document.getElementById('how-dialog');
+  document.getElementById('how-open')?.addEventListener('click', (e) => { if (dlg?.showModal) { e.preventDefault(); dlg.showModal(); } });
+  document.getElementById('how-close')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });   // click outside the picture
+  if (location.hash === '#how' && dlg?.showModal) dlg.showModal();   // shareable link straight to the explanation
+}
+
 const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 function renderSeasonLine() {
   const k = cfg.komunjara;
   $('#season-title').textContent = k.seasonName;
   $('#season-line').textContent = `${longDate(k.seasonStart)} – ${k.seasonEnd ? longDate(k.seasonEnd) : 'ongoing'} · everyone started at ${k.startRating} · ${players.length} players`;
-  $('#real-line').textContent = `Used by the Team Splitter · starts from each player's official 1v1 Elo on ${longDate(cfg.seasonStart)}`;
+  $('#real-line').textContent = `Used by the Team Splitter · every Balkan 4v4 since ${longDate(cfg.ratingStart)} · starts from the official 1v1 Elo`;
 }
 
 const realOf = (nick) => {
@@ -422,7 +431,7 @@ function route() {
   if (openProfile || openGame) {
     openProfile = null; openGame = null;
     document.title = 'AoE Balkan Ladder · AoE II Community Rankings';
-    showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real' })[location.hash] || 'ranking');
+    showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real', '#how': 'real' })[location.hash] || 'ranking');
   }
 }
 
@@ -594,7 +603,7 @@ async function main() {
   if (location.hash.startsWith('#split')) showTab('splitter');
   if (location.hash === '#official') showTab('official');
   if (location.hash === '#crew') showTab('crew');
-  if (location.hash === '#real') showTab('real');
+  if (location.hash === '#real' || location.hash === '#how') showTab('real');
   render();
   initSplitter(() => ladder);
   route();

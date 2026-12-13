@@ -4,7 +4,7 @@
 // - Button "Podijeli timove": adds the best two team splits (Komunjara Elo) to the same message.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 
-import { computeLadder, skipReason } from '../../js/ladder.js';
+import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
 import { openLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds } from './render.js';
@@ -42,7 +42,7 @@ async function ratings(env, force = false) {
   const cached = await env.STATE.get('ratings', 'json');
   if (cached && !force && Date.now() - cached.at < RATINGS_MAX_AGE) return cached;
   const { cfg, players, games } = await siteData(env.SITE);
-  const real = computeLadder(players, games, cfg).table;
+  const real = computeLadder(players, games, komunjaraEloCfg(cfg)).table;
   const kom = computeLadder(players, games, komCfg(cfg)).table;
   const out = {
     at: Date.now(), lobbyMatch: cfg.lobbyMatch,

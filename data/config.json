@@ -1,5 +1,6 @@
 {
   "seasonStart": "2026-09-01T00:00:00.000Z",
+  "ratingStart": "2026-01-01T00:00:00.000Z",
   "lobbyMatch": "balkan",
   "minListedShare": 0.75,
   "teamSize": 4,
@@ -19,5 +20,16 @@
     "seasonStart": "2026-10-25T11:00:00.000Z",
     "seasonEnd": null,
     "startRating": 1000
+  },
+  "komunjaraElo": {
+    "pullDistance": 150,
+    "freeClimb": 150,
+    "minShare": 0.5,
+    "backOff": 50,
+    "settledGames": [
+      100,
+      300
+    ],
+    "settledRecent": 20
   }
 }
