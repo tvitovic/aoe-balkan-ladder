@@ -193,8 +193,8 @@
    "country": "hr",
    "rm1v1": 1605,
    "rm1v1Games": 695,
-   "rmTeam": 1619,
-   "rmTeamGames": 2051,
+   "rmTeam": 1599,
+   "rmTeamGames": 2052,
    "manualFactor": null,
    "start": {
     "rm1v1": 1605,
@@ -219,8 +219,8 @@
    "country": "si",
    "rm1v1": 1234,
    "rm1v1Games": 470,
-   "rmTeam": 1508,
-   "rmTeamGames": 1224,
+   "rmTeam": 1492,
+   "rmTeamGames": 1225,
    "manualFactor": null,
    "start": {
     "rm1v1": 1234,
@@ -321,7 +321,7 @@
    "rm1v1": 1100,
    "rm1v1Games": 253,
    "rmTeam": 1150,
-   "rmTeamGames": 615,
+   "rmTeamGames": 617,
    "manualFactor": null,
    "start": {
     "rm1v1": 1100,
@@ -385,7 +385,7 @@
    "rm1v1Max": 1280,
    "rm1v1All": 1280,
    "rm1v1AllGames": 231,
-   "rm1v1Recent": 101,
+   "rm1v1Recent": 99,
    "rm1v1Last": "2026-12-07"
   },
   {
@@ -463,7 +463,7 @@
    "rm1v1Max": 1689,
    "rm1v1All": 1646,
    "rm1v1AllGames": 3932,
-   "rm1v1Recent": 694,
+   "rm1v1Recent": 693,
    "rm1v1Last": "2026-12-10"
   },
   {
@@ -474,8 +474,8 @@
    "mainProfileId": 10017475,
    "inGameName": "Hajduk",
    "country": "ca",
-   "rm1v1": 1497,
-   "rm1v1Games": 1528,
+   "rm1v1": 1482,
+   "rm1v1Games": 1529,
    "rmTeam": 1402,
    "rmTeamGames": 2529,
    "manualFactor": null,
@@ -487,9 +487,9 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg",
    "rm1v1Max": 1600,
-   "rm1v1All": 1497,
-   "rm1v1AllGames": 1528,
-   "rm1v1Recent": 323,
+   "rm1v1All": 1482,
+   "rm1v1AllGames": 1529,
+   "rm1v1Recent": 324,
    "rm1v1Last": "2026-12-13"
   },
   {
@@ -566,7 +566,7 @@
    "rm1v1Max": 1755,
    "rm1v1All": 1708,
    "rm1v1AllGames": 91,
-   "rm1v1Recent": 41,
+   "rm1v1Recent": 38,
    "rm1v1Last": "2026-06-26"
   },
   {
@@ -592,7 +592,7 @@
    "rm1v1Max": 1824,
    "rm1v1All": 1824,
    "rm1v1AllGames": 840,
-   "rm1v1Recent": 4,
+   "rm1v1Recent": 0,
    "rm1v1Last": "2026-06-14"
   },
   {
@@ -773,9 +773,9 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/96aff9cfc0732452ca4cb0cc47be4e24c824d51e_medium.jpg",
    "rm1v1Max": 2043,
-   "rm1v1All": 1964,
+   "rm1v1All": 1963,
    "rm1v1AllGames": 1758,
-   "rm1v1Recent": 177,
+   "rm1v1Recent": 174,
    "rm1v1Last": "2026-12-12"
   },
   {
@@ -892,8 +892,8 @@
    "country": null,
    "rm1v1": 1726,
    "rm1v1Games": 2668,
-   "rmTeam": 1617,
-   "rmTeamGames": 1574,
+   "rmTeam": 1598,
+   "rmTeamGames": 1575,
    "manualFactor": null,
    "start": {
     "rm1v1": 1690,
