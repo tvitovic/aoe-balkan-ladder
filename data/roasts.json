@@ -69,6 +69,11 @@
    "k": "lateCastle:3",
    "k2": null,
    "who": "Pudjo"
+  },
+  {
+   "k": "bigArmyLost:4",
+   "k2": "pacifist:3",
+   "who": "Ceki"
   }
  ],
  "games": {
@@ -169,6 +174,13 @@
    "k": "lateCastle:3",
    "k2": null,
    "who": "Pudjo"
+  },
+  "527848601": {
+   "text": "**Dino** je napravio 558 vojnika i izgubio. **Ceki**, gdje si bio?",
+   "extra": "**Acke** je prvog vojnika napravio u 30:28. Protivnici su imali 30 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "bigArmyLost:4",
+   "k2": "pacifist:3",
+   "who": "Ceki"
   }
  }
 }
