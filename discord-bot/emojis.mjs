@@ -52,7 +52,11 @@ const api = async (method, path, body) => {
   const r = await fetch(`https://discord.com/api/v10${path}`, {
     method, headers: { Authorization: `Bot ${DISCORD_TOKEN}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body),
   });
-  if (r.status === 429) { await new Promise((ok) => setTimeout(ok, 1000 * ((await r.json()).retry_after || 2))); return api(method, path, body); }
+  if (r.status === 429) {
+    const wait = 1000 * ((await r.json()).retry_after || 2);
+    await new Promise((ok) => setTimeout(ok, wait));
+    return api(method, path, body);
+  }
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
   return r.json();
 };
