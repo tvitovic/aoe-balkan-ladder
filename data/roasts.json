@@ -1,0 +1,150 @@
+{
+ "recent": [
+  {
+   "k": "deadHeat:3",
+   "k2": "pacifist:0",
+   "who": "Tomo"
+  },
+  {
+   "k": "bigArmyLost:3",
+   "k2": "wololo:0",
+   "who": "Zupa"
+  },
+  {
+   "k": "noImp:4",
+   "k2": "deletes:1",
+   "who": "Tomo"
+  },
+  {
+   "k": "noEco:0",
+   "k2": "noSling:1",
+   "who": "Tomo"
+  },
+  {
+   "k": "noLoom:1",
+   "k2": null,
+   "who": "Kreten"
+  },
+  {
+   "k": "lowApm:2",
+   "k2": "pacifist:4",
+   "who": "Valanar"
+  },
+  {
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Tomo"
+  },
+  {
+   "k": "tooAggressive:3",
+   "k2": "santaLost:2",
+   "who": "Ceepki"
+  },
+  {
+   "k": "bigArmyLost:1",
+   "k2": "noSling:0",
+   "who": "Hajduk"
+  },
+  {
+   "k": "deadHeat:1",
+   "k2": "pacifist:1",
+   "who": "Acke"
+  },
+  {
+   "k": "lowApm:1",
+   "k2": "deletes:2",
+   "who": "Acke"
+  },
+  {
+   "k": "noImp:3",
+   "k2": "upset:3",
+   "who": "Valanar"
+  }
+ ],
+ "games": {
+  "527123444": {
+   "text": "Vojske izjednačene (2.801 : 2.882). Odlučili su upgradeovi, kontra jedinice i to što **Tomo** nije gledao minimapu.",
+   "extra": "**eXvision** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "deadHeat:3",
+   "k2": "pacifist:0",
+   "who": "Tomo"
+  },
+  "527137241": {
+   "text": "**Jimmy** je vodio rat sa 421 vojnika, a **Zupa** je vodio ekonomiju sa 18. Rat je izgubljen ekonomski.",
+   "extra": "**Zupa** je napravio 41 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "bigArmyLost:3",
+   "k2": "wololo:0",
+   "who": "Zupa"
+  },
+  "527348630": {
+   "text": "**Tomo**: 51 minut igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": "15 obrisanih villagera. **Datalore** je najveći neprijatelj vlastite ekonomije.",
+   "k": "noImp:4",
+   "k2": "deletes:1",
+   "who": "Tomo"
+  },
+  "527363207": {
+   "text": "**Tomo** ni za 51 minut nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "noEco:0",
+   "k2": "noSling:1",
+   "who": "Tomo"
+  },
+  "527374381": {
+   "text": "Loom: nikad. **Kreten** je vjerovao da će mu se villageri sami odbraniti od Scouta.",
+   "extra": null,
+   "k": "noLoom:1",
+   "k2": null,
+   "who": "Kreten"
+  },
+  "527382240": {
+   "text": "**Valanar** je igrao sa 23 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": "**Zlatni židov** je do 32. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "lowApm:2",
+   "k2": "pacifist:4",
+   "who": "Valanar"
+  },
+  "527390605": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 50 : 58 u vojsci, i prst pokazuje na **Tomo**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Tomo"
+  },
+  "527395685": {
+   "text": "**Ceepki** je igrao kao da mu neko plaća po napadu. 193 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": "**Ceepki** je slao 9.700 resursa kao gastarbajter paket iz Njemačke. **g0ldenJew** je sve potrošio na glupe stvari.",
+   "k": "tooAggressive:3",
+   "k2": "santaLost:2",
+   "who": "Ceepki"
+  },
+  "527613342": {
+   "text": "**Valanar** je sam napravio 482 vojnika. **Hajduk** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "Pobjednici su jedni drugima slingovali 18.136 resursa. Poraženi nijedan. Timski duh u brojkama.",
+   "k": "bigArmyLost:1",
+   "k2": "noSling:0",
+   "who": "Hajduk"
+  },
+  "527626994": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": "**Pudjo** do 28. minute nije imao ni jednog vojnika. **Hajduk**, imao si 28 minuta da ga kazniš. Šta se desilo?",
+   "k": "deadHeat:1",
+   "k2": "pacifist:1",
+   "who": "Acke"
+  },
+  "527638393": {
+   "text": "21 akcija u minuti. **Acke** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Brinouc** je sam obrisao 19 villagera.",
+   "k": "lowApm:1",
+   "k2": "deletes:2",
+   "who": "Acke"
+  },
+  "527650664": {
+   "text": "**Valanar** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": "72% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
+   "k": "noImp:3",
+   "k2": "upset:3",
+   "who": "Valanar"
+  }
+ }
+}
