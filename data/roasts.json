@@ -74,6 +74,11 @@
    "k": "bigArmyLost:4",
    "k2": "pacifist:3",
    "who": "Ceki"
+  },
+  {
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -181,6 +186,13 @@
    "k": "bigArmyLost:4",
    "k2": "pacifist:3",
    "who": "Ceki"
+  },
+  "527855773": {
+   "text": "Nema velike filozofije: 425 vojnika protiv 327. Najmanje vojske kod poraženih: **Tomo**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Tomo"
   }
  }
 }
