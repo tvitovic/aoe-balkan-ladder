@@ -137,7 +137,8 @@ const pad = (s, n, right = false) => { s = String(s); s = s.length > n ? s.slice
 import { analyze } from './analyze.js';
 
 // Replay stats and match analysis: extra embeds added to the result message.
-export function statsEmbeds(rep, nickOf, map, roastLine = null) {
+// cardUrl: the match card image (data/cards/<id>.webp); it replaces the text table and the awards.
+export function statsEmbeds(rep, nickOf, map, roastLine = null, cardUrl = null) {
   const P = rep.players.map((p) => ({ ...p, nick: nickOf(p.id) || p.name }));
   const top = (p) => Object.entries(p.units || {}).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0];
   const row = (p) => {
@@ -172,7 +173,12 @@ export function statsEmbeds(rep, nickOf, map, roastLine = null) {
     award('🏰 Najviše castlova', 'castles', n),
   ].filter(Boolean);
 
-  const embeds = [{
+  const embeds = [cardUrl ? {
+      title: '📊 Statistika meča',
+      color: 0x8a1c1c,
+      ...(roastLine ? { description: `😏 ${roastLine}` } : {}),
+      image: { url: cardUrl },
+  } : {
       title: '📊 Statistika meča',
       color: 0x8a1c1c,
       description: `${roastLine ? `😏 ${roastLine}\n\n` : ''}\`\`\`\n${lines.join('\n')}\n\`\`\`\n* pobjednici · vremena su vrijeme u igri`,

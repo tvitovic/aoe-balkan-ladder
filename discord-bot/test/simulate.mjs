@@ -1,5 +1,6 @@
 // Local run without Discord or Cloudflare: fake KV, Discord calls are recorded instead of sent.
 // Uses the real lobby feed and the live site data. Prints the messages the bot would post.
+import { existsSync } from 'node:fs';
 import worker, { tick, ratings, applyMatch, save } from '../src/index.js';
 
 const kv = new Map();
@@ -14,6 +15,8 @@ globalThis.fetch = async (url, opts = {}) => {
     sent.push({ method: opts.method, path: String(url).replace('https://discord.com/api/v10', ''), body: opts.body && JSON.parse(opts.body) });
     return new Response(JSON.stringify({ id: `msg${sent.length}` }), { status: 200 });
   }
+  // Match cards: CARD=1 pretends the site already has the card for every game.
+  if (String(url).includes('/data/cards/') && process.env.CARD) return new Response(null, { status: String(url).endsWith('.webp') ? 200 : 404 });
   return realFetch(url, opts);
 };
 
@@ -35,6 +38,7 @@ const show = (title, msg) => {
   for (const e of msg.embeds || []) {
     console.log(`# ${e.title}\n${e.description || ''}`);
     for (const f of e.fields || []) console.log(`-- ${f.name}\n${f.value}`);
+    if (e.image) console.log(`[image] ${e.image.url}`);
     console.log(`(${e.footer?.text || ''})`);
   }
   for (const row of msg.components || []) console.log('[buttons]', row.components.map((c) => c.label + (c.url ? ` → ${c.url}` : ` (${c.custom_id})`)).join(' | '));
@@ -73,3 +77,13 @@ await STATE.put('active', JSON.stringify([g.id]));
 await tick(env);
 show('same message with stats', sent.at(-1).body);
 console.log(sent.at(-1).method, sent.at(-1).path, '· following after stats:', kv.get('active'));
+
+// 6. /lobby with the id of a finished game: its result is posted, the next tick adds stats and the card
+kv.clear(); sent.length = 0;
+const done = games.filter((x) => x.finished && x.teams.flat().some((p) => p.won) && existsSync(new URL(`../../data/replays/${x.id}.json`, import.meta.url))).at(-1);
+await interact({ type: 2, data: { name: 'lobby', options: [{ name: 'id', value: String(done.id) }] }, guild_id: 'g', channel_id: 'c1', token: 't' });
+await new Promise((ok) => setTimeout(ok, 8000)); // the command runs in the background (waitUntil)
+show(`/lobby id:${done.id} (finished game)`, sent.filter((x) => x.path.startsWith('/channels/')).at(-1).body);
+console.log('reply:', sent.filter((x) => x.path.startsWith('/webhooks/')).at(-1)?.body?.content);
+await tick(env);
+show('after the next tick', sent.at(-1).body);

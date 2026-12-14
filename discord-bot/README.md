@@ -42,4 +42,8 @@ The Worker imports `../js/ladder.js` and `../js/split.js`, so ratings and splits
 Player names link to `<PROFILE_URL>#player=<nickname>` (`wrangler.toml`; the ladder page on aoebalkan.com),
 guests to their aoe2companion page.
 
+Match card: the data refresh (GitHub Action) makes `data/cards/<id>.webp` for new games with replay stats
+(`tools/match_cards.py`: `tools/match_card.mjs` HTML → headless Chrome → WebP; cards older than 60 days are
+removed). The stats message shows that image instead of the text table, after waiting up to 90 minutes for it.
+
 Logs: `npx wrangler tail`.

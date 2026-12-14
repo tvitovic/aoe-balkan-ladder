@@ -14,6 +14,7 @@ const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 3
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
 const GAME_MAX = 5 * 3600e3;         // stop following a game after this long
 const STATE_TTL = 3 * 24 * 3600;     // seconds a lobby's state is kept (also stops re-posting it)
+const CARD_WAIT = 90 * 60e3;       // replay stats are in but the match card is not: wait this long for it, then post without
 const STATS_MAX = 24 * 3600e3;       // wait this long after the game for the site to parse its replay (aoe.ms can take an hour or more)
 
 // ---------- Discord REST ----------
@@ -113,18 +114,38 @@ async function applyMatch(env, R, st, m) {
   return false;
 }
 
+// Match card image on the site (WebP from the data refresh; PNG when made without Pillow), or null.
+async function cardFor(env, id) {
+  for (const ext of ['webp', 'png']) {
+    const url = `${env.SITE}/data/cards/${id}.${ext}`;
+    const r = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } }).catch(() => null);
+    if (r?.ok) return url;
+  }
+  return null;
+}
+
 // Replay stats and analysis added to the same result message, once the site has parsed the replay (every ~30 min). True when done.
 async function postStats(env, R, st) {
   const r = await fetch(`${env.SITE}/data/replays/${st.id}.json?t=${Date.now()}`, { headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } });
   if (!r.ok) return false;
   const rep = await r.json();
   if (!rep.players?.length) return false;
-  // "Ko je kriv" line; the last lines used are kept so the same joke does not come again soon.
-  const recent = (await env.STATE.get('roastRecent', 'json')) || [];
-  const wonOf = (id) => (st.teams || []).flat().find((p) => p.profileId === id)?.won ?? null;
-  const line = roast(rep, { nickOf: (id) => R.byProfile[id], wonOf, winProb: st.winProb, recent });
-  if (line) await env.STATE.put('roastRecent', JSON.stringify([...recent, { k: line.k, k2: line.k2, who: line.who }].slice(-RECENT_MAX)));
-  st.extra = statsEmbeds(rep, (id) => R.byProfile[id], st.map, line ? `${line.text}${line.extra ? `\n*Usput:* ${line.extra}` : ''}` : null);
+  // The match card is made in the same data refresh as the replay stats; wait a little for it, then go without.
+  const cardUrl = await cardFor(env, st.id);
+  if (!cardUrl) {
+    if (!st.statsSeen) { st.statsSeen = Date.now(); await save(env, st); } // one KV write, not one per minute
+    if (Date.now() - st.statsSeen < CARD_WAIT) return false;
+  }
+  // "Ko je kriv" line: on the card when there is one (made with the card, data/roasts.json); without a card
+  // the bot makes it here, keeping the last lines used so the same joke does not come again soon.
+  let line = null;
+  if (!cardUrl) {
+    const recent = (await env.STATE.get('roastRecent', 'json')) || [];
+    const wonOf = (id) => (st.teams || []).flat().find((p) => p.profileId === id)?.won ?? null;
+    line = roast(rep, { nickOf: (id) => R.byProfile[id], wonOf, winProb: st.winProb, recent });
+    if (line) await env.STATE.put('roastRecent', JSON.stringify([...recent, { k: line.k, k2: line.k2, who: line.who }].slice(-RECENT_MAX)));
+  }
+  st.extra = statsEmbeds(rep, (id) => R.byProfile[id], st.map, line ? `${line.text}${line.extra ? `\n*Usput:* ${line.extra}` : ''}` : null, cardUrl);
   st.statsPending = false;
   await edit(env, st);
   return true;
@@ -214,6 +235,12 @@ async function verified(request, publicKey) {
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } });
 const ephemeral = (content) => json({ type: 4, data: { content, flags: 64 } });
 
+// A game from the site's games.json in the shape of an aoe2companion match.
+const matchFromSite = (g) => ({
+  matchId: g.id, name: g.name, mapName: g.map, started: g.started, finished: g.finished,
+  teams: g.teams.map((t) => ({ players: t.map((p) => ({ profileId: p.id, name: p.name, civName: p.civ, civ: p.civKey, won: p.won, colorHex: p.color })) })),
+});
+
 async function lobbyCommand(env, it) {
   const reply = (content) => discord(env, 'PATCH', `/webhooks/${env.DISCORD_APP_ID}/${it.token}/messages/@original`, { content });
   try {
@@ -233,7 +260,16 @@ async function lobbyCommand(env, it) {
     } else if (wanted) {
       // Not open any more: maybe the game is already running.
       const m = await ongoingMatch(wanted).catch(() => null);
-      if (!m) return reply(`Ne nalazim otvoren lobi ni meč u toku s ID-jem ${wanted}.`);
+      if (!m) {
+        // A finished game from the site: post its result (and the stats and match card once they are there).
+        const g = (await siteData(env.SITE)).games.find((x) => x.id === wanted);
+        if (!g?.finished) return reply(`Ne nalazim otvoren lobi, meč u toku ni završen meč s ID-jem ${wanted}.`);
+        st = { id: wanted, name: g.name, map: g.map, total: 8, phase: 'starting', players: [], channelId: it.channel_id, created: new Date().toISOString() };
+        await post(env, st);
+        await applyMatch(env, R, st, matchFromSite(g));
+        await setActive(env, [...(await getActive(env)), st.id]);
+        return reply(`Objavio sam završen meč **${st.name || st.id}** ↓ Statistika i kartica dolaze za minut, ako ih sajt već ima.`);
+      }
       st = { id: wanted, name: m.name, map: m.mapName, total: 8, phase: 'starting', players: [], channelId: it.channel_id, created: new Date().toISOString() };
     } else {
       return reply('Trenutno nema otvorenog balkan lobija s našim igračima.');

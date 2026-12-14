@@ -49,6 +49,25 @@ jobs:
           pip install --quiet mgz
           python tools/replay_stats.py
 
+      - name: Match cards for the Discord bot
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
+        continue-on-error: true   # a card is extra; the data must still be committed
+        run: |
+          if python - <<'PY'
+          import json, sys, datetime, pathlib
+          now = datetime.datetime.now(datetime.timezone.utc)
+          games = json.load(open('data/games.json', encoding='utf-8'))['games']
+          new = [g for g in games if (now - datetime.datetime.fromisoformat(g['started'].replace('Z', '+00:00'))).days < 3
+                 and pathlib.Path(f"data/replays/{g['id']}.json").exists()
+                 and not any(pathlib.Path(f"data/cards/{g['id']}.{e}").exists() for e in ('webp', 'png'))]
+          sys.exit(0 if new else 1)
+          PY
+          then
+            sudo apt-get install -y -qq fonts-noto-color-emoji > /dev/null
+            pip install --quiet pillow
+          fi
+          python tools/match_cards.py
+
       - name: Commit if changed
         run: |
           # games.json always gets a new build time: undo it when the games themselves are the same.
@@ -69,6 +88,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/games.json data/players.json data/replays.json data/replays
-          git commit -m "Refresh data (games / official elos / replay stats)"
+          [ -d data/cards ] && git add -A data/cards
+          [ -f data/roasts.json ] && git add data/roasts.json
+          git commit -m "Refresh data (games / official elos / replay stats / match cards)"
           git pull --rebase
           git push
