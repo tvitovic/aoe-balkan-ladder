@@ -61,7 +61,7 @@ const linkRow = (site, id, phase, stats = false) => ({
   components: [
     ...(phase === 'lobby' ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
     phase === 'done' && stats
-      ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}/#game=${id}` }
+      ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}#game=${id}` }
       : { type: 2, style: 5, label: 'Tablica', url: site },
   ],
 });

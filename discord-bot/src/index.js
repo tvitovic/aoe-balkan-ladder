@@ -61,8 +61,8 @@ const withNick = (R, list) => list.map((p) => ({ profileId: p.profileId ?? p.id,
 const sig = (list) => list.map((p) => p.profileId).join(',');
 
 // ---------- Message per lobby ----------
-// Player names link to their profile on PROFILE_URL (the ladder page on aoebalkan.com), else on the ladder site.
-const view = (env, st) => render(st, env.SITE, env.PROFILE_URL || env.SITE);
+// Links in the message go to LADDER_URL (the ladder page on aoebalkan.com), else to the ladder site.
+const view = (env, st) => { const page = env.LADDER_URL || env.SITE; return render(st, page, page); };
 async function post(env, st) {
   const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...view(env, st), ...noPings });
   st.messageId = msg.id;

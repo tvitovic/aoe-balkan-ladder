@@ -39,8 +39,8 @@ The Worker imports `../js/ladder.js` and `../js/split.js`, so ratings and splits
 7. Register the command:
    `$env:DISCORD_TOKEN="..."; $env:DISCORD_APP_ID="..."; $env:DISCORD_GUILD_ID="..."; node register.mjs`
 
-Player names link to `<PROFILE_URL>#player=<nickname>` (`wrangler.toml`; the ladder page on aoebalkan.com),
-guests to their aoe2companion page.
+Links go to `LADDER_URL` (`wrangler.toml`, the ladder page on aoebalkan.com): player names to
+`#player=<nickname>` (guests to their aoe2companion page), the buttons to the ladder and to `#game=<id>`.
 
 Match card: the data refresh (GitHub Action) makes `data/cards/<id>.webp` for new games with replay stats
 (`tools/match_cards.py`: `tools/match_card.mjs` HTML → headless Chrome → WebP; cards older than 60 days are
