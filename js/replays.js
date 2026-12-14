@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261213223023';
-import { asset } from './page.js?v=20261213223023';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261214161512';
+import { asset } from './page.js?v=20261214161512';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 const COLORS = ['#2f6fd6', '#d2322d', '#2e9a3c', '#d9a514', '#1aa7b8', '#8e44ad', '#7a7a7a', '#e2721b'];
@@ -85,7 +85,7 @@ export const TYPES = [
   { key: 'tycoon', icon: '💼', title: t('The Tycoon'), line: t('Trade carts on the road, market on speed dial.'),
     parts: [['tradeUnits', 1, t('trade units / game'), n0], ['market', 1, t('market trades / game'), n0], ['firstTrade', -1, t('first trade unit'), mmss]] },
   { key: 'support', icon: '🤝', title: t('The Caretaker'), line: t('Feeds the team, flares the danger, never asks for thanks.'),
-    parts: [['tribute', 1, t('resources sent / game'), n0], ['flares', 1, t('flares / game'), n1]] },
+    parts: [['tribute', 1, t('sling / game'), n0], ['flares', 1, t('flares / game'), n1]] },
   { key: 'siege', icon: '🔨', title: t('Siege Breaker'), line: t('If it has walls, it will have rams under it.'),
     parts: [['rams', 1, t('rams / game'), n1], ['castles', 1, t('castles / game'), n1], ['forward', 1, t('buildings near enemy bases / game'), n1]] },
   { key: 'nerd', icon: '🧪', title: t('Tech Nerd'), line: t('Unique techs, Hand Cart, university and monastery: researches it all.'),
@@ -168,7 +168,7 @@ const AWARDS = [
   { icon: '💀', title: t('Villager Sacrifice'), note: t('most own villagers deleted per game'), val: (s) => s.deletedVillagers || null, fmt: (v) => t('{v} per game', { v: num(v, 1) }), high: true },
   { icon: '🕊️', title: t('Pacifist'), note: t('latest first military unit on average'), val: (s) => s.firstMilitary, fmt: (v) => t('first unit at {t}', { t: mmss(v) }), high: true },
   { icon: '🏰', title: t('Castle Addict'), note: t('most castles placed per game'), val: (s) => s.castles, fmt: (v) => t('{v} castles/game', { v: num(v, 1) }), high: true },
-  { icon: '🎅', title: t('Santa Claus'), note: t('most resources sent to teammates per game'), val: (s) => s.tribute, fmt: (v) => t('{v} res/game', { v: int(v) }), high: true },
+  { icon: '🎅', title: t('Santa Claus'), note: t('most sling to teammates per game'), val: (s) => s.tribute, fmt: (v) => t('{v} sling/game', { v: int(v) }), high: true },
   { icon: '🖱️', title: t('Fastest Fingers'), note: t('highest actions per minute'), val: (s) => s.apm, fmt: (v) => `${Math.round(v)} APM`, high: true },
   { icon: '⏳', title: t('Feudal? Later.'), note: t('latest Feudal Age click on average'), val: (s) => s.feudal, fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
   { icon: '💬', title: t('Chatter'), note: t('most chat messages per game (not taunts, numbers or plain gg)'), val: (s) => s.chat || null, fmt: (v) => t('{v} messages/game', { v: num(v, 1) }), high: true },
@@ -266,7 +266,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${result(i)}</td></tr>${rowsFor(tm)}</tbody>`).join('')}
     </table></div>`;
   const tableAct = `<h3 class="section-title">${t('Attacks, teamwork &amp; market')}</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Tribute sent', 'Resources sent to teammates')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Sling', 'Resources sent to teammates (sling)')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${result(i)}</td></tr>${rowsAct(tm)}</tbody>`).join('')}
     </table></div>`;
 
@@ -291,7 +291,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
     award('🏰', 'First Castle', best((p) => p.firstCastle, false), t('placed at {t}|castle', { t: mmss(best((p) => p.firstCastle, false)?.firstCastle) })),
     award('🛡️', 'Biggest Army', best((p) => p.military), tn(best((p) => p.military)?.military, '{n} military units')),
     award('🎯', 'One Unit Is Enough', spam, `${tops(spam)[1]} ${esc(tops(spam)[0])}`),
-    award('🎅', 'Santa Claus', best((p) => p.tributeSent || null), t('sent {n} resources', { n: (() => { const v = best((p) => p.tributeSent || null)?.tributeSent; return v == null ? v : int(v); })() })),
+    award('🎅', 'Santa Claus', best((p) => p.tributeSent || null), t('sling of {n}', { n: (() => { const v = best((p) => p.tributeSent || null)?.tributeSent; return v == null ? v : int(v); })() })),
     award('📣', 'Flare Spammer', best((p) => p.flares || null), tn(best((p) => p.flares || null)?.flares, '{n} flares')),
     award('💰', 'Market Tycoon', best((p) => (p.sold + p.bought) || null), tn((() => { const b = best((p) => (p.sold + p.bought) || null); return b ? b.sold + b.bought : 0; })(), '{n} market trades')),
     award('😴', 'Sleepy TC', best((p) => p.darkIdle || null), t('{t} TC idle before Feudal', { t: mmss(best((p) => p.darkIdle || null)?.darkIdle) })),

@@ -1,7 +1,7 @@
 // Embed mode: the ladder as a part of another page (the "Balkan tablica" page of aoebalkan.com).
 // The host page has
 //   <div id="ladder-app" class="ladder-app" data-lang="sh|en"> fallback text </div>
-//   <link rel="stylesheet" href="<ladder>/css/embed.css?v=20261213223023">  <script type="module" src="<ladder>/js/embed.js?v=20261213223023">
+//   <link rel="stylesheet" href="<ladder>/css/embed.css?v=20261214161512">  <script type="module" src="<ladder>/js/embed.js?v=20261214161512">
 // The ladder's markup has one source, index.html: this takes its tabs, panels, dialogs and credits
 // (not its own site header, menu, page heading or skip link, which the host page has), puts them in
 // the div and starts the app. Data and pictures still come from the ladder's folder (js/page.js).
@@ -45,7 +45,7 @@ async function start() {
   root.classList.add('is-loading');
   root.append(...parts);
   try {
-    await import('./app.js?v=20261213223023');
+    await import('./app.js?v=20261214161512');
   } catch (e) {
     for (const p of parts) p.remove();   // keep the host page's fallback text and link
     throw e;

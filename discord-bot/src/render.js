@@ -137,7 +137,7 @@ const pad = (s, n, right = false) => { s = String(s); s = s.length > n ? s.slice
 import { analyze } from './analyze.js';
 
 // Replay stats and match analysis: extra embeds added to the result message.
-export function statsEmbeds(rep, nickOf, map) {
+export function statsEmbeds(rep, nickOf, map, roastLine = null) {
   const P = rep.players.map((p) => ({ ...p, nick: nickOf(p.id) || p.name }));
   const top = (p) => Object.entries(p.units || {}).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0];
   const row = (p) => {
@@ -168,14 +168,14 @@ export function statsEmbeds(rep, nickOf, map) {
     award('⚔️ Najviše vojske', 'military', n),
     award('🗡️ Prvi napad', 'firstAttack', mmss, true),
     award('🖱️ Najveći APM', 'apm', n),
-    award('🎁 Najviše tributa', 'tributeSent', n),
+    award('🎁 Najveći sling', 'tributeSent', n),
     award('🏰 Najviše castlova', 'castles', n),
   ].filter(Boolean);
 
   const embeds = [{
       title: '📊 Statistika meča',
       color: 0x8a1c1c,
-      description: `\`\`\`\n${lines.join('\n')}\n\`\`\`\n* pobjednici · vremena su vrijeme u igri`,
+      description: `${roastLine ? `😏 ${roastLine}\n\n` : ''}\`\`\`\n${lines.join('\n')}\n\`\`\`\n* pobjednici · vremena su vrijeme u igri`,
       fields: fields.length ? [{ name: '🏅 Nagrade meča', value: '\u200b' }, ...fields] : [],
   }];
   const a = analyze(rep, nickOf);

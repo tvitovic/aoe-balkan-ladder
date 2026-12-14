@@ -8,7 +8,7 @@ const avg = (xs) => (xs.length ? sum(xs) / xs.length : null);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 // When the player stopped playing: resign, or the end of the last 5-minute block with real activity.
-function activeUntil(p, rep) {
+export function activeUntil(p, rep) {
   if (p.resign != null) return p.resign;
   const apm = p.timeline?.apm || [];
   let last = -1;

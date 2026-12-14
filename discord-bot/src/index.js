@@ -8,6 +8,7 @@ import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
 import { openLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds } from './render.js';
+import { roast, RECENT_MAX } from './roast.js';
 
 const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
@@ -88,7 +89,10 @@ async function komChanges(env, match) {
   const byProfile = new Map(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname])));
   if (skipReason(g, byProfile, komCfg(cfg))) return null;
   const detail = computeLadder(players, all, komCfg(cfg)).counted.find((x) => x.id === g.id);
-  return detail ? new Map(detail.rows.filter((r) => r.nickname).map((r) => [r.nickname, r.change])) : null;
+  if (!detail) return null;
+  const changes = new Map(detail.rows.filter((r) => r.nickname).map((r) => [r.nickname, r.change]));
+  changes.winProb = detail.rows.find((r) => r.won)?.expected ?? null; // winners' chance before the game
+  return changes;
 }
 
 async function applyMatch(env, R, st, m) {
@@ -98,7 +102,7 @@ async function applyMatch(env, R, st, m) {
   if (finished) {
     const ch = await komChanges(env, m).catch(() => null);
     if (ch) for (const p of teams.flat()) if (p.nick && ch.has(p.nick)) p.change = ch.get(p.nick);
-    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, statsPending: true });
+    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, winProb: ch?.winProb ?? null, statsPending: true });
     await edit(env, st);
     return true;
   }
@@ -115,7 +119,12 @@ async function postStats(env, R, st) {
   if (!r.ok) return false;
   const rep = await r.json();
   if (!rep.players?.length) return false;
-  st.extra = statsEmbeds(rep, (id) => R.byProfile[id], st.map);
+  // "Ko je kriv" line; the last lines used are kept so the same joke does not come again soon.
+  const recent = (await env.STATE.get('roastRecent', 'json')) || [];
+  const wonOf = (id) => (st.teams || []).flat().find((p) => p.profileId === id)?.won ?? null;
+  const line = roast(rep, { nickOf: (id) => R.byProfile[id], wonOf, winProb: st.winProb, recent });
+  if (line) await env.STATE.put('roastRecent', JSON.stringify([...recent, { k: line.k, k2: line.k2, who: line.who }].slice(-RECENT_MAX)));
+  st.extra = statsEmbeds(rep, (id) => R.byProfile[id], st.map, line ? `${line.text}${line.extra ? `\n*Usput:* ${line.extra}` : ''}` : null);
   st.statsPending = false;
   await edit(env, st);
   return true;

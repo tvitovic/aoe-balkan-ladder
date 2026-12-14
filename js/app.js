@@ -1,11 +1,11 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261213223023';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261213223023';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261213223023';
-import { expectedWin } from './split.js?v=20261213223023';
-import { renderProfile } from './profile.js?v=20261213223023';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261213223023';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261213223023';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261213223023';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261214161512';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261214161512';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261214161512';
+import { expectedWin } from './split.js?v=20261214161512';
+import { renderProfile } from './profile.js?v=20261214161512';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261214161512';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261214161512';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261214161512';
 
 applyStatic();
 
@@ -417,7 +417,7 @@ function fillReplayBox(nick, idx) {
       ${f('Trade units / game', s.tradeUnits != null ? Math.round(s.tradeUnits) : '–', s.tradeGames ? t('first at {t} · {games}|trade', { t: mm(s.firstTrade), games: games(s.tradeGames) }) : t('no trade'))}${f('Rams / game', n1(s.rams))}
       ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', n1(s.castles))}
       ${f('Flares / game', n1(s.flares))}${f('Market trades / game', s.market != null ? num(s.market, 0) : '–')}
-      ${f('Tribute sent / game', s.tribute != null ? int(s.tribute) : '–')}
+      ${f('Sling / game', s.tribute != null ? int(s.tribute) : '–')}
       ${f('Biggest unit spam', s.bestSpam ? `${s.bestSpam.n}` : '–', s.bestSpam ? `<a href="#game=${s.bestSpam.gameId}">${esc(s.bestSpam.unit)}</a>` : '')}
     </div>`;
 }
