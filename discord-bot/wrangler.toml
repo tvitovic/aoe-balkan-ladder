@@ -17,8 +17,8 @@ SITE = "https://tvitovic.github.io/aoe-balkan-ladder"
 # Links in messages (player profiles #player=<nickname>, the ladder, game stats #game=<id>) go to the ladder
 # page on aoebalkan.com; SITE above stays the source of the data files.
 LADDER_URL = "https://aoebalkan.com/sh/balkan-tablica"
-# Channel where new lobbies are posted automatically (the test channel first).
-CHANNEL_ID = "1580891358829219981"
+# Channel where new lobbies are posted automatically (#matchmaking on the AoE Balkan server).
+CHANNEL_ID = "699587694732247101"
 DISCORD_APP_ID = "1580967764414177443"
 DISCORD_PUBLIC_KEY = "ac1a362e9d2c6c2279163cf4cfe4d01353b6c15e285c4160763fce8da28777cb"
 # DISCORD_TOKEN is a secret: npx wrangler secret put DISCORD_TOKEN
