@@ -113,10 +113,10 @@
    "mainProfileId": 262572,
    "inGameName": "brinouc",
    "country": "si",
-   "rm1v1": 1573,
-   "rm1v1Games": 987,
-   "rmTeam": 1514,
-   "rmTeamGames": 1658,
+   "rm1v1": 1556,
+   "rm1v1Games": 988,
+   "rmTeam": 1492,
+   "rmTeamGames": 1659,
    "manualFactor": null,
    "start": {
     "rm1v1": 1588,
@@ -126,9 +126,9 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/2c61f5628015dc2eb36864f5d88d2a8ac5c29905_medium.jpg",
    "rm1v1Max": 1701,
-   "rm1v1All": 1573,
-   "rm1v1AllGames": 987,
-   "rm1v1Recent": 19,
+   "rm1v1All": 1556,
+   "rm1v1AllGames": 988,
+   "rm1v1Recent": 20,
    "rm1v1Last": "2026-12-13"
   },
   {
@@ -154,7 +154,7 @@
    "rm1v1Max": 2237,
    "rm1v1All": 2120,
    "rm1v1AllGames": 5487,
-   "rm1v1Recent": 182,
+   "rm1v1Recent": 174,
    "rm1v1Last": "2026-11-18"
   },
   {
@@ -193,8 +193,8 @@
    "country": "hr",
    "rm1v1": 1605,
    "rm1v1Games": 695,
-   "rmTeam": 1599,
-   "rmTeamGames": 2052,
+   "rmTeam": 1609,
+   "rmTeamGames": 2053,
    "manualFactor": null,
    "start": {
     "rm1v1": 1605,
@@ -245,8 +245,8 @@
    "country": "rs",
    "rm1v1": 1103,
    "rm1v1Games": 530,
-   "rmTeam": 1371,
-   "rmTeamGames": 2550,
+   "rmTeam": 1389,
+   "rmTeamGames": 2551,
    "manualFactor": null,
    "start": {
     "rm1v1": 1120,
@@ -269,10 +269,10 @@
    "mainProfileId": 17603674,
    "inGameName": "Dino igra za popizdit",
    "country": "hr",
-   "rm1v1": 1090,
-   "rm1v1Games": 170,
-   "rmTeam": 1123,
-   "rmTeamGames": 873,
+   "rm1v1": 1107,
+   "rm1v1Games": 171,
+   "rmTeam": 1120,
+   "rmTeamGames": 874,
    "manualFactor": null,
    "start": {
     "rm1v1": 1074,
@@ -282,10 +282,10 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg",
    "rm1v1Max": 1162,
-   "rm1v1All": 1090,
-   "rm1v1AllGames": 170,
-   "rm1v1Recent": 58,
-   "rm1v1Last": "2026-12-12"
+   "rm1v1All": 1107,
+   "rm1v1AllGames": 171,
+   "rm1v1Recent": 59,
+   "rm1v1Last": "2026-12-14"
   },
   {
    "nickname": "Dobar_Covjek_Dario",
@@ -320,8 +320,8 @@
    "country": "hr",
    "rm1v1": 1100,
    "rm1v1Games": 253,
-   "rmTeam": 1150,
-   "rmTeamGames": 617,
+   "rmTeam": 1133,
+   "rmTeamGames": 620,
    "manualFactor": null,
    "start": {
     "rm1v1": 1100,
@@ -385,7 +385,7 @@
    "rm1v1Max": 1280,
    "rm1v1All": 1280,
    "rm1v1AllGames": 231,
-   "rm1v1Recent": 99,
+   "rm1v1Recent": 97,
    "rm1v1Last": "2026-12-07"
   },
   {
@@ -411,7 +411,7 @@
    "rm1v1Max": 1210,
    "rm1v1All": 1130,
    "rm1v1AllGames": 2912,
-   "rm1v1Recent": 348,
+   "rm1v1Recent": 347,
    "rm1v1Last": "2026-12-13"
   },
   {
@@ -437,7 +437,7 @@
    "rm1v1Max": 1586,
    "rm1v1All": 1299,
    "rm1v1AllGames": 976,
-   "rm1v1Recent": 494,
+   "rm1v1Recent": 493,
    "rm1v1Last": "2026-12-09"
   },
   {
@@ -463,7 +463,7 @@
    "rm1v1Max": 1689,
    "rm1v1All": 1646,
    "rm1v1AllGames": 3932,
-   "rm1v1Recent": 693,
+   "rm1v1Recent": 683,
    "rm1v1Last": "2026-12-10"
   },
   {
@@ -474,8 +474,8 @@
    "mainProfileId": 10017475,
    "inGameName": "Hajduk",
    "country": "ca",
-   "rm1v1": 1482,
-   "rm1v1Games": 1529,
+   "rm1v1": 1464,
+   "rm1v1Games": 1531,
    "rmTeam": 1402,
    "rmTeamGames": 2529,
    "manualFactor": null,
@@ -487,10 +487,10 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg",
    "rm1v1Max": 1600,
-   "rm1v1All": 1482,
-   "rm1v1AllGames": 1529,
-   "rm1v1Recent": 324,
-   "rm1v1Last": "2026-12-13"
+   "rm1v1All": 1464,
+   "rm1v1AllGames": 1531,
+   "rm1v1Recent": 325,
+   "rm1v1Last": "2026-12-14"
   },
   {
    "nickname": "Haro",
@@ -515,7 +515,7 @@
    "rm1v1Max": 2001,
    "rm1v1All": 1876,
    "rm1v1AllGames": 2304,
-   "rm1v1Recent": 69,
+   "rm1v1Recent": 60,
    "rm1v1Last": "2026-10-27"
   },
   {
@@ -553,8 +553,8 @@
    "country": "hr",
    "rm1v1": 1708,
    "rm1v1Games": 81,
-   "rmTeam": 1575,
-   "rmTeamGames": 3000,
+   "rmTeam": 1554,
+   "rmTeamGames": 3002,
    "manualFactor": null,
    "start": {
     "rm1v1": 1708,
@@ -566,7 +566,7 @@
    "rm1v1Max": 1755,
    "rm1v1All": 1708,
    "rm1v1AllGames": 91,
-   "rm1v1Recent": 38,
+   "rm1v1Recent": 25,
    "rm1v1Last": "2026-06-26"
   },
   {
@@ -603,10 +603,10 @@
    "mainProfileId": 15698916,
    "inGameName": "Mihoviliam",
    "country": "hr",
-   "rm1v1": 1618,
-   "rm1v1Games": 930,
-   "rmTeam": 1699,
-   "rmTeamGames": 2628,
+   "rm1v1": 1657,
+   "rm1v1Games": 933,
+   "rmTeam": 1705,
+   "rmTeamGames": 2630,
    "manualFactor": null,
    "start": {
     "rm1v1": 1712,
@@ -616,10 +616,10 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg",
    "rm1v1Max": 1835,
-   "rm1v1All": 1618,
-   "rm1v1AllGames": 930,
-   "rm1v1Recent": 146,
-   "rm1v1Last": "2026-12-12"
+   "rm1v1All": 1657,
+   "rm1v1AllGames": 933,
+   "rm1v1Recent": 149,
+   "rm1v1Last": "2026-12-14"
   },
   {
    "nickname": "Pudjo",
@@ -631,8 +631,8 @@
    "country": "hr",
    "rm1v1": 1316,
    "rm1v1Games": 20,
-   "rmTeam": 1439,
-   "rmTeamGames": 1082,
+   "rmTeam": 1431,
+   "rmTeamGames": 1083,
    "manualFactor": null,
    "start": {
     "rm1v1": 1316,
@@ -671,7 +671,7 @@
    "rm1v1Max": 1809,
    "rm1v1All": 1628,
    "rm1v1AllGames": 5198,
-   "rm1v1Recent": 665,
+   "rm1v1Recent": 664,
    "rm1v1Last": "2026-12-12"
   },
   {
@@ -696,7 +696,7 @@
    "rm1v1Max": 1566,
    "rm1v1All": 1386,
    "rm1v1AllGames": 120,
-   "rm1v1Recent": 34,
+   "rm1v1Recent": 31,
    "rm1v1Last": "2026-12-01"
   },
   {
@@ -709,8 +709,8 @@
    "country": "hr",
    "rm1v1": 1891,
    "rm1v1Games": 488,
-   "rmTeam": 1692,
-   "rmTeamGames": 1746,
+   "rmTeam": 1705,
+   "rmTeamGames": 1747,
    "manualFactor": null,
    "start": {
     "rm1v1": 1832,
@@ -773,10 +773,10 @@
    },
    "avatar": "https://avatars.fastly.steamstatic.com/96aff9cfc0732452ca4cb0cc47be4e24c824d51e_medium.jpg",
    "rm1v1Max": 2043,
-   "rm1v1All": 1963,
-   "rm1v1AllGames": 1758,
-   "rm1v1Recent": 174,
-   "rm1v1Last": "2026-12-12"
+   "rm1v1All": 1971,
+   "rm1v1AllGames": 1761,
+   "rm1v1Recent": 175,
+   "rm1v1Last": "2026-12-14"
   },
   {
    "nickname": "uux",
@@ -814,8 +814,8 @@
    "country": "me",
    "rm1v1": 1424,
    "rm1v1Games": 1,
-   "rmTeam": 1441,
-   "rmTeamGames": 620,
+   "rmTeam": 1456,
+   "rmTeamGames": 621,
    "manualFactor": null,
    "start": {
     "rm1v1": 1424,
@@ -892,8 +892,8 @@
    "country": null,
    "rm1v1": 1726,
    "rm1v1Games": 2668,
-   "rmTeam": 1598,
-   "rmTeamGames": 1575,
+   "rmTeam": 1610,
+   "rmTeamGames": 1578,
    "manualFactor": null,
    "start": {
     "rm1v1": 1690,
@@ -909,5 +909,5 @@
    "rm1v1Last": "2026-12-12"
   }
  ],
- "elosUpdated": "2026-12-13"
+ "elosUpdated": "2026-12-14"
 }
