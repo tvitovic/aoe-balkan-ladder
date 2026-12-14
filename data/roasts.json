@@ -64,6 +64,11 @@
    "k": "ecoNotArmy:1",
    "k2": null,
    "who": "Valanar"
+  },
+  {
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -157,6 +162,13 @@
    "k": "ecoNotArmy:1",
    "k2": null,
    "who": "Valanar"
+  },
+  "527843367": {
+   "text": "**Pudjo** je kliknuo Castle Age u 38:17. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": null,
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Pudjo"
   }
  }
 }
