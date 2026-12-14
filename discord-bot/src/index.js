@@ -1,13 +1,13 @@
 // AoE Balkan Discord bot (Cloudflare Worker).
 // - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date
 //   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
-// - Button "Podijeli timove": adds the best two team splits (Komunjara Elo) to the same message.
+// - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 
 import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
 import { openLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
-import { render, splitOptions, statsEmbeds } from './render.js';
+import { render, splitOptions, statsEmbeds, SPLIT_AT } from './render.js';
 import { roast, RECENT_MAX } from './roast.js';
 
 const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
@@ -168,7 +168,8 @@ async function tick(env) {
         const players = withNick(R, l.players);
         if (sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map) {
           Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
-          if (st.split) st.split = splitOptions(players, R.real, rankSplits); // keep the split current
+          // Keep the split current; drop it when someone leaves a full lobby (Split teams shows again at 8).
+          if (st.split) st.split = players.length >= SPLIT_AT ? splitOptions(players, R.real, rankSplits) : null;
           await edit(env, st);
         }
       } else {
@@ -286,7 +287,7 @@ async function lobbyCommand(env, it) {
 async function splitButton(env, it, id) {
   const st = await load(env, id);
   if (!st || st.phase !== 'lobby') return ephemeral('Ovaj lobi više nije otvoren.');
-  if (st.players.length < 2) return ephemeral('Za podjelu trebaju bar 2 igrača u lobiju.');
+  if (st.players.length < SPLIT_AT) return ephemeral(`Podjela timova je moguća tek kad je lobi pun (${st.players.length}/${SPLIT_AT}).`);
   const R = await ratings(env);
   const split = splitOptions(st.players, R.real, rankSplits);
   // Same players give the same split: repeated presses change nothing and write nothing (KV has a daily write limit).

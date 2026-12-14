@@ -56,10 +56,12 @@ function playedOption(split, teams) {
 }
 
 // The game-stats link shows only once the replay stats are in the message (before that the site page is empty too).
-const linkRow = (site, id, phase, stats = false) => ({
+// Team split only for a full lobby (all 8 players in).
+export const SPLIT_AT = 8;
+const linkRow = (site, id, phase, stats = false, canSplit = false) => ({
   type: 1,
   components: [
-    ...(phase === 'lobby' ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
+    ...(phase === 'lobby' && canSplit ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
     phase === 'done' && stats
       ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}#game=${id}` }
       : { type: 2, style: 5, label: 'Tablica', url: site },
@@ -76,9 +78,10 @@ export function render(st, site, profile = site) {
     const n = st.players.length;
     embed.description = [`🟢 **Lobi otvoren** · ${n}/${st.total || 8} igrača`, head, `\`aoe2de://0/${st.id}\``].filter(Boolean).join('\n');
     embed.fields.push({ name: 'Igrači', value: n ? fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) : '–' });
-    embed.fields.push(...splitFields(st.split, L));
-    if (st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
-    return { embeds: [embed], components: [linkRow(site, st.id, 'lobby')] };
+    const full = n >= SPLIT_AT;
+    if (full) embed.fields.push(...splitFields(st.split, L));
+    if (full && st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
+    return { embeds: [embed], components: [linkRow(site, st.id, 'lobby', false, full)] };
   }
 
   if (st.phase === 'closed') {
