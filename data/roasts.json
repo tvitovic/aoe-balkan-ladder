@@ -59,6 +59,11 @@
    "k": "noImp:3",
    "k2": "upset:3",
    "who": "Valanar"
+  },
+  {
+   "k": "ecoNotArmy:1",
+   "k2": null,
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -144,6 +149,13 @@
    "extra": "72% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
    "k": "noImp:3",
    "k2": "upset:3",
+   "who": "Valanar"
+  },
+  "527837799": {
+   "text": "**Valanar** je napravio 124 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": null,
+   "k": "ecoNotArmy:1",
+   "k2": null,
    "who": "Valanar"
   }
  }
