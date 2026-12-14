@@ -13,11 +13,14 @@ import EMOJI from './emojis.js';
 // Player name linking to the player's profile on the ladder (guests: their aoe2companion page).
 // L = { profile } base URL of the ladder page, or null for plain names.
 const urlPart = (s) => encodeURIComponent(s).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+// Inside link text Discord shows most backslash escapes literally ("\\|"): escape only what would
+// change the formatting there (bold/italic/strike/code, the link brackets) and break up "||" (spoiler).
+const mdLink = (s) => String(s ?? '').replace(/([\\*_`~[\]])/g, '\\$1').replace(/\|\|/g, '|\u200b|');
 const who = (p, L) => {
   if (!L) return p.nick ? `**${md(p.nick)}**` : `${md(p.name)} *(gost)*`;
   return p.nick
-    ? `[**${md(p.nick)}**](${L.profile}#player=${urlPart(p.nick)})`
-    : `[${md(p.name)}](https://www.aoe2companion.com/players/${p.profileId}) *(gost)*`;
+    ? `[**${mdLink(p.nick)}**](${L.profile}#player=${urlPart(p.nick)})`
+    : `[${mdLink(p.name)}](https://www.aoe2companion.com/players/${p.profileId}) *(gost)*`;
 };
 // Embed field values are capped at 1024 characters: links (long URLs) are dropped when they do not fit.
 const fieldValue = (build, L) => {
