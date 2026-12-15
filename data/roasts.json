@@ -94,6 +94,11 @@
    "k": "fallback:0",
    "k2": "pacifist:2",
    "who": "Jimmy"
+  },
+  {
+   "k": "noLoom:2",
+   "k2": "deletes:0",
+   "who": "Ceepki"
   }
  ],
  "games": {
@@ -229,6 +234,13 @@
    "k": "fallback:0",
    "k2": "pacifist:2",
    "who": "Jimmy"
+  },
+  "528054412": {
+   "text": "**Ceepki** je preskočio Loom. Najjeftiniji upgrade u igri, a i njega je bilo žao.",
+   "extra": "**Ceepki** je obrisao 29 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "noLoom:2",
+   "k2": "deletes:0",
+   "who": "Ceepki"
   }
  }
 }
