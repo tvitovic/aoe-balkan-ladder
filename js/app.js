@@ -1,12 +1,12 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215174746';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215174746';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215174746';
-import { expectedWin } from './split.js?v=20261215174746';
-import { renderProfile } from './profile.js?v=20261215174746';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215174746';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215174746';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261215174746';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261215174746';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215221609';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215221609';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215221609';
+import { expectedWin } from './split.js?v=20261215221609';
+import { renderProfile } from './profile.js?v=20261215221609';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215221609';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215221609';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261215221609';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261215221609';
 
 applyStatic();
 

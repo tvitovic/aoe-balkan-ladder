@@ -18,7 +18,7 @@ Then open http://127.0.0.1:8611/ (the page cannot load its data from `file://`).
 - `data/games.json`: snapshot of Balkan lobby games since the season start, so the page opens fast.
 - On load and every 2 minutes the page asks aoe2companion for newer games and replays everything.
 - `js/ladder.js`: rating engine (also used by `tools/check.mjs`). `js/app.js`: page.
-- `js/split.js` + `js/splitter.js`: Team Splitter. It reads lobby players from aoe2companion's live lobby feed.
+- `js/split.js` + `js/splitter.js`: Team Splitter. The two strongest known players are never on the same team; the rest is split closest to 50/50. It reads lobby players from aoe2companion's live lobby feed.
   A link like `/#split=526491407` opens the splitter on that lobby.
 
 ## Maintenance

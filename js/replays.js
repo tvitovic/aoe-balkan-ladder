@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261215174746';
-import { asset } from './page.js?v=20261215174746';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261215221609';
+import { asset } from './page.js?v=20261215221609';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 const COLORS = ['#2f6fd6', '#d2322d', '#2e9a3c', '#d9a514', '#1aa7b8', '#8e44ad', '#7a7a7a', '#e2721b'];
