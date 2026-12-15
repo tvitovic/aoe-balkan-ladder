@@ -2,8 +2,8 @@
 // The English text is the key: t('Games') gives 'Mečevi' in sh, 'Games' in en.
 // Choice: ?lang=sh|en in the URL (saved), else the saved choice, else English.
 // Embedded in aoebalkan.com: the host page's language (data-lang), nothing read from or saved to the URL or storage.
-import SH from './i18n-sh.js?v=20261214161512';
-import { root, embedded, asset } from './page.js?v=20261214161512';
+import SH from './i18n-sh.js?v=20261215165948';
+import { root, embedded, asset } from './page.js?v=20261215165948';
 
 const STORE = 'ladder-lang';
 

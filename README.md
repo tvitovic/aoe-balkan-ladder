@@ -37,6 +37,15 @@ Refreshes `data/games.json`. A GitHub Actions job (`.github/workflows/refresh-ga
 and commits the file when there are new games; it can also be started by hand from the repository's Actions tab.
 The file keeps every Balkan game from `ratingStart` in `data/config.json`; after the first run only the
 last 7 days are downloaded again. Replay stats are made only for games from `seasonStart`.
+
+Which games count (`skipReason` and `restoredGames` in `js/ladder.js`):
+- a 4v4 lobby with "balkan" in its name, at least 75% listed players, one winning team, at least 5 minutes
+- a game added by hand: put its match id in `extraGames` in `data/config.json` (for a game with our players
+  whose lobby name has no "balkan"); the next data refresh downloads it
+- not an early drop: a game under 15 minutes in which nobody reached Feudal (from the replay) is marked
+  `noFeudal` in `games.json` and does not count
+- not a dropped game that was restored: when the same teams with the same civs on the same map start again
+  within 15 minutes, only the last game that counts is the result
 The same job refreshes the current official elos once a day (`python tools/refresh_elos.py`), including each
 player's 1v1 over all their accounts (current, highest, games, games in the last 6 months).
 

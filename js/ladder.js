@@ -65,10 +65,13 @@ export function startRating(p, cfg) {
 }
 
 const MIN_MINUTES = 5;
+const RESTORE_GAP_MINUTES = 15;
 
 // Why a game does not count, or null when it counts.
+// game.manual: added by hand (config extraGames), counts whatever the lobby name.
+// game.noFeudal: set from the replay (tools/build_snapshot.py): nobody reached Feudal, an early drop that was remade.
 export function skipReason(game, byProfile, cfg) {
-  if (!(game.name || '').toLowerCase().includes(cfg.lobbyMatch)) return 'lobby name';
+  if (!game.manual && !(game.name || '').toLowerCase().includes(cfg.lobbyMatch)) return 'lobby name';
   if (game.started < cfg.seasonStart) return 'before season';
   const sizes = game.teams.map((t) => t.length);
   const size = cfg.teamSize ?? 4;
@@ -79,7 +82,27 @@ export function skipReason(game, byProfile, cfg) {
   const winners = game.teams.map((t) => t.some((p) => p.won === true));
   if (winners.filter(Boolean).length !== 1) return 'no result';
   if (game.finished && (new Date(game.finished) - new Date(game.started)) / 60000 < MIN_MINUTES) return 'too short';
+  if (game.noFeudal) return 'nobody reached Feudal';
   return null;
+}
+
+// A game that dropped and was restored shows up twice (or more): same teams, same civs, same map, the restored
+// one starting a few minutes after the first ended. Only the last one that counts is the real result.
+// Returns a Map: id of a replaced game -> id of the game that replaces it. `sorted` is in start order.
+const lineup = (g) => g.teams.map((t) => t.map((p) => `${p.id}:${p.civKey}`).sort().join(',')).sort().join('|');
+export function restoredGames(sorted, counts) {
+  const replaced = new Map();
+  for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i];
+    const end = Date.parse(a.finished || a.started);
+    const key = lineup(a);
+    for (let j = i + 1; j < sorted.length; j++) {
+      const b = sorted[j];
+      if (Date.parse(b.started) - end > RESTORE_GAP_MINUTES * 60000) break;
+      if (b.map === a.map && lineup(b) === key && counts(b)) { replaced.set(a.id, b.id); break; }
+    }
+  }
+  return replaced;
 }
 
 // Replays all games in time order. Returns per-player state and per-game details.
@@ -99,8 +122,9 @@ export function computeLadder(players, games, cfg) {
 
   const counted = [];
   const sorted = [...games].sort((a, b) => a.started.localeCompare(b.started));
+  const replaced = restoredGames(sorted, (g) => !skipReason(g, byProfile, cfg));
   for (const g of sorted) {
-    if (skipReason(g, byProfile, cfg)) continue;
+    if (skipReason(g, byProfile, cfg) || replaced.has(g.id)) continue;
     const nickOf = (p) => byProfile.get(p.id);
     const listed = g.teams.flat().filter(nickOf).map((p) => state.get(nickOf(p)).rating);
     const standIn = listed.reduce((s, r) => s + r, 0) / listed.length;

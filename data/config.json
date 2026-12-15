@@ -2,6 +2,7 @@
   "seasonStart": "2026-09-01T00:00:00.000Z",
   "ratingStart": "2026-01-01T00:00:00.000Z",
   "lobbyMatch": "balkan",
+  "extraGames": [],
   "minListedShare": 0.75,
   "teamSize": 4,
   "k": 32,

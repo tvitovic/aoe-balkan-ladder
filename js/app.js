@@ -1,11 +1,11 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261214161512';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261214161512';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261214161512';
-import { expectedWin } from './split.js?v=20261214161512';
-import { renderProfile } from './profile.js?v=20261214161512';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261214161512';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261214161512';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261214161512';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215165948';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215165948';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215165948';
+import { expectedWin } from './split.js?v=20261215165948';
+import { renderProfile } from './profile.js?v=20261215165948';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215165948';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215165948';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261215165948';
 
 applyStatic();
 
@@ -72,7 +72,7 @@ async function fetchLive() {
     for (const m of ms) {
       if (m.started < cfg.ratingStart || !(m.name || '').toLowerCase().includes(cfg.lobbyMatch)) continue;
       const before = games.get(m.matchId);
-      const g = slim(m);
+      const g = { ...before, ...slim(m) }; // keeps flags from the snapshot (noFeudal)
       if (!before || JSON.stringify(before) !== JSON.stringify(g)) { games.set(m.matchId, g); added++; }
     }
     if (!ms.length || ms[ms.length - 1].started < newestKnown) break;

@@ -504,6 +504,7 @@ def main():
             break
         if downloaded:
             time.sleep(3)  # be gentle with the replay server
+    mark_games(index)
     before = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
     after = json.dumps({**index, "built": None}, ensure_ascii=False, separators=(",", ":"))
     if before and json.dumps({**json.loads(before), "built": None}, ensure_ascii=False, separators=(",", ":")) == after:
@@ -512,6 +513,16 @@ def main():
     index["built"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     write(INDEX, json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     print(f"parsed {done} new games, {len(index['games'])} in total")
+
+
+def mark_games(index):
+    """Marks early drops (nobody reached Feudal) in games.json right away, with the stats of this run."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from build_snapshot import mark_no_feudal
+    data = json.loads(GAMES.read_text(encoding="utf-8"))
+    if mark_no_feudal(data["games"], index["games"]):
+        GAMES.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("games.json: early drops (no Feudal) marked")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 // Player profile: season games of one player and stats by map, civ, teammate and opponent.
 // Uses only counted games (the same ones the ladder uses).
-import { t, tn } from './i18n.js?v=20261214161512';
+import { t, tn } from './i18n.js?v=20261215165948';
 
 // Pure: collects everything the profile shows for one nickname.
 export function playerStats(nick, counted) {
