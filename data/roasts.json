@@ -79,6 +79,11 @@
    "k": "fallback:1",
    "k2": null,
    "who": "Tomo"
+  },
+  {
+   "k": "noEco:3",
+   "k2": "wololo:1",
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -192,6 +197,13 @@
    "extra": null,
    "k": "fallback:1",
    "k2": null,
+   "who": "Tomo"
+  },
+  "527862290": {
+   "text": "**Tomo** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "**Deskter**: 68 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "noEco:3",
+   "k2": "wololo:1",
    "who": "Tomo"
   }
  }
