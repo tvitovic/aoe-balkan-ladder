@@ -84,6 +84,11 @@
    "k": "noEco:3",
    "k2": "wololo:1",
    "who": "Tomo"
+  },
+  {
+   "k": "ecoNotArmy:4",
+   "k2": "santaLost:3",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -205,6 +210,13 @@
    "k": "noEco:3",
    "k2": "wololo:1",
    "who": "Tomo"
+  },
+  "528038530": {
+   "text": "**Jimmy**: 196 villagera, 69 vojnika. Farme pune, kasarne prazne.",
+   "extra": "**Ceepki**: 11.500 resursa slinga, nula zahvalnosti na tabeli. **Jimmy**, gdje su pare?",
+   "k": "ecoNotArmy:4",
+   "k2": "santaLost:3",
+   "who": "Jimmy"
   }
  }
 }
