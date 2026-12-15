@@ -15,6 +15,7 @@ import { roast, RECENT_MAX } from './roast.js';
 
 const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
+                                     // (at once when one of its players is seen in another open lobby)
 const GAME_MAX = 5 * 3600e3;         // stop following a game after this long
 const STATE_TTL = 3 * 24 * 3600;     // seconds a lobby's state is kept (also stops re-posting it)
 const CARD_WAIT = 90 * 60e3;       // replay stats are in but the match card is not: wait this long for it, then post without
@@ -219,6 +220,7 @@ async function tick(env) {
   }
 
   if (waiting.length) {
+    const inLobby = new Set([...lobbies.values()].flatMap((l) => l.players.map((p) => p.profileId)));
     let matches = [];
     try { matches = await recentMatches(waiting.flatMap((st) => (st.teams?.flat() || st.players).map((p) => p.profileId))); }
     catch (e) { console.warn(e.message); }
@@ -230,7 +232,9 @@ async function tick(env) {
         continue;
       }
       const since = Date.now() - Date.parse(st.phase === 'starting' ? st.goneAt : st.started);
-      if (st.phase === 'starting' && since > START_WAIT) {
+      // A player of this lobby sits in another open lobby: this one did not start (e.g. the host remade it).
+      const moved = st.phase === 'starting' && (st.players || []).some((p) => inLobby.has(p.profileId));
+      if (st.phase === 'starting' && (moved || since > START_WAIT)) {
         // Lobby closed without a game: remove its message.
         await discord(env, 'DELETE', `/channels/${st.channelId}/messages/${st.messageId}`).catch((e) => { if (e.status !== 404) throw e; });
         st.phase = 'cancelled';
