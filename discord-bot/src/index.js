@@ -4,9 +4,11 @@
 //   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
 // - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
+// - /crna-lista: Deksterova crna lista (src/crna.js); the site reads it from GET /crna-lista.json.
 
 import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
+import { crnaCommand, crnaAutocomplete, listJson } from './crna.js';
 import { openLobbies, watchLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds, SPLIT_AT } from './render.js';
 import { roast, RECENT_MAX } from './roast.js';
@@ -325,6 +327,7 @@ async function splitButton(env, it, id) {
 
 export default {
   async fetch(request, env, ctx) {
+    if (request.method === 'GET' && new URL(request.url).pathname === '/crna-lista.json') return listJson(env);
     if (request.method !== 'POST') return new Response('AoE Balkan bot', { status: 200 });
     const it = await verified(request, env.DISCORD_PUBLIC_KEY);
     if (!it) return new Response('bad signature', { status: 401 });
@@ -333,6 +336,8 @@ export default {
       ctx.waitUntil(lobbyCommand(env, it));
       return json({ type: 5, data: { flags: 64 } });
     }
+    if (it.type === 2 && it.data.name === 'crna-lista') return crnaCommand(env, it);
+    if (it.type === 4 && it.data.name === 'crna-lista') return crnaAutocomplete(env, it);
     if (it.type === 3) {
       const m = it.data.custom_id.match(/^split:(\d+)$/);
       if (m) return splitButton(env, it, Number(m[1]));

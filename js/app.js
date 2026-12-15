@@ -1,11 +1,12 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215165948';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215165948';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215165948';
-import { expectedWin } from './split.js?v=20261215165948';
-import { renderProfile } from './profile.js?v=20261215165948';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215165948';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215165948';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261215165948';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215174746';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215174746';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215174746';
+import { expectedWin } from './split.js?v=20261215174746';
+import { renderProfile } from './profile.js?v=20261215174746';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215174746';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215174746';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261215174746';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261215174746';
 
 applyStatic();
 
@@ -377,6 +378,8 @@ function showProfile(nick, scroll = true) {
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
   openGame = null;
   renderProfile($('#profile'), s, home.counted, H());
+  const crna = crnaOf(nick);
+  if (crna) $('#profile .prof-title .sub')?.insertAdjacentHTML('beforeend', ` · <a class="cl-badge" href="#crna" title="Deksterova crna lista: do oprosta ${crna.days} d">🏴 ${crna.nqq.toLocaleString('hr', { minimumFractionDigits: 1 })} nqq</a>`);
   loadReplayIndex().then((idx) => { if (openProfile === nick) fillReplayBox(nick, countedReplays(idx)); });
   setTitle(nick);
   if (scroll) scrollToTop();
@@ -442,7 +445,7 @@ function route() {
   if (openProfile || openGame) {
     openProfile = null; openGame = null;
     setTitle(null, t('AoE Balkan Ladder · AoE II Community Rankings'));
-    showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real', '#how': 'real' })[location.hash] || 'ranking');
+    showTab(location.hash.startsWith('#split') ? 'splitter' : ({ '#official': 'official', '#crew': 'crew', '#real': 'real', '#how': 'real', '#crna': 'crna' })[location.hash] || 'ranking');
   }
 }
 
@@ -483,6 +486,7 @@ for (const btn of document.querySelectorAll('.tab')) {
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
     if (btn.dataset.tab === 'crew') history.replaceState(null, '', '#crew');
     if (btn.dataset.tab === 'real') history.replaceState(null, '', '#real');
+    if (btn.dataset.tab === 'crna') history.replaceState(null, '', '#crna');
     openProfile = null; openGame = null;
     document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== btn.dataset.tab; });
@@ -615,7 +619,13 @@ async function main() {
   if (location.hash === '#official') showTab('official');
   if (location.hash === '#crew') showTab('crew');
   if (location.hash === '#real' || location.hash === '#how') showTab('real');
+  if (location.hash === '#crna') showTab('crna');
   render();
+  // Deksterova crna lista: from the bot; the tab says so when it cannot be loaded.
+  const crnaEl = $('#crna'), known = new Set(players.map((p) => p.nickname));
+  renderCrna(crnaEl, known);
+  if (cfg.crnaListaUrl) loadCrna(cfg.crnaListaUrl).then(() => { renderCrna(crnaEl, known); if (openProfile) showProfile(openProfile, false); })
+    .catch((e) => { console.warn(e); crnaEl.innerHTML = '<p class="sub">Crna lista trenutno nije dostupna.</p>'; });
   initSplitter(() => ladder);
   route();
   // "Split teams" links on lobby cards point to #split=<id>.

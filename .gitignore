@@ -2,3 +2,6 @@ docs/
 .claude/
 __pycache__/
 *.pyc
+
+# local test file of Deksterova crna lista (discord-bot/test/crna-local.mjs)
+crna-local.json

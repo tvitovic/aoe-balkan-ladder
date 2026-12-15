@@ -3,6 +3,7 @@
   "ratingStart": "2026-01-01T00:00:00.000Z",
   "lobbyMatch": "balkan",
   "extraGames": [524703077],
+  "crnaListaUrl": "https://aoe-balkan-bot.uros-titovic-aa0.workers.dev/crna-lista.json",
   "minListedShare": 0.75,
   "teamSize": 4,
   "k": 32,

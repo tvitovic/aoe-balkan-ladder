@@ -462,6 +462,45 @@
 .ladder-app .how-dialog::backdrop { background: rgba(20, 12, 4, .72); }
 .ladder-app .how-dialog img { display: block; width: 100%; height: auto; }
 .ladder-app .how-close { position: sticky; top: 8px; float: right; margin: 8px 8px -44px 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gold); background: var(--blood); color: var(--gold-hi); font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; }
+.ladder-app .cl-paper { background: #E6D9BC; color: #2A1E14; border-radius: 3px; padding: 18px 22px 16px; margin-bottom: 22px; box-shadow: 6px 6px 0 rgba(0, 0, 0, .35), inset 0 0 60px rgba(120, 80, 30, .18); }
+.ladder-app .cl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(42, 30, 20, .25); padding-bottom: 10px; margin-bottom: 4px; }
+.ladder-app .cl-head h3 { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 700; color: #2A1E14; }
+.ladder-app .cl-stamp { font: 700 11px/1 'Courier New', monospace; letter-spacing: .14em; text-transform: uppercase; color: #9B2C20; border: 2px solid #9B2C20; padding: 5px 8px; transform: rotate(-4deg); opacity: .85; white-space: nowrap; }
+.ladder-app .cl-stamp-ok { color: #2F6B3A; border-color: #2F6B3A; }
+.ladder-app .cl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ladder-app .cl-table th { font: 600 12.5px/1.25 var(--serif); color: #5B4A38; text-align: left; padding: 10px 8px 8px; vertical-align: bottom; }
+.ladder-app .cl-table td { padding: 10px 8px; border-top: 1px solid rgba(42, 30, 20, .14); vertical-align: middle; }
+.ladder-app .cl-table .cl-num { text-align: right; white-space: nowrap; }
+.ladder-app .cl-name { font: 700 20px/1.15 var(--serif); }
+.ladder-app .cl-name a, .ladder-app .cl-pardon a { color: inherit; text-decoration: none; }
+.ladder-app .cl-name a:hover, .ladder-app .cl-pardon a:hover { text-decoration: underline; }
+.ladder-app .cl-when { font-size: 12.5px; color: #5B4A38; text-align: right; }
+.ladder-app .cl-muted { color: #8A7860; }
+.ladder-app .cl-total { text-align: right; white-space: nowrap; color: #9B2C20; }
+.ladder-app .cl-total b { font: 800 22px/1 var(--serif); }
+.ladder-app .cl-total small { color: #8A7860; font-size: 11px; }
+.ladder-app .cl-act { text-align: center; white-space: nowrap; }
+.ladder-app .cl-btn { display: inline-block; background: #7A2A1F; color: #F6EAD3; font: 700 12.5px/1 var(--serif); padding: 8px 10px; border-radius: 3px; text-decoration: none; }
+.ladder-app .cl-btn:hover { background: #9B2C20; }
+.ladder-app .cl-pardoned { font: 12px 'Courier New', monospace; color: #8A7860; }
+.ladder-app .cl-last { background: rgba(155, 44, 32, .09); }
+.ladder-app .cl-last .cl-name, .ladder-app .cl-last .cl-when, .ladder-app .cl-last .cl-num { color: #9B2C20; }
+.ladder-app .cl-tag { display: block; width: max-content; font: 600 10.5px/1 var(--serif); color: #9B2C20; border: 1px solid #9B2C20; border-radius: 3px; padding: 3px 5px; margin-bottom: 4px; }
+.ladder-app .cl-notes { border-top: 1px solid rgba(42, 30, 20, .25); margin-top: 6px; padding-top: 10px; font-size: 13px; color: #4A3A2A; }
+.ladder-app .cl-notes p { margin: 3px 0; }
+.ladder-app .cl-sign { font-style: italic; margin-top: 10px !important; color: #5B4A38; font-size: 13px; }
+.ladder-app .cl-empty { padding: 20px 0; font-size: 16px; text-align: center; }
+.ladder-app .cl-forgiven { background: #DCE3CF; }
+.ladder-app .cl-forgiven .cl-name { font-size: 17px; }
+.ladder-app .cl-forgiven .cl-when { text-align: left; }
+.ladder-app .cl-badge { color: var(--blood); text-decoration: none; white-space: nowrap; }
+.ladder-app .cl-badge:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .ladder-app .cl-paper { padding: 14px 12px; }
+  .ladder-app .cl-name { font-size: 17px; }
+  .ladder-app .cl-table th:nth-child(4), .ladder-app .cl-table td:nth-child(4), .ladder-app .cl-table th:nth-child(5), .ladder-app .cl-table td:nth-child(5) { display: none; }
+  .ladder-app .cl-forgiven .cl-table th, .ladder-app .cl-forgiven .cl-table td { display: table-cell; }
+}
 
 /* ---------- css/balkan.css ---------- */
 .ladder-app { --night: #0A0D12; --ember: #FF7A1A; --bone: #E9DFC9; --text: #E9DFC9; --text-muted: #A99F8B; --text-dim: #8C8474; --bg-card: #11141B; --bg-card2: #171B24; --bg-elevated: #1E2330; --line: rgba(233, 223, 201, .12); --line-hi: rgba(255, 122, 26, .55); --glow: rgba(255, 122, 26, .14); }

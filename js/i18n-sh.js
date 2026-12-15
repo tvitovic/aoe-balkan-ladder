@@ -27,6 +27,7 @@ export default {
   'Team Splitter': 'Podjela timova',
   'Official RM': 'Zvanični RM',
   'Achievements': 'Dostignuća',
+  'Crna lista': 'Crna lista',
 
   // ---------- Ranking tab ----------
   'Season': 'Sezona',
