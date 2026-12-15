@@ -58,7 +58,9 @@ export function cardHtml(id) {
   const blame = line ? `<div class="blame"><i>😏</i><div><small>Ko je kriv</small><p>${md(line.text)}</p>${line.extra ? `<p class="usput"><span>Usput:</span> ${md(line.extra)}</p>` : ''}</div></div>` : '';
   const L = rep.length;
   const unitImg = (u) => (units[u] ? new URL(`img/aoe/${units[u]}.png`, ROOT).href : '');
-  const top = (p, k = 2) => Object.entries(p.units || {}).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1]).slice(0, k);
+  // Main army: economy units (villagers, fishing ships, trade) are left out.
+  const NOT_ARMY = new Set(['Villager', 'Fishing Ship', 'Trade Cart', 'Trade Cog', 'Transport Ship']);
+  const top = (p, k = 2) => Object.entries(p.units || {}).filter(([u]) => !NOT_ARMY.has(u)).sort((a, b) => b[1] - a[1]).slice(0, k);
   const real = g.finished ? Math.round((Date.parse(g.finished) - Date.parse(g.started)) / 1000) : null;
   const d = new Date(g.started);
   const date = `${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
@@ -70,16 +72,21 @@ export function cardHtml(id) {
     <td class="who"><div class="wb"><span class="sw" style="background:${esc(p.color)}"></span>${p.civKey ? `<img class="civ" src="${CDN}/civilizations/${esc(p.civKey)}.png" onerror="this.style.visibility='hidden'">` : '<span class="civ"></span>'}<div><b>${esc(p.nick)}</b><small>${esc(p.civ)}${p.guest ? ' · gost' : ''}</small></div></div></td>
     <td class="elo ${p.change > 0 ? 'up' : 'down'}">${ch(p.change)}</td>
     <td>${mmss(p.feudal)}</td><td>${mmss(p.castle)}</td><td>${mmss(p.imperial)}</td>
-    <td>${p.villagers ?? '–'}</td><td>${p.military ?? '–'}</td><td>${p.apm ?? '–'}</td>
+    <td>${p.villagers ?? '–'}${p.fishingShips ? `<small class="fish">🐟${p.fishingShips}</small>` : ''}</td><td>${p.military ?? '–'}</td><td>${p.apm ?? '–'}</td>
     <td class="units">${top(p).map(([u, k]) => `<span>${unitImg(u) ? `<img src="${unitImg(u)}">` : ''}${k}<i>${esc(u)}</i></span>`).join('')}</td>
   </tr>`;
   const sum = (t, k) => t.reduce((s, p) => s + (p[k] || 0), 0);
+  // Trade (carts and cogs): its own line under the team, only when someone traded.
+  const trade = (t) => {
+    const tr = t.filter((p) => p.tradeUnits);
+    return tr.length ? `<div class="trade"><i>🛒</i> Trgovina: ${tr.map((p) => `<b><span style="color:${esc(p.color)}">●</span> ${esc(p.nick)}</b> ${p.tradeUnits}${p.firstTrade != null ? ` <em>od ${mmss(p.firstTrade)}</em>` : ''}`).join(' · ')}</div>` : '';
+  };
   const table = teams.map((t, i) => {
     const won = t.some((p) => p.won);
     return `<div class="team ${won ? 'won' : 'lost'}">
     <h3>${known ? (won ? 'Pobjednici' : 'Poraženi') : `Tim ${i + 1}`} <span>vojska ${n(sum(t, 'military'))} · villagera ${n(sum(t, 'villagers'))} · sling ${n(sum(t, 'tributeSent'))}</span></h3>
     <table><thead><tr><th></th><th>Elo</th><th>Feudal</th><th>Castle</th><th>Imp</th><th>Vil</th><th>Voj</th><th>APM</th><th>Glavna vojska</th></tr></thead>
-    <tbody>${t.map(row).join('')}</tbody></table></div>`;
+    <tbody>${t.map(row).join('')}</tbody></table>${trade(t)}</div>`;
   }).join('');
 
   // Age-up timeline
@@ -124,9 +131,10 @@ export function cardHtml(id) {
     award('⚔️', 'Najviše vojske', 'military', n),
     award('🗡️', 'Prvi napad', 'firstAttack', mmss, true, 5 * MIN), // before 5 min it is a scout, not an attack
     award('🖱️', 'Najveći APM', 'apm', n),
+    award('🎣', 'Najviše ribarskih brodova', 'fishingShips', n),
     award('🏰', 'Najviše castlova', 'castles', n),
     award('🎁', 'Najveći sling', 'tributeSent', n),
-  ].join('');
+  ].filter(Boolean).slice(0, 6).join('');
 
   return `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -142,6 +150,8 @@ header p{margin:6px 0 0;color:#A99F8B;font-size:16px}header p b{color:#E9DFC9;fo
 .team{background:#11141B;border:1px solid #232838;border-radius:10px;padding:10px 14px 6px;margin-bottom:12px}
 .team.won{border-color:#5a3a16;box-shadow:inset 3px 0 0 #FF7A1A}
 .team h3{margin:0 0 4px;font:700 20px 'Grenze Gotisch',serif;color:#fff}.team.lost h3{color:#A99F8B}
+.fish{display:block;font-size:11px;color:#7fb8d8;line-height:1}
+.trade{margin:2px 0 6px;font-size:14px;color:#C9BFA9}.trade i{font-style:normal;margin-right:4px}.trade em{color:#8C8474;font-style:normal}
 .team h3 span{font:400 13px 'Alegreya Sans';color:#8C8474;margin-left:8px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:#8C8474;font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:right;padding:4px 6px}

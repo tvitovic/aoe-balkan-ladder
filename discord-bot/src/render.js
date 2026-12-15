@@ -142,7 +142,8 @@ const pad = (s, n, right = false) => { s = String(s); s = s.length > n ? s.slice
 // cardUrl: the match card image (data/cards/<id>.webp); it replaces the text table and the awards.
 export function statsEmbeds(rep, nickOf, map, roastLine = null, cardUrl = null) {
   const P = rep.players.map((p) => ({ ...p, nick: nickOf(p.id) || p.name }));
-  const top = (p) => Object.entries(p.units || {}).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0];
+  const NOT_ARMY = new Set(['Villager', 'Fishing Ship', 'Trade Cart', 'Trade Cog', 'Transport Ship']); // economy, not army
+  const top = (p) => Object.entries(p.units || {}).filter(([u]) => !NOT_ARMY.has(u)).sort((a, b) => b[1] - a[1])[0];
   const row = (p) => {
     const t = top(p);
     return `${pad(p.nick, 10)} ${pad(mmss(p.feudal), 6, true)} ${pad(mmss(p.castle), 6, true)} ${pad(mmss(p.imperial), 6, true)} ${pad(p.villagers ?? '–', 4, true)} ${pad(p.military ?? '–', 4, true)} ${pad(p.apm ?? '–', 4, true)}  ${t ? `${t[1]} ${t[0]}` : '–'}`;
@@ -154,6 +155,9 @@ export function statsEmbeds(rep, nickOf, map, roastLine = null, cardUrl = null) 
     const won = list.some((p) => p.won);
     lines.push(`${pad(`Tim ${i + 1}${won ? ' *' : ''}`, 10)} ${pad('Feudal', 6, true)} ${pad('Castle', 6, true)} ${pad('Imp', 6, true)} ${pad('Vil', 4, true)} ${pad('Voj', 4, true)} ${pad('APM', 4, true)}  Top unit`);
     lines.push(...list.map(row));
+    // Trade (carts, cogs): economy but not villagers, shown only when someone traded.
+    const tr = list.filter((p) => p.tradeUnits);
+    if (tr.length) lines.push(`  Trgovina: ${tr.map((p) => `${p.nick} ${p.tradeUnits}${p.firstTrade != null ? ` (od ${mmss(p.firstTrade)})` : ''}`).join(', ')}`);
   });
 
   const best = (key, low = false) => {

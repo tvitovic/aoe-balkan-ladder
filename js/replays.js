@@ -1,12 +1,15 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261215221609';
-import { asset } from './page.js?v=20261215221609';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261216003113';
+import { asset } from './page.js?v=20261216003113';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
+// Economy units, not army: left out of the top unit.
+const NOT_ARMY = new Set(['Villager', 'Fishing Ship', 'Trade Cart', 'Trade Cog', 'Transport Ship']);
+const armyTop = (units) => Object.entries(units || {}).filter(([u]) => !NOT_ARMY.has(u)).sort((a, b) => b[1] - a[1])[0];
 const COLORS = ['#2f6fd6', '#d2322d', '#2e9a3c', '#d9a514', '#1aa7b8', '#8e44ad', '#7a7a7a', '#e2721b'];
 const METRICS = [
-  ['villagers', t('Villagers'), t('Villagers made (total)')],
+  ['villagers', t('Villagers'), t('Villagers and fishing ships made (total)')],
   ['military', t('Military'), t('Military units made (total)')],
   ['buildings', t('Buildings'), t('Buildings placed (total)')],
   ['techs', t('Techs'), t('Technologies researched (total)')],
@@ -31,7 +34,7 @@ function perPlayer(index, byProfile) {
       e.games.push({ ...p, gameId: g.id });
       // Early exit: resigned 2+ minutes before the game ended (not the usual resign at the end).
       if (p.resign != null && g.length - p.resign > 120000) e.firstResigns++;
-      if (p.topUnit && p.topUnit[0] !== 'Villager' && (!e.bestSpam || p.topUnit[1] > e.bestSpam.n)) e.bestSpam = { unit: p.topUnit[0], n: p.topUnit[1], gameId: g.id };
+      if (p.topUnit && p.topUnit[0] && !NOT_ARMY.has(p.topUnit[0]) && (!e.bestSpam || p.topUnit[1] > e.bestSpam.n)) e.bestSpam = { unit: p.topUnit[0], n: p.topUnit[1], gameId: g.id };
     }
   }
   return m;
@@ -61,6 +64,7 @@ export function playerReplayStats(nick, index, byProfile) {
     fishTraps: avg(G.map((g) => g.fishTraps)), towers: avg(G.map((g) => g.towers)), firstTower: avg(G.map((g) => g.firstTower)), towerGames: G.filter((g) => g.firstTower != null).length,
     outposts: avg(G.map((g) => g.outposts)), rams: avg(G.map((g) => g.rams)),
     tradeUnits: avg(G.map((g) => g.tradeUnits)), firstTrade: avg(G.map((g) => g.firstTrade)), tradeGames: G.filter((g) => g.firstTrade != null).length,
+    fishingShips: avg(G.map((g) => g.fishingShips)), fishGames: G.filter((g) => g.fishingShips).length,
     villagers: avg(G.map((g) => g.villagers)), military: avg(G.map((g) => g.military)), techs: avg(G.map((g) => g.techs)),
     forwardCastles: avg(G.map((g) => g.forwardCastles)), uniqueTechs: avg(G.map((g) => g.uniqueTechs)), advTechs: avg(G.map((g) => g.advTechs)),
     spread: avg(G.map((g) => g.spread)), chat: avg(G.map((g) => g.chat)),
@@ -163,6 +167,7 @@ const AWARDS = [
   { icon: '🗼', title: t('Tower Lover'), note: t('most towers placed per game'), val: (s) => s.towers || null, fmt: (v) => t('{v} towers/game', { v: num(v, 1) }), high: true },
   { icon: '⚡', title: t('Tower Rush'), note: t('earliest first tower on average (games with a tower, 5+)'), val: (s) => (s.towerGames >= 5 ? s.firstTower : null), fmt: (v) => t('at {t}', { t: mmss(v) }), high: false },
   { icon: '🔭', title: t('Lookout'), note: t('most outposts placed per game'), val: (s) => s.outposts || null, fmt: (v) => t('{v} outposts/game', { v: num(v, 1) }), high: true },
+  { icon: '🎣', title: t('Old Man and the Sea'), note: t('most fishing ships per game'), val: (s) => s.fishingShips || null, fmt: (v) => t('{v} fishing ships/game', { v: num(v, 1) }), high: true },
   { icon: '🛤️', title: t('Silk Road'), note: t('most trade carts / cogs queued per game'), val: (s) => s.tradeUnits || null, fmt: (v) => t('{v} per game', { v: Math.round(v) }), high: true },
   { icon: '🐏', title: t('Ram Lord'), note: t('most rams queued per game'), val: (s) => s.rams || null, fmt: (v) => t('{v} rams/game', { v: num(v, 1) }), high: true },
   { icon: '💀', title: t('Villager Sacrifice'), note: t('most own villagers deleted per game'), val: (s) => s.deletedVillagers || null, fmt: (v) => t('{v} per game', { v: num(v, 1) }), high: true },
@@ -241,13 +246,13 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const nm = (p) => esc(p.nick || p.name);
 
   const rowsFor = (team) => team.map((p) => {
-    const top = Object.entries(p.units).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0];
+    const top = armyTop(p.units);
     const ch = p.nick ? change.get(p.name) : null;
     return `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
       <td>${mmss(p.feudal)}</td><td>${mmss(p.castle)}</td><td>${mmss(p.imperial)}</td>
       <td>${p.darkIdle == null ? '–' : mmss(p.darkIdle)}</td>
       <td>${p.firstMilitary == null ? '–' : `${mmss(p.firstMilitary)}<small>${esc(p.firstMilitaryUnit || '')}</small>`}</td>
-      <td>${p.villagers}</td><td>${p.military}</td>
+      <td>${p.villagers}${p.fishingShips ? `<small>${`🐟 ${tn(p.fishingShips, '{n} fishing ship', '{n} fishing ships')}`}</small>` : ''}</td><td>${p.military}</td>
       <td class="topu">${top ? `<div class="tu">${unitIcons[top[0]] ? `<img src="${asset(`img/aoe/${unitIcons[top[0]]}.png`)}" alt="">` : '<i></i>'}<span><b>${top[1]}</b><small>${esc(top[0])}</small></span></div>` : '–'}</td>
       <td>${p.apm}</td>
       <td class="${ch != null ? cls(ch) : ''}">${ch != null ? signed(ch, 1) : '–'}</td></tr>`;
@@ -262,7 +267,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const th = (label, title) => `<th${title ? ` title="${t(title)}"` : ''}>${t(label)}</th>`;
   const table = `<div class="table-wrap"><table class="gtable"><thead><tr>${th('Player')}${th('Feudal')}${th('Castle')}${th('Imperial')}
       ${th('Dark Age idle', 'Town Center idle before the Feudal click (only maps with a starting TC)')}${th('First army')}
-      ${th('Villagers', 'Villagers queued')}${th('Military', 'Military units queued')}${th('Top unit')}${th('APM', 'Actions per minute')}${th('Pts', 'Komunjara Elo change from this game')}</tr></thead>
+      ${th('Villagers', 'Villagers and fishing ships queued')}${th('Military', 'Military units queued')}${th('Top unit')}${th('APM', 'Actions per minute')}${th('Pts', 'Komunjara Elo change from this game')}</tr></thead>
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${result(i)}</td></tr>${rowsFor(tm)}</tbody>`).join('')}
     </table></div>`;
   const tableAct = `<h3 class="section-title">${t('Attacks, teamwork &amp; market')}</h3>
@@ -270,17 +275,18 @@ export async function renderGame(el, game, detail, byProfile, h) {
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${result(i)}</td></tr>${rowsAct(tm)}</tbody>`).join('')}
     </table></div>`;
 
+  const anyFish = P.some((p) => p.fishingShips), anyTrade = P.some((p) => p.tradeUnits);
   const first = (n, ms) => `${n ?? 0}${ms != null ? `<small>${t('first {t}', { t: mmss(ms) })}</small>` : ''}`;
   const rows2 = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
       <td>${p.townCenters ?? '–'}</td><td>${first(p.castles, p.firstCastle)}</td><td>${first(p.towers, p.firstTower)}</td><td>${p.outposts ?? '–'}</td>
-      <td>${p.siege ?? '–'}</td><td>${first(p.farms, p.firstFarm)}</td><td>${first(p.tradeUnits, p.firstTrade)}</td><td>${p.fishTraps ?? '–'}</td></tr>`).join('');
-  const table2 = s.players[0].outposts === undefined ? '' : `<h3 class="section-title">${t('Buildings &amp; trade')}</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('TCs', 'Town Centers placed')}${th('Castles', 'Castles, Kreposts and Donjons placed')}${th('Towers')}${th('Outposts')}${th('Siege', 'Siege units queued: rams, mangonels, scorpions, bombard cannons, trebuchets, siege towers…')}${th('Farms')}${th('Trade', 'Trade carts and cogs queued')}${th('Fish traps')}</tr></thead>
-      ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="9">${result(i)}</td></tr>${rows2(tm)}</tbody>`).join('')}
+      <td>${p.siege ?? '–'}</td><td>${first(p.farms, p.firstFarm)}</td>${anyTrade ? `<td>${first(p.tradeUnits, p.firstTrade)}</td>` : ''}${anyFish ? `<td>${p.fishingShips ?? 0}</td>` : ''}<td>${p.fishTraps ?? '–'}</td></tr>`).join('');
+  const table2 = s.players[0].outposts === undefined ? '' : `<h3 class="section-title">${t('Economy &amp; buildings')}</h3>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('TCs', 'Town Centers placed')}${th('Castles', 'Castles, Kreposts and Donjons placed')}${th('Towers')}${th('Outposts')}${th('Siege', 'Siege units queued: rams, mangonels, scorpions, bombard cannons, trebuchets, siege towers…')}${th('Farms')}${anyTrade ? th('Trade', 'Trade carts and cogs queued (economy units, not villagers)') : ''}${anyFish ? th('Fishing ships', 'Fishing ships queued (also counted with the villagers)') : ''}${th('Fish traps')}</tr></thead>
+      ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="${7 + anyTrade + anyFish}">${result(i)}</td></tr>${rows2(tm)}</tbody>`).join('')}
     </table></div>`;
 
   const award = (icon, title, p, text) => (p ? `<div class="gaward"><span>${icon}</span><div><b>${t(title)}</b>${nm(p)} · ${text}</div></div>` : '');
-  const tops = (p) => Object.entries(p.units).filter(([u]) => u !== 'Villager').sort((a, b) => b[1] - a[1])[0] || ['', 0];
+  const tops = (p) => armyTop(p.units) || ['', 0];
   const spam = best((p) => tops(p)[1]);
   // Warmonger: big army and many attacks, each as a z-score among this game's players (needs at least one attack).
   const zIn = (k) => { const v = P.map((p) => p[k] || 0); const m = v.reduce((a, b) => a + b, 0) / v.length; const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; return (p) => ((p[k] || 0) - m) / sd; };
@@ -306,6 +312,8 @@ export async function renderGame(el, game, detail, byProfile, h) {
     award('🎒', 'Homeless', best((p) => (p.nomad ? p.firstTc : null)), t('Town Center placed at {t}', { t: mmss(best((p) => (p.nomad ? p.firstTc : null))?.firstTc) })),
     award('🏛️', 'Expansionist', best((p) => p.townCenters || null), tn(best((p) => p.townCenters || null)?.townCenters, '{n} Town Centers')),
     award('🚜', 'Farmer', best((p) => p.farms || null), tn(best((p) => p.farms || null)?.farms, '{n} farms')),
+    award('🎣', 'Old Man and the Sea', best((p) => p.fishingShips || null), tn(best((p) => p.fishingShips || null)?.fishingShips, '{n} fishing ship', '{n} fishing ships')),
+    award('🛤️', 'Silk Road', best((p) => p.tradeUnits || null), tn(best((p) => p.tradeUnits || null)?.tradeUnits, '{n} trade unit', '{n} trade units')),
     award('🐟', 'Fish Farmer', best((p) => p.fishTraps || null), tn(best((p) => p.fishTraps || null)?.fishTraps, '{n} fish traps')),
     award('⚡', 'Tower Rush', best((p) => p.firstTower, false), t('first tower at {t}', { t: mmss(best((p) => p.firstTower, false)?.firstTower) })),
     award('🔭', 'Lookout', best((p) => p.outposts || null), tn(best((p) => p.outposts || null)?.outposts, '{n} outposts')),

@@ -33,7 +33,7 @@ RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its repla
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 10  # bump to re-parse all replays after changing the stats
+VERSION = 11  # bump to re-parse all replays after changing the stats (11: fishing ships count as villagers)
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -49,6 +49,7 @@ ADV_TECHS = {249, 221, 12, 182, 279,                                   # Hand Ca
              316, 319, 441, 439, 231, 252, 45, 233, 230, 438,          # monastery
              50, 51, 47, 93, 377, 380, 608, 322, 54, 194, 64}          # university
 VILLAGER = {83, 293}
+FISHING = {13}       # fishing ships: economy, counted with the villagers ("villagers" = villagers + fishing ships)
 NOT_MILITARY = VILLAGER | {128, 13, 2356, 17, 545, 125}  # trade cart, fishing ships, trade cog, transport, monk
 CASTLES = {82, 1251, 1665}
 TOWERS = {79, 566, 234, 235, 236}
@@ -183,7 +184,7 @@ def summarise(game, record, objects, technologies, recorder=None):
     buckets = int(length // BUCKET_MS) + 1
     st = {pid: {
         "actions": 0, "tech": {}, "units": collections.Counter(), "buildings": collections.Counter(),
-        "villagers": 0, "military": 0, "firstMilitary": None, "firstMilitaryUnit": None,
+        "villagers": 0, "fishingShips": 0, "military": 0, "firstMilitary": None, "firstMilitaryUnit": None,
         "firstCastle": None, "castles": 0, "towers": 0, "townCenters": 0, "walls": 0, "farms": 0,
         "techs": 0, "techSet": set(), "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
@@ -222,6 +223,10 @@ def summarise(game, record, objects, technologies, recorder=None):
                 s["firstVillager"] = s["firstVillager"] if s["firstVillager"] is not None else ms
                 if "feudal" not in s["tech"]:
                     s["tcQueue"].append((ms, n * VILL_MS))
+            elif uid in FISHING:
+                s["villagers"] += n
+                s["fishingShips"] += n
+                s["timeline"]["villagers"][b] += n
             elif uid not in NOT_MILITARY:
                 s["unitFirst"].setdefault(uid, ms)
                 s["military"] += n
@@ -400,7 +405,7 @@ def summarise(game, record, objects, technologies, recorder=None):
             "apm": round(s["actions"] / (length / 60000)) if length else 0,
             **{k: s["tech"].get(k) for k in TECHS.values()},
             "darkIdle": idle,
-            "villagers": s["villagers"], "military": s["military"],
+            "villagers": s["villagers"], "fishingShips": s["fishingShips"], "military": s["military"],
             "firstMilitary": s["firstMilitary"], "firstMilitaryUnit": s["firstMilitaryUnit"],
             "firstCastle": s["firstCastle"], "castles": s["castles"], "towers": s["towers"],
             "townCenters": s["townCenters"], "walls": s["walls"], "farms": s["farms"], "techs": s["techs"],
@@ -431,17 +436,25 @@ def summarise(game, record, objects, technologies, recorder=None):
 
 
 SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loom", "wheelbarrow", "handCart",
-         "doubleBit", "horseCollar", "darkIdle", "villagers", "military", "firstMilitary", "firstMilitaryUnit",
+         "doubleBit", "horseCollar", "darkIdle", "villagers", "fishingShips", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
          "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly",
          "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege",
          "forwardCastles", "uniqueTechs", "advTechs", "spread", "hits", "firstVictim", "chat", "recorder"]
 
 
+# Not army: left out of the top unit ("main army").
+NOT_ARMY = {"Villager", "Fishing Ship", "Trade Cart", "Trade Cog", "Transport Ship"}
+
+
+def top_unit(units):
+    return max(((u, n) for u, n in units.items() if u not in NOT_ARMY), key=lambda kv: kv[1], default=(None, 0))
+
+
 def short(summary):
-    """Compact version for data/replays.json: the fields season facts need, plus the top unit."""
+    """Compact version for data/replays.json: the fields season facts need, plus the top army unit."""
     return {"id": summary["id"], "length": summary["length"], "players": [
-        {**{k: p.get(k) for k in SHORT}, "topUnit": max(p["units"].items(), key=lambda kv: kv[1], default=(None, 0))}
+        {**{k: p.get(k) for k in SHORT}, "topUnit": top_unit(p["units"])}
         for p in summary["players"]]}
 
 

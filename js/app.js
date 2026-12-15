@@ -1,12 +1,12 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261215221609';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261215221609';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261215221609';
-import { expectedWin } from './split.js?v=20261215221609';
-import { renderProfile } from './profile.js?v=20261215221609';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261215221609';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261215221609';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261215221609';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261215221609';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261216003113';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261216003113';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261216003113';
+import { expectedWin } from './split.js?v=20261216003113';
+import { renderProfile } from './profile.js?v=20261216003113';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261216003113';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261216003113';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261216003113';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261216003113';
 
 applyStatic();
 
@@ -416,7 +416,7 @@ function fillReplayBox(nick, idx) {
       ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? t('{tiles} from an enemy TC · {games}', { tiles: tn(Math.round(s.tcEnemy ?? 0), '{n} tiles'), games: games(s.nomadGames) }) : t('no nomad games'))}
       ${f('Villagers deleted / game', n1(s.deletedVillagers))}
       ${f('Town Centers / game', n1(s.townCenters))}${f('Farms / game', s.farms != null ? Math.round(s.farms) : '–', s.firstFarm != null ? t('first farm at {t}', { t: mm(s.firstFarm) }) : '')}
-      ${f('Towers / game', n1(s.towers), s.towerGames ? t('first at {t} · {games}|tower', { t: mm(s.firstTower), games: games(s.towerGames) }) : t('never built one'))}${f('Outposts / game', n1(s.outposts))}${f('Fish traps / game', n1(s.fishTraps))}
+      ${f('Towers / game', n1(s.towers), s.towerGames ? t('first at {t} · {games}|tower', { t: mm(s.firstTower), games: games(s.towerGames) }) : t('never built one'))}${f('Outposts / game', n1(s.outposts))}${f('Fish traps / game', n1(s.fishTraps))}${f('Fishing ships / game', n1(s.fishingShips), s.fishGames ? games(s.fishGames) : t('never fished'))}
       ${f('Trade units / game', s.tradeUnits != null ? Math.round(s.tradeUnits) : '–', s.tradeGames ? t('first at {t} · {games}|trade', { t: mm(s.firstTrade), games: games(s.tradeGames) }) : t('no trade'))}${f('Rams / game', n1(s.rams))}
       ${f('APM', s.apm != null ? Math.round(s.apm) : '–')}${f('Castles / game', n1(s.castles))}
       ${f('Flares / game', n1(s.flares))}${f('Market trades / game', s.market != null ? num(s.market, 0) : '–')}

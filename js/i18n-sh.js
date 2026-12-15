@@ -229,6 +229,8 @@ export default {
   'never built one': 'nikad nije sagradio nijednu',
   'Outposts / game': 'Osmatračnice / meč',
   'Fish traps / game': 'Zamke za ribu / meč',
+  'Fishing ships / game': 'Ribarski brodovi / meč',
+  'never fished': 'nikad nije pecao',
   'Trade units / game': 'Trgovci / meč',
   'first at {t} · {games}|trade': 'prvi u {t} · {games}',
   'no trade': 'bez trgovine',
