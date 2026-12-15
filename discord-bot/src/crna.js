@@ -1,11 +1,10 @@
 // Deksterova crna lista in Discord: /crna-lista upis | oprost | ponisti | stanje.
 // Entries live in KV ('crna-lista'); the site reads them from GET /crna-lista.json (js/crna.js computes the standings).
-// Only gosn Dekster (CRNA_LISTA_ADMINS in wrangler.toml) and server admins may write; anyone may look.
+// Only gosn Dekster (CRNA_LISTA_ADMINS in wrangler.toml) may write; anyone may look.
 import { standings } from '../../js/crna.js';
 import { SEED } from './crna-seed.js';
 
 const KEY = 'crna-lista';
-const ADMIN = 0x8n, MANAGE_GUILD = 0x20n;
 
 export async function loadList(env) {
   const raw = await env.STATE.get(KEY);
@@ -23,9 +22,7 @@ export async function listJson(env) {
 const admins = (env) => String(env.CRNA_LISTA_ADMINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const firstAdmin = (env) => admins(env)[0] || null;
 function mayWrite(env, it) {
-  const id = it.member?.user?.id ?? it.user?.id;
-  const perms = BigInt(it.member?.permissions || 0);
-  return admins(env).includes(id) || (perms & ADMIN) !== 0n || (perms & MANAGE_GUILD) !== 0n;
+  return admins(env).includes(it.member?.user?.id ?? it.user?.id);
 }
 
 const num = (x) => x.toLocaleString('hr', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

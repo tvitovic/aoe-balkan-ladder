@@ -9,6 +9,7 @@ const cmd = (member, name, options = []) => ({ type: 2, member, data: { name: 'c
 const show = async (label, res) => { const b = await res.json(); console.log(`-- ${label}\n${b.data.content ?? JSON.stringify(b.data.choices?.map((c) => c.name))}${b.data.flags ? '   (samo on vidi)' : ''}`); };
 
 await show('stanje', await crnaCommand(env, cmd(someone, 'stanje')));
+await show('upis kao admin servera (ne smije)', await crnaCommand(env, cmd({ user: { id: '2', username: 'admin' }, permissions: '8' }, 'upis', [{ name: 'igrac', value: 'tomo' }])));
 await show('upis bez dozvole', await crnaCommand(env, cmd(someone, 'upis', [{ name: 'igrac', value: 'tomo' }])));
 await show('upis Valanar + duševna bol', await crnaCommand(env, cmd(dekster, 'upis', [{ name: 'igrac', value: 'valanar' }, { name: 'dusevna_bol', value: true }])));
 await show('oprost Athena 1', await crnaCommand(env, cmd(dekster, 'oprost', [{ name: 'igrac', value: 'Athena' }, { name: 'nqq', value: 1 }, { name: 'razlog', value: 'donijela rakiju' }])));

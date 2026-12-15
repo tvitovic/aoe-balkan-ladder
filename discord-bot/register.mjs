@@ -12,18 +12,18 @@ const commands = [{
   name: 'crna-lista',
   description: 'Deksterova crna lista: tko je quittao, a da nije pitao',
   options: [
-    { type: 1, name: 'upis', description: 'Upiši rage quit (samo gosn Dekster i admini)', options: [
+    { type: 1, name: 'upis', description: 'Upiši rage quit (samo gosn Dekster)', options: [
       player,
       { type: 5, name: 'dusevna_bol', description: '+0,5 nqq za duševnu bol gosn Dekstera', required: false },
       { type: 10, name: 'nqq', description: 'Koliko nqq (zadano 1)', required: false, min_value: 0.1, max_value: 20 },
       { type: 3, name: 'razlog', description: 'Razlog (zadano: Rage quit)', required: false, max_length: 120 },
     ] },
-    { type: 1, name: 'oprost', description: 'Poseban oprost (samo gosn Dekster i admini)', options: [
+    { type: 1, name: 'oprost', description: 'Poseban oprost (samo gosn Dekster)', options: [
       player,
       { type: 10, name: 'nqq', description: 'Koliko nqq oprostiti (zadano 0,5)', required: false, min_value: 0.1, max_value: 20 },
       { type: 3, name: 'razlog', description: 'Razlog, npr. ispričao se', required: false, max_length: 120 },
     ] },
-    { type: 1, name: 'ponisti', description: 'Poništi zadnji upis (samo gosn Dekster i admini)' },
+    { type: 1, name: 'ponisti', description: 'Poništi zadnji upis (samo gosn Dekster)' },
     { type: 1, name: 'stanje', description: 'Pokaži tko je na crnoj listi' },
   ],
 }];

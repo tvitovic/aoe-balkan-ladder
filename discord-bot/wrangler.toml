@@ -21,7 +21,7 @@ LADDER_URL = "https://aoebalkan.com/sh/balkan-tablica"
 CHANNEL_ID = "699587694732247101"
 DISCORD_APP_ID = "1580967764414177443"
 DISCORD_PUBLIC_KEY = "ac1a362e9d2c6c2279163cf4cfe4d01353b6c15e285c4160763fce8da28777cb"
-# Who may write to Deksterova crna lista (/crna-lista upis, oprost, ponisti), besides server admins:
+# Who may write to Deksterova crna lista (/crna-lista upis, oprost, ponisti):
 # Discord user ids, comma separated. The first one is gosn Dekster ("Moli za oprost" on the site).
 CRNA_LISTA_ADMINS = "720353802506731521"
 # DISCORD_TOKEN is a secret: npx wrangler secret put DISCORD_TOKEN
