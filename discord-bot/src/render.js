@@ -137,9 +137,8 @@ export function splitOptions(players, ratings, rankSplits) {
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`);
 const pad = (s, n, right = false) => { s = String(s); s = s.length > n ? s.slice(0, n) : s; return right ? s.padStart(n) : s.padEnd(n); };
 
-import { analyze } from './analyze.js';
 
-// Replay stats and match analysis: extra embeds added to the result message.
+// Replay stats: extra embed added to the result message.
 // cardUrl: the match card image (data/cards/<id>.webp); it replaces the text table and the awards.
 export function statsEmbeds(rep, nickOf, map, roastLine = null, cardUrl = null) {
   const P = rep.players.map((p) => ({ ...p, nick: nickOf(p.id) || p.name }));
@@ -187,19 +186,5 @@ export function statsEmbeds(rep, nickOf, map, roastLine = null, cardUrl = null) 
       description: `${roastLine ? `😏 ${roastLine}\n\n` : ''}\`\`\`\n${lines.join('\n')}\n\`\`\`\n* pobjednici · vremena su vrijeme u igri`,
       fields: fields.length ? [{ name: '🏅 Nagrade meča', value: '\u200b' }, ...fields] : [],
   }];
-  const a = analyze(rep, nickOf);
-  if (a) {
-    const list = (xs) => xs.map((x) => `• ${x}`).join('\n');
-    embeds.push({
-      title: '🔍 Zašto je meč tako završio',
-      color: 0x2e7d32,
-      fields: [
-        ...(a.win.length ? [{ name: '✅ Pobjednici su', value: list(a.win) }] : []),
-        ...(a.lose.length ? [{ name: '❌ Poraženima je falilo', value: list(a.lose) }] : []),
-        ...(a.note.length ? [{ name: '\u200b', value: list(a.note) }] : []),
-      ],
-      footer: { text: 'Procjena iz snimka (komande igrača), ne iz stanja igre' },
-    });
-  }
   return embeds;
 }

@@ -1,12 +1,13 @@
 // AoE Balkan Discord bot (Cloudflare Worker).
-// - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date
+// - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date;
+//   while a lobby is open the run checks it every 5 s until shortly before the next run
 //   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
 // - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 
 import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
-import { openLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
+import { openLobbies, watchLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds, SPLIT_AT } from './render.js';
 import { roast, RECENT_MAX } from './roast.js';
 
@@ -151,8 +152,41 @@ async function postStats(env, R, st) {
   return true;
 }
 
+// New players, name or map of an open lobby: update its message.
+async function updateLobby(env, R, st, l) {
+  const players = withNick(R, l.players);
+  if (sig(players) === sig(st.players) && l.name === st.name && l.map === st.map) return;
+  Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
+  // Keep the split current; drop it when someone leaves a full lobby (Split teams shows again at 8).
+  if (st.split) st.split = players.length >= SPLIT_AT ? splitOptions(players, R.real, rankSplits) : null;
+  await edit(env, st);
+}
+
+// While one of our lobbies is open the cron run keeps checking the lobbies every 5 s until shortly before the
+// next run, so a full lobby gets the Split teams button within seconds instead of up to a minute (the lobby
+// feed itself changes about every 15 s). Once the game starts the plain minute tick is enough.
+const WATCH_UNTIL = 50e3; // ms after the start of the cron run
+const WATCH_EVERY = 5e3;
+async function watch(env, R, startedAt, prevText) {
+  const ms = (env.WATCH_MS ?? WATCH_UNTIL) - (Date.now() - startedAt);
+  if (ms < WATCH_EVERY) return;
+  await watchLobbies(R.lobbyMatch, ms, WATCH_EVERY, async (lobbies) => {
+    let open = false;
+    for (const id of await getActive(env)) {
+      const l = lobbies.get(id);
+      if (!l) continue; // closed: the next minute tick checks whether the game started
+      const st = await load(env, id);
+      if (st?.phase !== 'lobby') continue;
+      open = true;
+      await updateLobby(env, R, st, l);
+    }
+    return open;
+  }, prevText);
+}
+
 // ---------- Cron: every minute ----------
 async function tick(env) {
+  const startedAt = Date.now();
   const R = await ratings(env);
   const lobbies = await openLobbies(R.lobbyMatch);
   let active = await getActive(env);
@@ -164,15 +198,8 @@ async function tick(env) {
     if (!st || st.phase === 'gone') continue;
     if (st.phase === 'lobby') {
       const l = lobbies.get(id);
-      if (l) {
-        const players = withNick(R, l.players);
-        if (sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map) {
-          Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
-          // Keep the split current; drop it when someone leaves a full lobby (Split teams shows again at 8).
-          if (st.split) st.split = players.length >= SPLIT_AT ? splitOptions(players, R.real, rankSplits) : null;
-          await edit(env, st);
-        }
-      } else {
+      if (l) await updateLobby(env, R, st, l);
+      else {
         Object.assign(st, { phase: 'starting', goneAt: new Date().toISOString() });
         await edit(env, st);
       }
@@ -220,6 +247,7 @@ async function tick(env) {
   }
   if (JSON.stringify(keep) !== JSON.stringify(active)) await setActive(env, keep);
   console.log(`tick: ${lobbies.size} balkan lobbies open, following ${keep.length}`);
+  if (keep.some((id) => lobbies.has(id))) await watch(env, R, startedAt, lobbies.text);
 }
 
 // ---------- Interactions (slash command and button) ----------
@@ -312,7 +340,8 @@ export default {
     return ephemeral('Nepoznata komanda.');
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(tick(env).catch((e) => console.error('tick failed', e)));
+    // Awaited (not waitUntil): a run that watches an open lobby takes up to about 50 s.
+    await tick(env).catch((e) => console.error('tick failed', e));
   },
 };
 

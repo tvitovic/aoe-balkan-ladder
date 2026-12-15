@@ -26,24 +26,63 @@ async function firstMessage(handler, timeoutMs = 8000) {
   });
 }
 
-// Open lobbies whose name contains lobbyMatch: Map id -> { id, name, map, total, players: [{ profileId, name, slot }] }.
+// Lobby state from feed events: raw is Map id -> { id, name, map, total, slots: Map(slot -> slot data) }.
+function applyLobbyEvents(raw, events, lobbyMatch) {
+  for (const ev of events) {
+    const d = ev.data || {};
+    const l = raw.get(d.matchId);
+    if (ev.type === 'lobbyAdded') {
+      if ((d.name || '').toLowerCase().includes(lobbyMatch)) raw.set(d.matchId, { id: d.matchId, name: d.name, map: d.mapName, total: d.totalSlotCount || 8, slots: new Map() });
+    } else if (!l) continue;
+    else if (ev.type === 'lobbyUpdated') {
+      if (d.name != null) l.name = d.name;
+      if (d.mapName != null) l.map = d.mapName;
+      if (d.totalSlotCount != null) l.total = d.totalSlotCount;
+    } else if (ev.type === 'lobbyRemoved') raw.delete(d.matchId);
+    else if (ev.type === 'slotAdded') l.slots.set(d.slot, { ...d });
+    else if (ev.type === 'slotUpdated') l.slots.set(d.slot, { ...(l.slots.get(d.slot) || {}), ...d });
+    else if (ev.type === 'slotRemoved') l.slots.delete(d.slot);
+  }
+}
+
+// Map id -> { id, name, map, total, players: [{ profileId, name, slot }] } (players only, not AI or spectators).
+function toLobbies(raw) {
+  const out = new Map();
+  for (const l of raw.values()) {
+    const players = [...l.slots.values()]
+      .filter((p) => p.profileId > 0 && (!p.status || p.status === 'player'))
+      .sort((a, b) => a.slot - b.slot)
+      .map((p) => ({ profileId: p.profileId, name: p.name, slot: p.slot }));
+    out.set(l.id, { id: l.id, name: l.name, map: l.map, total: l.total, players });
+  }
+  return out;
+}
+
+// Open lobbies whose name contains lobbyMatch (see toLobbies). The raw feed text is kept as .text, so a
+// later poll can skip parsing when nothing changed.
 export async function openLobbies(lobbyMatch) {
-  const events = JSON.parse(await firstMessage('lobbies'));
-  const lobbies = new Map();
-  for (const ev of events) {
-    if (ev.type === 'lobbyAdded' && (ev.data.name || '').toLowerCase().includes(lobbyMatch)) {
-      const d = ev.data;
-      lobbies.set(d.matchId, { id: d.matchId, name: d.name, map: d.mapName, total: d.totalSlotCount || 8, players: [] });
-    }
+  const text = await firstMessage('lobbies');
+  const raw = new Map();
+  applyLobbyEvents(raw, JSON.parse(text), lobbyMatch);
+  const out = toLobbies(raw);
+  out.text = text;
+  return out;
+}
+
+// Polls the open lobbies every `every` ms for `ms` (the feed itself changes about every 15 s) and calls
+// onChange(lobbies) when something changed; stops early when onChange returns false.
+export async function watchLobbies(lobbyMatch, ms, every, onChange, prevText = null) {
+  const end = Date.now() + ms;
+  while (Date.now() + every < end) {
+    await new Promise((r) => setTimeout(r, every));
+    let text;
+    try { text = await firstMessage('lobbies'); } catch (e) { console.warn(e.message); continue; }
+    if (text === prevText) continue; // nothing changed: no parsing (CPU time)
+    prevText = text;
+    const raw = new Map();
+    applyLobbyEvents(raw, JSON.parse(text), lobbyMatch);
+    if (await onChange(toLobbies(raw)) === false) return;
   }
-  for (const ev of events) {
-    const l = ev.type === 'slotAdded' && lobbies.get(ev.data.matchId);
-    if (l && ev.data.profileId > 0 && (!ev.data.status || ev.data.status === 'player')) {
-      l.players.push({ profileId: ev.data.profileId, name: ev.data.name, slot: ev.data.slot });
-    }
-  }
-  for (const l of lobbies.values()) l.players.sort((a, b) => a.slot - b.slot);
-  return lobbies;
 }
 
 // Recent matches of these players (aoe2companion), including games still running.
