@@ -89,6 +89,11 @@
    "k": "ecoNotArmy:4",
    "k2": "santaLost:3",
    "who": "Jimmy"
+  },
+  {
+   "k": "fallback:0",
+   "k2": "pacifist:2",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -216,6 +221,13 @@
    "extra": "**Ceepki**: 11.500 resursa slinga, nula zahvalnosti na tabeli. **Jimmy**, gdje su pare?",
    "k": "ecoNotArmy:4",
    "k2": "santaLost:3",
+   "who": "Jimmy"
+  },
+  "528047148": {
+   "text": "Pobjednici su napravili 1.052 vojnika, poraženi 892. **Jimmy** je dao najmanji doprinos (136).",
+   "extra": "**uux** je do 27. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "fallback:0",
+   "k2": "pacifist:2",
    "who": "Jimmy"
   }
  }
