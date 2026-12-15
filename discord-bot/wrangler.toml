@@ -19,6 +19,8 @@ SITE = "https://tvitovic.github.io/aoe-balkan-ladder"
 LADDER_URL = "https://aoebalkan.com/sh/balkan-tablica"
 # Channel where new lobbies are posted automatically (#matchmaking on the AoE Balkan server).
 CHANNEL_ID = "699587694732247101"
+# Role pinged at the top of each automatically found lobby (@monks). Empty: no ping.
+LOBBY_PING_ROLE = "712753363535790081"
 DISCORD_APP_ID = "1580967764414177443"
 DISCORD_PUBLIC_KEY = "ac1a362e9d2c6c2279163cf4cfe4d01353b6c15e285c4160763fce8da28777cb"
 # Who may write to Deksterova crna lista (/crna-lista upis, oprost, ponisti):

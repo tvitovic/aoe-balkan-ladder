@@ -66,8 +66,12 @@ const sig = (list) => list.map((p) => p.profileId).join(',');
 // ---------- Message per lobby ----------
 // Links in the message go to LADDER_URL (the ladder page on aoebalkan.com), else to the ladder site.
 const view = (env, st) => { const page = env.LADDER_URL || env.SITE; return render(st, page, page); };
-async function post(env, st) {
-  const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...view(env, st), ...noPings });
+// A lobby found automatically pings the role LOBBY_PING_ROLE (@monks) at the top of the message.
+// Only the first post pings; edits keep the text and ping nobody.
+async function post(env, st, ping = false) {
+  const role = ping && env.LOBBY_PING_ROLE;
+  const head = role ? { content: `<@&${role}>`, allowed_mentions: { parse: [], roles: [role] } } : noPings;
+  const msg = await discord(env, 'POST', `/channels/${st.channelId}/messages`, { ...view(env, st), ...head });
   st.messageId = msg.id;
   await save(env, st);
 }
@@ -243,7 +247,7 @@ async function tick(env) {
       if (keep.includes(l.id) || !l.players.some((p) => R.byProfile[p.profileId])) continue;
       const old = await load(env, l.id);
       if (old && old.phase !== 'cancelled') continue; // already posted (also when it was followed by /lobby)
-      await post(env, newState(R, l, env.CHANNEL_ID));
+      await post(env, newState(R, l, env.CHANNEL_ID), true);
       keep.push(l.id);
     }
   }
