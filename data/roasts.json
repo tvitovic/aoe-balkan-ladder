@@ -104,6 +104,11 @@
    "k": "tooAggressive:5",
    "k2": "upset:4",
    "who": "Ceepki"
+  },
+  {
+   "k": "earlyRush:0",
+   "k2": "flares:1",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -253,6 +258,13 @@
    "k": "tooAggressive:5",
    "k2": "upset:4",
    "who": "Ceepki"
+  },
+  "528231837": {
+   "text": "**Jimmy** je napao već u 10:08. Drush koji je zaboravio da protivnici imaju Loom.",
+   "extra": "**Jimmy** je komunicirao isključivo flareovima, 33 puta. Poruka je i dalje nejasna.",
+   "k": "earlyRush:0",
+   "k2": "flares:1",
+   "who": "Jimmy"
   }
  }
 }
