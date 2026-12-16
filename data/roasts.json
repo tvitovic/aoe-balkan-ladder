@@ -99,6 +99,11 @@
    "k": "noLoom:2",
    "k2": "deletes:0",
    "who": "Ceepki"
+  },
+  {
+   "k": "tooAggressive:5",
+   "k2": "upset:4",
+   "who": "Ceepki"
   }
  ],
  "games": {
@@ -240,6 +245,13 @@
    "extra": "**Ceepki** je obrisao 29 villagera. Navodno slučajno, Delete je preblizu.",
    "k": "noLoom:2",
    "k2": "deletes:0",
+   "who": "Ceepki"
+  },
+  "528062680": {
+   "text": "**Ceepki** je napadao 125 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "Elo kaže 62%, a Trebuchet ne čita elo.",
+   "k": "tooAggressive:5",
+   "k2": "upset:4",
    "who": "Ceepki"
   }
  }
