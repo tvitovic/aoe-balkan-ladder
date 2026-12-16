@@ -109,6 +109,11 @@
    "k": "earlyRush:0",
    "k2": "flares:1",
    "who": "Jimmy"
+  },
+  {
+   "k": "bigArmyLost:0",
+   "k2": "santaLost:0",
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -265,6 +270,13 @@
    "k": "earlyRush:0",
    "k2": "flares:1",
    "who": "Jimmy"
+  },
+  "528249824": {
+   "text": "**Ceki** je napravio 894 vojnika, najviše u meču, i opet izgubio. **Tomo** je imao 539. **Tomo**, pitanje je za tebe.",
+   "extra": "**Valanar** je slingovao 11.500 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "bigArmyLost:0",
+   "k2": "santaLost:0",
+   "who": "Tomo"
   }
  }
 }
