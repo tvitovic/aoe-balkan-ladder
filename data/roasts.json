@@ -129,6 +129,11 @@
    "k": "lateCastle:0",
    "k2": null,
    "who": "eXvision"
+  },
+  {
+   "k": "deadHeat:0",
+   "k2": "santaLost:1",
+   "who": "Ceki"
   }
  ],
  "games": {
@@ -313,6 +318,13 @@
    "k": "lateCastle:0",
    "k2": null,
    "who": "eXvision"
+  },
+  "528444145": {
+   "text": "Vojske 2.951 : 2.905, skoro isto. Razlika je bila u tome što je **Ceki** svoju vojsku čuvao za neki drugi meč.",
+   "extra": "**Ceepki** je slingovao 16.300 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "deadHeat:0",
+   "k2": "santaLost:1",
+   "who": "Ceki"
   }
  }
 }
