@@ -139,6 +139,11 @@
    "k": "lowApm:0",
    "k2": null,
    "who": "Valanar"
+  },
+  {
+   "k": "fallback:3",
+   "k2": "firstResign:2",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -337,6 +342,13 @@
    "k": "lowApm:0",
    "k2": null,
    "who": "Valanar"
+  },
+  "528459576": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Jimmy** je bio najbliži.",
+   "extra": "**Ceki** je kliknuo resign 1 minut prije ostalih. Gotovo je kad **Ceki** kaže da je gotovo.",
+   "k": "fallback:3",
+   "k2": "firstResign:2",
+   "who": "Jimmy"
   }
  }
 }
