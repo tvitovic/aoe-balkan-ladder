@@ -134,6 +134,11 @@
    "k": "deadHeat:0",
    "k2": "santaLost:1",
    "who": "Ceki"
+  },
+  {
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -325,6 +330,13 @@
    "k": "deadHeat:0",
    "k2": "santaLost:1",
    "who": "Ceki"
+  },
+  "528454439": {
+   "text": "**Valanar**: 24 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Valanar"
   }
  }
 }
