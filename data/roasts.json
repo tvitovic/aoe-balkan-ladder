@@ -114,6 +114,11 @@
    "k": "bigArmyLost:0",
    "k2": "santaLost:0",
    "who": "Tomo"
+  },
+  {
+   "k": "noImp:1",
+   "k2": "upset:0",
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -277,6 +282,13 @@
    "k": "bigArmyLost:0",
    "k2": "santaLost:0",
    "who": "Tomo"
+  },
+  "528259148": {
+   "text": "**Pudjo** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": "Po elu su poraženi bili favoriti sa 67%. Po igri nisu. Elo je, kao i uvijek, samo broj.",
+   "k": "noImp:1",
+   "k2": "upset:0",
+   "who": "Pudjo"
   }
  }
 }
