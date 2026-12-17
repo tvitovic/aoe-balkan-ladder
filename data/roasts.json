@@ -119,6 +119,11 @@
    "k": "noImp:1",
    "k2": "upset:0",
    "who": "Pudjo"
+  },
+  {
+   "k": "tooAggressive:0",
+   "k2": "oneUnit:0",
+   "who": "Jasar"
   }
  ],
  "games": {
@@ -289,6 +294,13 @@
    "k": "noImp:1",
    "k2": "upset:0",
    "who": "Pudjo"
+  },
+  "528428808": {
+   "text": "**Jasar** je napao 164 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": "**Valanar** je napravio 522 × Spearman. Raznovrsnost je precijenjena.",
+   "k": "tooAggressive:0",
+   "k2": "oneUnit:0",
+   "who": "Jasar"
   }
  }
 }
