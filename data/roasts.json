@@ -124,6 +124,11 @@
    "k": "tooAggressive:0",
    "k2": "oneUnit:0",
    "who": "Jasar"
+  },
+  {
+   "k": "lateCastle:0",
+   "k2": null,
+   "who": "eXvision"
   }
  ],
  "games": {
@@ -301,6 +306,13 @@
    "k": "tooAggressive:0",
    "k2": "oneUnit:0",
    "who": "Jasar"
+  },
+  "528436852": {
+   "text": "**eXvision** je u Castle Age ušao u 25:27, 6 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": null,
+   "k": "lateCastle:0",
+   "k2": null,
+   "who": "eXvision"
   }
  }
 }
