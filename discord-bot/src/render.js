@@ -58,18 +58,22 @@ function playedOption(split, teams) {
 // The game-stats link shows only once the replay stats are in the message (before that the site page is empty too).
 // Team split only for a full lobby (all 8 players in).
 export const SPLIT_AT = 8;
-const linkRow = (site, id, phase, stats = false, canSplit = false) => ({
+// Buttons under the message. join: page that opens AoE2 straight into the lobby (Discord link buttons
+// take only http(s) links, so the aoe2de:// link goes through the bot's /join/<id> page).
+const linkRow = (site, id, phase, stats = false, canSplit = false, join = null) => ({
   type: 1,
   components: [
+    ...(phase === 'lobby' && join ? [{ type: 2, style: 5, label: 'Uđi u lobi', url: `${join}/join/${id}`, emoji: { name: '🎮' } }] : []),
     ...(phase === 'lobby' && canSplit ? [{ type: 2, style: 1, custom_id: `split:${id}`, label: 'Split teams', emoji: { name: '⚖️' } }] : []),
-    phase === 'done' && stats
-      ? { type: 2, style: 5, label: 'Statistika partije', url: `${site}#game=${id}` }
-      : { type: 2, style: 5, label: 'Tablica', url: site },
+    ...(phase === 'done' && stats
+      ? [{ type: 2, style: 5, label: 'Statistika partije', url: `${site}#game=${id}` }, { type: 2, style: 5, label: 'Tablica sezone', url: site }]
+      : [{ type: 2, style: 5, label: 'Tablica', url: site }]),
   ],
 });
 
 // profile: base URL of the ladder page whose #player=<nickname> opens a profile (the new aoebalkan.com page).
-export function render(st, site, profile = site) {
+// join: base URL of the bot (its /join/<id> page), for the "Uđi u lobi" button while the lobby fills.
+export function render(st, site, profile = site, join = null) {
   const L = { profile };
   const head = st.map ? `Mapa: ${md(st.map)}` : '';
   const embed = { title: st.name || 'balkan', color: ORANGE, fields: [], footer: { text: `Lobby ID: ${st.id}` } };
@@ -81,7 +85,7 @@ export function render(st, site, profile = site) {
     const full = n >= SPLIT_AT;
     if (full) embed.fields.push(...splitFields(st.split, L));
     if (full && st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
-    return { embeds: [embed], components: [linkRow(site, st.id, 'lobby', false, full)] };
+    return { embeds: [embed], components: [linkRow(site, st.id, 'lobby', false, full, n < (st.total || 8) ? join : null)] };
   }
 
   if (st.phase === 'closed') {

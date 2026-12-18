@@ -152,6 +152,2260 @@
   }
  ],
  "games": {
+  "503669489": {
+   "text": "**fajerflaj**: 120 villagera i 4 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": "**Sarma** je poslao 25 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "ecoNotArmy:0",
+   "k2": "wololo:2",
+   "who": "fajerflaj"
+  },
+  "503680422": {
+   "text": "**Jimmy** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": null,
+   "k": "noEco:2",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "503686626": {
+   "text": "Wheelbarrow: nikad. **Sale** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "Sale"
+  },
+  "503695960": {
+   "text": "**Ceki** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "503891714": {
+   "text": "**Acke** je u Castle Age stigao u 25:33, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": null,
+   "k": "lateCastle:4",
+   "k2": null,
+   "who": "Acke"
+  },
+  "504301452": {
+   "text": "**Deskter**: 568 vojnika. **Mihac**: 285. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": "**Jasar** je do 28. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "bigArmyLost:2",
+   "k2": "pacifist:2",
+   "who": "Mihac"
+  },
+  "504313555": {
+   "text": "48 minuta igre, a **uux** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": null,
+   "k": "noImp:2",
+   "k2": null,
+   "who": "uux"
+  },
+  "504321153": {
+   "text": "**Zlatni židov**: 2:20 praznog TC-a u Dark Ageu. Ostatak meča je bio samo vraćanje tog duga.",
+   "extra": null,
+   "k": "darkIdle:1",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "504329263": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Jimmy** je bio najbliži.",
+   "extra": "Prva bijela zastava: **uux**, 24:18. Wonder za predaju je izgrađen.",
+   "k": "fallback:3",
+   "k2": "firstResign:1",
+   "who": "Jimmy"
+  },
+  "504570375": {
+   "text": "Poraženi su imali 478 villagera i 182 vojnika. **Athena** je mislio da se pobjeđuje Wonderom.",
+   "extra": null,
+   "k": "ecoNotArmy:2",
+   "k2": null,
+   "who": "Athena"
+  },
+  "504579976": {
+   "text": "Nema velike filozofije: 60 vojnika protiv 70. Najmanje vojske kod poraženih: **Mihac**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Mihac"
+  },
+  "504589358": {
+   "text": "Castle Age u 26:20. **Jimmy** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "504594289": {
+   "text": "Dok je **Athena** stigao u Castle (38:12), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": null,
+   "k": "lateCastle:2",
+   "k2": null,
+   "who": "Athena"
+  },
+  "504818139": {
+   "text": "**Athena** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": "**Athena** je predao prvi, u 36:57. Ostali su to shvatili kao savjet.",
+   "k": "ecoNotArmy:5",
+   "k2": "firstResign:0",
+   "who": "Athena"
+  },
+  "504836039": {
+   "text": "Castle Age u 21:48. **Stojko** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Stojko"
+  },
+  "504848798": {
+   "text": "**Brinouc** nije istražio Loom cijeli meč. Villageri su mu išli u šumu bez jakne.",
+   "extra": null,
+   "k": "noLoom:0",
+   "k2": null,
+   "who": "Brinouc"
+  },
+  "504857818": {
+   "text": "**Athena** je 169 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": null,
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Athena"
+  },
+  "504866844": {
+   "text": "**Sale** je vodio rat sa 537 vojnika, a **Brinouc** je vodio ekonomiju sa 16. Rat je izgubljen ekonomski.",
+   "extra": "**Athena** je prvu vojnu jedinicu napravio u 29. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "bigArmyLost:3",
+   "k2": "pacifist:0",
+   "who": "Brinouc"
+  },
+  "505081732": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 1.222 : 1.398 u vojsci, i prst pokazuje na **Ceepki**.",
+   "extra": "**Stojko** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "fallback:2",
+   "k2": "pacifist:0",
+   "who": "Ceepki"
+  },
+  "505305557": {
+   "text": "**Athena** je napravio 809 vojnika, najviše u meču, i opet izgubio. **Zlatni židov** je imao 190. **Zlatni židov**, pitanje je za tebe.",
+   "extra": "**Athena** je obrisao 25 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "bigArmyLost:0",
+   "k2": "deletes:0",
+   "who": "Zlatni židov"
+  },
+  "505316117": {
+   "text": "**Mihac** ni za 44 minute nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "**Mihac** je postavio 166 komada zida i opet izgubio. Protivnici su, izgleda, imali Petarde.",
+   "k": "noEco:0",
+   "k2": "waller:0",
+   "who": "Mihac"
+  },
+  "505517954": {
+   "text": "Dok je **Flynorc** stigao u Castle (24:06), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "lateCastle:2",
+   "k2": "noSling:2",
+   "who": "Flynorc"
+  },
+  "505529626": {
+   "text": "**uux**: 70 villagera i 5 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": null,
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "uux"
+  },
+  "505534463": {
+   "text": "**Emro**: 19 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Emro"
+  },
+  "505736262": {
+   "text": "**BlekSon** ni za 53 minute nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": "**Acke** je napravio 30 monka. Wololo je radio.",
+   "k": "noImp:0",
+   "k2": "wololo:0",
+   "who": "BlekSon"
+  },
+  "505743421": {
+   "text": "**Emro** je igrao sa 20 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": "Prva bijela zastava: **Emro**, 47:39. Wonder za predaju je izgrađen.",
+   "k": "lowApm:2",
+   "k2": "firstResign:1",
+   "who": "Emro"
+  },
+  "505750503": {
+   "text": "**Ceki** bez Looma cijeli meč. Villageri su podnijeli kolektivnu žalbu sindikatu.",
+   "extra": "**Stojko** je do 30. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "noLoom:3",
+   "k2": "pacifist:4",
+   "who": "Ceki"
+  },
+  "505937902": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 1.213 : 854 u vojsci, i prst pokazuje na **Falcon**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Falcon"
+  },
+  "505949207": {
+   "text": "**fajerflaj**: 46 minuta igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "noImp:4",
+   "k2": "noSling:1",
+   "who": "fajerflaj"
+  },
+  "505959276": {
+   "text": "2:08 bez villagera iz TC-a. **Zlatni židov**, queue postoji s razlogom.",
+   "extra": "**Emro**: 189 komada zida. Kad zid ne pomogne, ne pomaže ni drugi zid.",
+   "k": "darkIdle:2",
+   "k2": "waller:1",
+   "who": "Zlatni židov"
+  },
+  "505967387": {
+   "text": "23 akcija u minuti. **Deskter** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**fajerflaj** do 29. minute nije imao ni jednog vojnika. **Jasar**, imao si 29 minuta da ga kazniš. Šta se desilo?",
+   "k": "lowApm:1",
+   "k2": "pacifist:1",
+   "who": "Deskter"
+  },
+  "506209487": {
+   "text": "Poraženi nisu napravili ni jedan komad opsade, pobjednici 42. Taunt 19 (\"Long time no siege\") je napisan za njih.",
+   "extra": null,
+   "k": "noSiege:0",
+   "k2": null,
+   "who": null
+  },
+  "506222153": {
+   "text": "**Acke**: 172 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "tooAggressive:4",
+   "k2": "noSling:2",
+   "who": "Acke"
+  },
+  "506230688": {
+   "text": "**Pitlja** je napravio 200 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": null,
+   "k": "ecoNotArmy:1",
+   "k2": null,
+   "who": "Pitlja"
+  },
+  "506243032": {
+   "text": "Vojske izjednačene (417 : 405). Odlučili su upgradeovi, kontra jedinice i to što **Jimmy** nije gledao minimapu.",
+   "extra": "**Jimmy**: 26 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "deadHeat:3",
+   "k2": "flares:3",
+   "who": "Jimmy"
+  },
+  "506713606": {
+   "text": "**eXvision** je sam napravio 726 vojnika. **Jimmy** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "**Sale** je prvog vojnika napravio u 30:51. Protivnici su imali 31 minut da ga raziđu i nisu poslali ni Scouta.",
+   "k": "bigArmyLost:1",
+   "k2": "pacifist:3",
+   "who": "Jimmy"
+  },
+  "506727082": {
+   "text": "**Pudjo**: 138 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "506733823": {
+   "text": "**eXvision** je napravio 719 vojnika i izgubio. **Acke**, gdje si bio?",
+   "extra": "**Sarma**: 13.231 resursa slinga, nula zahvalnosti na tabeli. **Jimmy**, gdje su pare?",
+   "k": "bigArmyLost:4",
+   "k2": "santaLost:3",
+   "who": "Acke"
+  },
+  "506921560": {
+   "text": "**Ceki**: 204 villagera, 34 vojnika. Farme pune, kasarne prazne.",
+   "extra": "**Athena**: 43 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "ecoNotArmy:4",
+   "k2": "wololo:1",
+   "who": "Ceki"
+  },
+  "506929635": {
+   "text": "**uux** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": null,
+   "k": "noImp:3",
+   "k2": null,
+   "who": "uux"
+  },
+  "506936488": {
+   "text": "Pobjednici su napravili 37 vojnika, poraženi 91. **Pudjo** je dao najmanji doprinos (4).",
+   "extra": "**Ceki** je do 28. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "fallback:0",
+   "k2": "pacifist:2",
+   "who": "Pudjo"
+  },
+  "506942574": {
+   "text": "**Sarma** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "**Emro** je predao prvi, kao kad prvi ustaneš od stola na slavi. Ostali su ubrzo krenuli za njim.",
+   "k": "noEco:3",
+   "k2": "firstResign:3",
+   "who": "Sarma"
+  },
+  "507129960": {
+   "text": "Nema velike filozofije: 703 vojnika protiv 539. Najmanje vojske kod poraženih: **Zlatni židov**.",
+   "extra": "Pobjednici su jedni drugima slingovali 7.166 resursa. Poraženi nijedan. Timski duh u brojkama.",
+   "k": "fallback:1",
+   "k2": "noSling:0",
+   "who": "Zlatni židov"
+  },
+  "507138905": {
+   "text": "1.596 naspram 1.549 vojnika. Ovaj meč nije dobio broj, nego mikro. **Jimmy**, to je ona stvar sa kontrolnim grupama.",
+   "extra": "**Jimmy** je slingovao 9.636 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "deadHeat:2",
+   "k2": "santaLost:0",
+   "who": "Jimmy"
+  },
+  "507147586": {
+   "text": "Wheelbarrow: nikad. **Pitlja** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "Pitlja"
+  },
+  "507154099": {
+   "text": "**Sarma** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "507159322": {
+   "text": "**Acke** je napadao 120 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": null,
+   "k": "tooAggressive:5",
+   "k2": null,
+   "who": "Acke"
+  },
+  "507345407": {
+   "text": "**Sarma** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": "**Ceepki** je poslao 21 monka u rat. Taunt 30 je bio njegova jedina strategija.",
+   "k": "ecoNotArmy:5",
+   "k2": "wololo:2",
+   "who": "Sarma"
+  },
+  "507357626": {
+   "text": "**Stojko** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Jimmy** je sam obrisao 42 villagera.",
+   "k": "noImp:1",
+   "k2": "deletes:2",
+   "who": "Stojko"
+  },
+  "507363970": {
+   "text": "**Stojko** je kliknuo Castle Age u 28:50. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": null,
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Stojko"
+  },
+  "507561355": {
+   "text": "**Pudjo** je napao u 8:57, a protivnici su odgovorili tauntom 12 (\"Ah! Being rushed!\") i onda ga lijepo dočekali.",
+   "extra": "**Jimmy** je pustio 50 flareova. Više vatrometa nego na svadbi u Leskovcu.",
+   "k": "earlyRush:2",
+   "k2": "flares:2",
+   "who": "Pudjo"
+  },
+  "507574217": {
+   "text": "**Pudjo**: TC prazan 2:40 u Dark Ageu. Kao šalter u pola dva: otvoreno, ali niko ne radi.",
+   "extra": "280 × Spearman. **Sale** je otkrio jednu jedinicu u tech tree-u i ostatak nije ni otvarao.",
+   "k": "darkIdle:3",
+   "k2": "oneUnit:3",
+   "who": "Pudjo"
+  },
+  "507582970": {
+   "text": "**Sale**: 313 vojnika. **Acke**: 30. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": null,
+   "k": "bigArmyLost:2",
+   "k2": null,
+   "who": "Acke"
+  },
+  "507590714": {
+   "text": "**Ceki** je igrao kao da mu neko plaća po napadu. 143 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": null,
+   "k": "tooAggressive:3",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "508061132": {
+   "text": "**Athena** je u Castle Age ušao u 21:03, 5 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": "**Athena** je pustio 25 flareova. Niko nije došao.",
+   "k": "lateCastle:0",
+   "k2": "flares:0",
+   "who": "Athena"
+  },
+  "508084898": {
+   "text": "**Ceepki**: 128 villagera i 26 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": null,
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "508093053": {
+   "text": "Loom: nikad. **Jimmy** je vjerovao da će mu se villageri sami odbraniti od Scouta.",
+   "extra": null,
+   "k": "noLoom:1",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "508280952": {
+   "text": "Wheelbarrow: nikad. **Ceki** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": "**Ceepki** je poslao 31 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "noEco:1",
+   "k2": "wololo:2",
+   "who": "Ceki"
+  },
+  "508291855": {
+   "text": "**Stojko**: 24 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": "**Jimmy** je komunicirao isključivo flareovima, 32 puta. Poruka je i dalje nejasna.",
+   "k": "lowApm:0",
+   "k2": "flares:1",
+   "who": "Stojko"
+  },
+  "508300423": {
+   "text": "**Pudjo** je napravio 463 vojnika, najviše u meču, i opet izgubio. **Acke** je imao 19. **Acke**, pitanje je za tebe.",
+   "extra": null,
+   "k": "bigArmyLost:0",
+   "k2": null,
+   "who": "Acke"
+  },
+  "508308654": {
+   "text": "**Stojko** je u Castle Age stigao u 20:49, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": "**Stojko** je ozidao pola mape (165 komada). Protivnici su ušli kroz drugu polovinu.",
+   "k": "lateCastle:4",
+   "k2": "waller:2",
+   "who": "Stojko"
+  },
+  "508492786": {
+   "text": "**Jasar** je napao 212 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": "**Flynorc** je kliknuo resign 3 minute prije ostalih. Gotovo je kad **Flynorc** kaže da je gotovo.",
+   "k": "tooAggressive:0",
+   "k2": "firstResign:2",
+   "who": "Jasar"
+  },
+  "508502657": {
+   "text": "Napad u 10:54. **Tomo** nije čekao ni da se istraži Double-Bit Axe.",
+   "extra": "15 obrisanih villagera. **Pitlja** je najveći neprijatelj vlastite ekonomije.",
+   "k": "earlyRush:3",
+   "k2": "deletes:1",
+   "who": "Tomo"
+  },
+  "508511746": {
+   "text": "47 minuta igre, a **Ceki** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": null,
+   "k": "noImp:2",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "508518998": {
+   "text": "**Pudjo** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "508525551": {
+   "text": "Dok je **Pudjo** stigao u Castle (22:29), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": null,
+   "k": "lateCastle:2",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "508705801": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Sarma** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "508715638": {
+   "text": "**Stojko** je pustio TC da u Dark Ageu stoji prazan 2:41. Svaki pro igrač je upravo osjetio bol.",
+   "extra": "**Deskter** je prvu vojnu jedinicu napravio u 27. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "darkIdle:0",
+   "k2": "pacifist:0",
+   "who": "Stojko"
+  },
+  "508725065": {
+   "text": "**Ceepki** je 180 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": null,
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "508734737": {
+   "text": "Poraženi su imali 434 villagera i 192 vojnika. **Acke** je mislio da se pobjeđuje Wonderom.",
+   "extra": null,
+   "k": "ecoNotArmy:2",
+   "k2": null,
+   "who": "Acke"
+  },
+  "508741058": {
+   "text": "Nema velike filozofije: 19 vojnika protiv 14. Najmanje vojske kod poraženih: **Jimmy**.",
+   "extra": "**fajerflaj** je predao prvi, kao kad prvi ustaneš od stola na slavi. Ostali su ubrzo krenuli za njim.",
+   "k": "fallback:1",
+   "k2": "firstResign:3",
+   "who": "Jimmy"
+  },
+  "508746464": {
+   "text": "**Ceki** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**Ceepki** je obrisao 27 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "noEco:2",
+   "k2": "deletes:0",
+   "who": "Ceki"
+  },
+  "508933652": {
+   "text": "Vojske 593 : 607, skoro isto. Razlika je bila u tome što je **Zlatni židov** svoju vojsku čuvao za neki drugi meč.",
+   "extra": "**Sarma** je do 31. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "deadHeat:0",
+   "k2": "pacifist:4",
+   "who": "Zlatni židov"
+  },
+  "508957770": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 263 : 234 u vojsci, i prst pokazuje na **Sale**.",
+   "extra": "**Ceepki** je napravio 24 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "fallback:2",
+   "k2": "wololo:0",
+   "who": "Sale"
+  },
+  "508963535": {
+   "text": "**Haro** je napao već u 10:59. Drush koji je zaboravio da protivnici imaju Loom.",
+   "extra": null,
+   "k": "earlyRush:0",
+   "k2": null,
+   "who": "Haro"
+  },
+  "508970023": {
+   "text": "**fajerflaj** ni za 46 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": null,
+   "k": "noImp:0",
+   "k2": null,
+   "who": "fajerflaj"
+  },
+  "509174187": {
+   "text": "**Jimmy** je igrao sa 23 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": null,
+   "k": "lowApm:2",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "509188470": {
+   "text": "**Ceki**: 139 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "**Falcon** do 29. minute nije imao ni jednog vojnika. **Acke**, imao si 29 minuta da ga kazniš. Šta se desilo?",
+   "k": "tooAggressive:4",
+   "k2": "pacifist:1",
+   "who": "Ceki"
+  },
+  "509196958": {
+   "text": "Castle Age u 34:37. **Ceepki** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "509704633": {
+   "text": "**Athena** je vodio rat sa 805 vojnika, a **Jimmy** je vodio ekonomiju sa 371. Rat je izgubljen ekonomski.",
+   "extra": "**Jimmy** je slao 19.135 resursa kao gastarbajter paket iz Njemačke. **Athenaeis** je sve potrošio na glupe stvari.",
+   "k": "bigArmyLost:3",
+   "k2": "santaLost:2",
+   "who": "Jimmy"
+  },
+  "509721993": {
+   "text": "Pobjednici su napravili 0 vojnika, poraženi 0. **Sale** je dao najmanji doprinos (0).",
+   "extra": "Gotovo za 12 minuta. Kraće od Feudal Agea u prosječnom balkanskom meču.",
+   "k": "fallback:0",
+   "k2": "quick:5",
+   "who": "Sale"
+  },
+  "509726167": {
+   "text": "**Jimmy** nije istražio Loom cijeli meč. Villageri su mu išli u šumu bez jakne.",
+   "extra": "**Athena**: 194 komada zida. Kad zid ne pomogne, ne pomaže ni drugi zid.",
+   "k": "noLoom:0",
+   "k2": "waller:1",
+   "who": "Jimmy"
+  },
+  "509733213": {
+   "text": "**Hajduk**: 54 minute igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": null,
+   "k": "noImp:4",
+   "k2": null,
+   "who": "Hajduk"
+  },
+  "509958209": {
+   "text": "25 akcija u minuti. **Stojko** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**.assisT** je prvog vojnika napravio u 30:16. Protivnici su imali 30 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "lowApm:1",
+   "k2": "pacifist:3",
+   "who": "Stojko"
+  },
+  "509966045": {
+   "text": "**Pudjo** je izašao u 40. minuti. Saigrači su ostatak meča odigrali kao Byzantinci: puno odbrane, malo nade.",
+   "extra": "**Pitlja** je slingovao 12.378 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "leftEarly:5",
+   "k2": "santaLost:1",
+   "who": "Pudjo"
+  },
+  "510386336": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": "**Jimmy**: 58 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "deadHeat:1",
+   "k2": "flares:3",
+   "who": ".assisT"
+  },
+  "510398115": {
+   "text": "**.assisT** je napravio 332 vojnika i izgubio. **Pudjo**, gdje si bio?",
+   "extra": "**Jimmy**: 26 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "bigArmyLost:4",
+   "k2": "wololo:1",
+   "who": "Pudjo"
+  },
+  "510603477": {
+   "text": "Pobjednici su napravili 1.887 vojnika, poraženi 2.450. **Sale** je dao najmanji doprinos (395).",
+   "extra": "**Zlatni židov** je postavio 175 komada zida i opet izgubio. Protivnici su, izgleda, imali Petarde.",
+   "k": "fallback:0",
+   "k2": "waller:0",
+   "who": "Sale"
+  },
+  "510614486": {
+   "text": "**Sale** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": null,
+   "k": "noImp:3",
+   "k2": null,
+   "who": "Sale"
+  },
+  "510830182": {
+   "text": "Nema velike filozofije: 1.788 vojnika protiv 1.657. Najmanje vojske kod poraženih: **Deskter**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "510846912": {
+   "text": "**Falcon** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": null,
+   "k": "ecoNotArmy:5",
+   "k2": null,
+   "who": "Falcon"
+  },
+  "511089906": {
+   "text": "**Ceki** ni za 53 minute nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "**Sale**: 5.909 resursa slinga, nula zahvalnosti na tabeli. **eXvision**, gdje su pare?",
+   "k": "noEco:0",
+   "k2": "santaLost:3",
+   "who": "Ceki"
+  },
+  "511102773": {
+   "text": "**eXvision** je sam napravio 394 vojnika. **Pitlja** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "**eXvision** zna šta voli: 356 × Spearman. Kontra jedinica? Nikad čuo.",
+   "k": "bigArmyLost:1",
+   "k2": "oneUnit:1",
+   "who": "Pitlja"
+  },
+  "511344108": {
+   "text": "**.assisT** je kliknuo Castle Age u 21:59. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "lateCastle:3",
+   "k2": "noSling:2",
+   "who": ".assisT"
+  },
+  "511359905": {
+   "text": "**Hajduk** je napao u 10:00, a protivnici su odgovorili tauntom 12 (\"Ah! Being rushed!\") i onda ga lijepo dočekali.",
+   "extra": null,
+   "k": "earlyRush:2",
+   "k2": null,
+   "who": "Hajduk"
+  },
+  "511372157": {
+   "text": "**Zlatni židov** je napravio 66 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": null,
+   "k": "ecoNotArmy:1",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "511381227": {
+   "text": "Vojske izjednačene (780 : 797). Odlučili su upgradeovi, kontra jedinice i to što **Acke** nije gledao minimapu.",
+   "extra": "**Sale** je do 31. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "deadHeat:3",
+   "k2": "pacifist:2",
+   "who": "Acke"
+  },
+  "511391660": {
+   "text": "**Hajduk** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": "**Jimmy** je slingovao 5.000 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "noImp:1",
+   "k2": "santaLost:0",
+   "who": "Hajduk"
+  },
+  "511400157": {
+   "text": "**Jimmy** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": null,
+   "k": "noEco:3",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "511617461": {
+   "text": "**Sarma** ni za 59 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": "**Ceepki** je poslao 32 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "noImp:0",
+   "k2": "wololo:2",
+   "who": "Sarma"
+  },
+  "511819643": {
+   "text": "Nema velike filozofije: 126 vojnika protiv 323. Najmanje vojske kod poraženih: **Ceki**.",
+   "extra": "**Ceepki** je poslao 26 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "fallback:1",
+   "k2": "wololo:2",
+   "who": "Ceki"
+  },
+  "511835753": {
+   "text": "**Jimmy** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**Jimmy**: 41 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "noEco:2",
+   "k2": "flares:3",
+   "who": "Jimmy"
+  },
+  "511844839": {
+   "text": "55 minuta igre, a **Emro** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": null,
+   "k": "noImp:2",
+   "k2": null,
+   "who": "Emro"
+  },
+  "512033903": {
+   "text": "**.assisT** je u Castle Age ušao u 21:22, 5 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": null,
+   "k": "lateCastle:0",
+   "k2": null,
+   "who": ".assisT"
+  },
+  "512040385": {
+   "text": "**Pitlja**: 514 vojnika. **.assisT**: 54. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Sale** je sam obrisao 24 villagera.",
+   "k": "bigArmyLost:2",
+   "k2": "deletes:2",
+   "who": ".assisT"
+  },
+  "512048512": {
+   "text": "Wheelbarrow: nikad. **Ceki** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "512054897": {
+   "text": "Loom: nikad. **Ceepki** je vjerovao da će mu se villageri sami odbraniti od Scouta.",
+   "extra": null,
+   "k": "noLoom:1",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "512063842": {
+   "text": "**Sale** je napravio 321 vojnika, najviše u meču, i opet izgubio. **Zlatni židov** je imao 25. **Zlatni židov**, pitanje je za tebe.",
+   "extra": "**Jimmy** je komunicirao isključivo flareovima, 30 puta. Poruka je i dalje nejasna.",
+   "k": "bigArmyLost:0",
+   "k2": "flares:1",
+   "who": "Zlatni židov"
+  },
+  "512467639": {
+   "text": "**Sarma**: 211 villagera, 124 vojnika. Farme pune, kasarne prazne.",
+   "extra": null,
+   "k": "ecoNotArmy:4",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "512479123": {
+   "text": "Nema velike filozofije: 523 vojnika protiv 479. Najmanje vojske kod poraženih: **Jimmy**.",
+   "extra": "**Zlatni židov** je prvog vojnika napravio u 30:32. Protivnici su imali 31 minut da ga raziđu i nisu poslali ni Scouta.",
+   "k": "fallback:1",
+   "k2": "pacifist:3",
+   "who": "Jimmy"
+  },
+  "512487458": {
+   "text": "**Hajduk**: 185 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": "**Ceepki** je poslao 46 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "tooAggressive:1",
+   "k2": "wololo:2",
+   "who": "Hajduk"
+  },
+  "512733266": {
+   "text": "**Acke**: 181 villagera i 35 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": null,
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "Acke"
+  },
+  "512743792": {
+   "text": "**uux** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**.assisT** je pravio Eagle Scout kao baka pite: 299 komada, svi isti, i niko ne smije da kaže da je dosta.",
+   "k": "noEco:2",
+   "k2": "oneUnit:2",
+   "who": "uux"
+  },
+  "512752704": {
+   "text": "**Jimmy** je vodio rat sa 1.084 vojnika, a **Acke** je vodio ekonomiju sa 106. Rat je izgubljen ekonomski.",
+   "extra": "**Jimmy** je pustio 36 flareova. Niko nije došao.",
+   "k": "bigArmyLost:3",
+   "k2": "flares:0",
+   "who": "Acke"
+  },
+  "512999238": {
+   "text": "61 minut igre, a **fajerflaj** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": "Prva bijela zastava: **fajerflaj**, 54:09. Wonder za predaju je izgrađen.",
+   "k": "noImp:2",
+   "k2": "firstResign:1",
+   "who": "fajerflaj"
+  },
+  "513027550": {
+   "text": "**Ceepki** bez Looma cijeli meč. Villageri su podnijeli kolektivnu žalbu sindikatu.",
+   "extra": null,
+   "k": "noLoom:3",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "513036109": {
+   "text": "Napad u 7:07. **Hajduk** nije čekao ni da se istraži Double-Bit Axe.",
+   "extra": null,
+   "k": "earlyRush:3",
+   "k2": null,
+   "who": "Hajduk"
+  },
+  "513260149": {
+   "text": "389 naspram 399 vojnika. Ovaj meč nije dobio broj, nego mikro. **Ceki**, to je ona stvar sa kontrolnim grupama.",
+   "extra": "Pobjednici su jedni drugima slingovali 34.401 resursa. Poraženi nijedan. Timski duh u brojkama.",
+   "k": "deadHeat:2",
+   "k2": "noSling:0",
+   "who": "Ceki"
+  },
+  "513267430": {
+   "text": "**Ceki**: 21 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "513480262": {
+   "text": "**Ceepki** je igrao kao da mu neko plaća po napadu. 124 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": "**Haro** je prvu vojnu jedinicu napravio u 28. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "tooAggressive:3",
+   "k2": "pacifist:0",
+   "who": "Ceepki"
+  },
+  "513491173": {
+   "text": "**.assisT** je krenuo u 10:59. Man-at-Arms su otišli, ekonomija je ostala bez nadzora.",
+   "extra": null,
+   "k": "earlyRush:1",
+   "k2": null,
+   "who": ".assisT"
+  },
+  "513886764": {
+   "text": "Poraženi su imali 538 villagera i 169 vojnika. **Pudjo** je mislio da se pobjeđuje Wonderom.",
+   "extra": "**Jimmy** je pustio 55 flareova. Niko nije došao.",
+   "k": "ecoNotArmy:2",
+   "k2": "flares:0",
+   "who": "Pudjo"
+  },
+  "513895365": {
+   "text": "Vojske 1.779 : 1.761, skoro isto. Razlika je bila u tome što je **fajerflaj** svoju vojsku čuvao za neki drugi meč.",
+   "extra": null,
+   "k": "deadHeat:0",
+   "k2": null,
+   "who": "fajerflaj"
+  },
+  "513905947": {
+   "text": "Dok je **Pudjo** stigao u Castle (22:38), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "lateCastle:2",
+   "k2": "noSling:1",
+   "who": "Pudjo"
+  },
+  "514118824": {
+   "text": "**Sinatra** ni za 54 minute nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": null,
+   "k": "noImp:0",
+   "k2": null,
+   "who": "Sinatra"
+  },
+  "514126998": {
+   "text": "**Datalore** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Datalore"
+  },
+  "514135585": {
+   "text": "**Athena** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**Sinatra** je do 28. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "noEco:2",
+   "k2": "pacifist:4",
+   "who": "Athena"
+  },
+  "514143863": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 785 : 915 u vojsci, i prst pokazuje na **Stojko**.",
+   "extra": "**Stojko** je ozidao pola mape (152 komada). Protivnici su ušli kroz drugu polovinu.",
+   "k": "fallback:2",
+   "k2": "waller:2",
+   "who": "Stojko"
+  },
+  "514150616": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Datalore** je bio najbliži.",
+   "extra": "**Zlatni židov** je slao 8.880 resursa kao gastarbajter paket iz Njemačke. **Datalore** je sve potrošio na glupe stvari.",
+   "k": "fallback:3",
+   "k2": "santaLost:2",
+   "who": "Datalore"
+  },
+  "514368253": {
+   "text": "**.assisT**: 122 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "**.assisT** je obrisao 19 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "tooAggressive:4",
+   "k2": "deletes:0",
+   "who": ".assisT"
+  },
+  "514382748": {
+   "text": "Wheelbarrow: nikad. **Datalore** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "noEco:1",
+   "k2": "noSling:2",
+   "who": "Datalore"
+  },
+  "514393894": {
+   "text": "**Datalore** je izašao u 25. minuti i ostavio tim da igra 3v4. Taunt 13 (\"Sure, blame it on your ISP\") je spreman.",
+   "extra": "**.assisT** do 27. minute nije imao ni jednog vojnika. **Athena**, imao si 27 minuta da ga kazniš. Šta se desilo?",
+   "k": "leftEarly:0",
+   "k2": "pacifist:1",
+   "who": "Datalore"
+  },
+  "514402072": {
+   "text": "22 akcija u minuti. **Deskter** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": null,
+   "k": "lowApm:1",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "514408994": {
+   "text": "**Deskter** je igrao sa 23 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": "**Athena** je pustio 36 flareova. Više vatrometa nego na svadbi u Leskovcu.",
+   "k": "lowApm:2",
+   "k2": "flares:2",
+   "who": "Deskter"
+  },
+  "514419299": {
+   "text": "Poraženi su imali 976 villagera i 1.699 vojnika. **.assisT** je mislio da se pobjeđuje Wonderom.",
+   "extra": "438 × Genoese Crossbowman. **Pudjo** je otkrio jednu jedinicu u tech tree-u i ostatak nije ni otvarao.",
+   "k": "ecoNotArmy:2",
+   "k2": "oneUnit:3",
+   "who": ".assisT"
+  },
+  "514652665": {
+   "text": "**Stojko** je u Castle Age stigao u 21:13, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": "**Falcon** je slingovao 7.000 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "lateCastle:4",
+   "k2": "santaLost:1",
+   "who": "Stojko"
+  },
+  "514665775": {
+   "text": "**eXvision** je vodio rat sa 1.077 vojnika, a **Falcon** je vodio ekonomiju sa 57. Rat je izgubljen ekonomski.",
+   "extra": "62 obrisanih villagera. **Athena** je najveći neprijatelj vlastite ekonomije.",
+   "k": "bigArmyLost:3",
+   "k2": "deletes:1",
+   "who": "Falcon"
+  },
+  "514679751": {
+   "text": "**Ceki** je napadao 192 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "**Zlatni židov** je prvog vojnika napravio u 38:44. Protivnici su imali 39 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "tooAggressive:5",
+   "k2": "pacifist:3",
+   "who": "Ceki"
+  },
+  "514691010": {
+   "text": "Pobjednici su napravili 183 vojnika, poraženi 139. **Pitlja** je dao najmanji doprinos (29).",
+   "extra": null,
+   "k": "fallback:0",
+   "k2": null,
+   "who": "Pitlja"
+  },
+  "514916450": {
+   "text": "**Deskter**: 51 minut igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": null,
+   "k": "noImp:4",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "514921494": {
+   "text": "**Sarma** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": null,
+   "k": "ecoNotArmy:5",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "515126447": {
+   "text": "Nema velike filozofije: 429 vojnika protiv 542. Najmanje vojske kod poraženih: **Zlatni židov**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "515135705": {
+   "text": "**Sale** ni za 45 minuta nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Sale"
+  },
+  "515141601": {
+   "text": "**Stojko**: 3:01 praznog TC-a u Dark Ageu. Ostatak meča je bio samo vraćanje tog duga.",
+   "extra": "18 minuta. Poraženi nisu stigli ni do Castle Agea, a kamoli do plana.",
+   "k": "darkIdle:1",
+   "k2": "quick:2",
+   "who": "Stojko"
+  },
+  "515332012": {
+   "text": "**Deskter**: 20 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "515337886": {
+   "text": "**eXvision** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": "**Athena** je napravio 34 monka. Wololo je radio.",
+   "k": "ecoNotArmy:3",
+   "k2": "wololo:0",
+   "who": "eXvision"
+  },
+  "515550789": {
+   "text": "**Sale** ni za 44 minute nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "**Ceepki** je do 31. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "noEco:0",
+   "k2": "pacifist:4",
+   "who": "Sale"
+  },
+  "515558615": {
+   "text": "**Ceepki** je napao 264 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": "**Ceepki** je napravio 26 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "tooAggressive:0",
+   "k2": "wololo:0",
+   "who": "Ceepki"
+  },
+  "515570158": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": null,
+   "k": "deadHeat:1",
+   "k2": null,
+   "who": "Datalore"
+  },
+  "515776030": {
+   "text": "**Datalore** je napravio 186 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": "**Pudjo** je do 32. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "ecoNotArmy:1",
+   "k2": "pacifist:2",
+   "who": "Datalore"
+  },
+  "515784222": {
+   "text": "**Datalore** je sam napravio 466 vojnika. **uux** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "**Falcon** je slingovao 5.415 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "bigArmyLost:1",
+   "k2": "santaLost:0",
+   "who": "uux"
+  },
+  "515797537": {
+   "text": "Pobjednici su napravili 809 vojnika, poraženi 648. **uux** je dao najmanji doprinos (71).",
+   "extra": "**eXvision** je do 29. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "fallback:0",
+   "k2": "pacifist:4",
+   "who": "uux"
+  },
+  "515804356": {
+   "text": "Pobjednici su napravili 199 vojnika, poraženi 98. **eXvision** je dao najmanji doprinos (0).",
+   "extra": "**Stojko** do 34. minute nije imao ni jednog vojnika. **Pudjo**, imao si 34 minute da ga kazniš. Šta se desilo?",
+   "k": "fallback:0",
+   "k2": "pacifist:1",
+   "who": "eXvision"
+  },
+  "515810682": {
+   "text": "**Pudjo** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "**Acke**: 21 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "noEco:3",
+   "k2": "wololo:1",
+   "who": "Pudjo"
+  },
+  "516063717": {
+   "text": "**Ceepki** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": null,
+   "k": "ecoNotArmy:5",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "516089725": {
+   "text": "**Jimmy** nije istražio Loom cijeli meč. Villageri su mu išli u šumu bez jakne.",
+   "extra": "**Jimmy**: 38 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "noLoom:0",
+   "k2": "flares:3",
+   "who": "Jimmy"
+  },
+  "516335152": {
+   "text": "Vojske izjednačene (252 : 258). Odlučili su upgradeovi, kontra jedinice i to što **fajerflaj** nije gledao minimapu.",
+   "extra": null,
+   "k": "deadHeat:3",
+   "k2": null,
+   "who": "fajerflaj"
+  },
+  "516344750": {
+   "text": "**Falcon** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": null,
+   "k": "noImp:3",
+   "k2": null,
+   "who": "Falcon"
+  },
+  "516351991": {
+   "text": "**Pudjo**: 126 villagera i 59 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": "**Zlatni židov** je slao 14.222 resursa kao gastarbajter paket iz Njemačke. **s413_m4js70r** je sve potrošio na glupe stvari.",
+   "k": "ecoNotArmy:0",
+   "k2": "santaLost:2",
+   "who": "Pudjo"
+  },
+  "516367122": {
+   "text": "**.assisT** je napravio 1.165 vojnika i izgubio. **Haro**, gdje si bio?",
+   "extra": "**Haro**: 19.336 resursa slinga, nula zahvalnosti na tabeli. **Jimmy**, gdje su pare?",
+   "k": "bigArmyLost:4",
+   "k2": "santaLost:3",
+   "who": "Haro"
+  },
+  "516598709": {
+   "text": "**Deskter** je igrao sa 24 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": null,
+   "k": "lowApm:2",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "516605069": {
+   "text": "Poraženi su imali 534 villagera i 286 vojnika. **Ceki** je mislio da se pobjeđuje Wonderom.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "ecoNotArmy:2",
+   "k2": "noSling:1",
+   "who": "Ceki"
+  },
+  "516613393": {
+   "text": "Wheelbarrow: nikad. **Zlatni židov** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "516825858": {
+   "text": "**Sale** je kliknuo Castle Age u 23:15. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": null,
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Sale"
+  },
+  "516834412": {
+   "text": "**Flynorc** je napravio 379 vojnika, najviše u meču, i opet izgubio. **Deskter** je imao 53. **Deskter**, pitanje je za tebe.",
+   "extra": "**Jimmy** je poslao 28 monka u rat. Taunt 30 je bio njegova jedina strategija, i upalilo je.",
+   "k": "bigArmyLost:0",
+   "k2": "wololo:2",
+   "who": "Deskter"
+  },
+  "517050517": {
+   "text": "**Ceki**: 246 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Haro** je sam obrisao 21 villagera.",
+   "k": "tooAggressive:1",
+   "k2": "deletes:2",
+   "who": "Ceki"
+  },
+  "517063009": {
+   "text": "57 minuta igre, a **Sarma** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": "**Haro** je komunicirao isključivo flareovima, 31 puta. Poruka je i dalje nejasna.",
+   "k": "noImp:2",
+   "k2": "flares:1",
+   "who": "Sarma"
+  },
+  "517277079": {
+   "text": "**Ceepki** je 123 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": null,
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "517284405": {
+   "text": "**Zlatni židov** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": null,
+   "k": "noImp:1",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "517510724": {
+   "text": "**Acke**: 381 vojnika. **Ceepki**: 25. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": null,
+   "k": "bigArmyLost:2",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "517520855": {
+   "text": "Castle Age u 24:52. **Pudjo** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "517533294": {
+   "text": "**Flynorc**: 11 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Flynorc"
+  },
+  "517767127": {
+   "text": "**Pudjo**: 112 villagera, 15 vojnika. Farme pune, kasarne prazne.",
+   "extra": null,
+   "k": "ecoNotArmy:4",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "517777041": {
+   "text": "**Pudjo** je u 8:34 već bio kod protivnika. Rush je bio brz, povratak kući još brži.",
+   "extra": null,
+   "k": "earlyRush:4",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "517786890": {
+   "text": "Vojske 1.412 : 1.437, skoro isto. Razlika je bila u tome što je **Acke** svoju vojsku čuvao za neki drugi meč.",
+   "extra": null,
+   "k": "deadHeat:0",
+   "k2": null,
+   "who": "Acke"
+  },
+  "517798346": {
+   "text": "**Ceepki** je igrao kao da mu neko plaća po napadu. 194 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": null,
+   "k": "tooAggressive:3",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "517812615": {
+   "text": "**Acke**: 191 villagera i 194 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": "**Pudjo** je prvu vojnu jedinicu napravio u 29. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "ecoNotArmy:0",
+   "k2": "pacifist:0",
+   "who": "Acke"
+  },
+  "518066344": {
+   "text": "**Hajduk**: 291 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": null,
+   "k": "tooAggressive:4",
+   "k2": null,
+   "who": "Hajduk"
+  },
+  "518091226": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Sarma** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "518096449": {
+   "text": "**Acke** je sam napravio 446 vojnika. **Ceki** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Acke** je sam obrisao 15 villagera.",
+   "k": "bigArmyLost:1",
+   "k2": "deletes:2",
+   "who": "Ceki"
+  },
+  "518548492": {
+   "text": "**uux** je napao već u 8:31. Drush koji je zaboravio da protivnici imaju Loom.",
+   "extra": null,
+   "k": "earlyRush:0",
+   "k2": null,
+   "who": "uux"
+  },
+  "518556531": {
+   "text": "**uux** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "uux"
+  },
+  "518564669": {
+   "text": "Poraženi su imali 708 villagera i 617 vojnika. **Pudjo** je mislio da se pobjeđuje Wonderom.",
+   "extra": "**Ceki** je pustio 28 flareova. Niko nije došao.",
+   "k": "ecoNotArmy:2",
+   "k2": "flares:0",
+   "who": "Pudjo"
+  },
+  "518751972": {
+   "text": "**Jimmy** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**BlekSon** je do 50. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "noEco:2",
+   "k2": "pacifist:4",
+   "who": "Jimmy"
+  },
+  "518767945": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Sale** je bio najbliži.",
+   "extra": "Elo kaže 62%, a Trebuchet ne čita elo.",
+   "k": "fallback:3",
+   "k2": "upset:4",
+   "who": "Sale"
+  },
+  "518777737": {
+   "text": "**Pudjo**: 167 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "**Sale** je obrisao 23 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "tooAggressive:4",
+   "k2": "deletes:0",
+   "who": "Pudjo"
+  },
+  "518790599": {
+   "text": "**Sarma** je u Castle Age ušao u 21:06, 7 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": "**Pudjo** je slao 6.787 resursa kao gastarbajter paket iz Njemačke. **eXvision** je sve potrošio na glupe stvari.",
+   "k": "lateCastle:0",
+   "k2": "santaLost:2",
+   "who": "Sarma"
+  },
+  "518980967": {
+   "text": "22 akcija u minuti. **Flynorc** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**uux** do 29. minute nije imao ni jednog vojnika. **Ceepki**, imao si 29 minuta da ga kazniš. Šta se desilo?",
+   "k": "lowApm:1",
+   "k2": "pacifist:1",
+   "who": "Flynorc"
+  },
+  "518991450": {
+   "text": "371 naspram 360 vojnika. Ovaj meč nije dobio broj, nego mikro. **uux**, to je ona stvar sa kontrolnim grupama.",
+   "extra": null,
+   "k": "deadHeat:2",
+   "k2": null,
+   "who": "uux"
+  },
+  "518999104": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 263 : 223 u vojsci, i prst pokazuje na **Brinouc**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Brinouc"
+  },
+  "519006003": {
+   "text": "**Ceki** je vodio rat sa 407 vojnika, a **Brinouc** je vodio ekonomiju sa 91. Rat je izgubljen ekonomski.",
+   "extra": null,
+   "k": "bigArmyLost:3",
+   "k2": null,
+   "who": "Brinouc"
+  },
+  "519198296": {
+   "text": "**Pudjo** je u Castle Age stigao u 23:02, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": "**Jimmy** je pustio 37 flareova. Više vatrometa nego na svadbi u Leskovcu.",
+   "k": "lateCastle:4",
+   "k2": "flares:2",
+   "who": "Pudjo"
+  },
+  "519215949": {
+   "text": "Pobjednici su napravili 1.131 vojnika, poraženi 618. **Zupa** je dao najmanji doprinos (14).",
+   "extra": null,
+   "k": "fallback:0",
+   "k2": null,
+   "who": "Zupa"
+  },
+  "519226615": {
+   "text": "**Jimmy** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": null,
+   "k": "ecoNotArmy:5",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "519233742": {
+   "text": "**Deskter** je igrao sa 20 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": null,
+   "k": "lowApm:2",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "519475075": {
+   "text": "**Zlatni židov** je napadao 120 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "**Dino** je prvog vojnika napravio u 29:37. Protivnici su imali 30 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "tooAggressive:5",
+   "k2": "pacifist:3",
+   "who": "Zlatni židov"
+  },
+  "519490414": {
+   "text": "**Zlatni židov** ni za 40 minuta nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Zlatni židov"
+  },
+  "519498665": {
+   "text": "**uux** je napao 165 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": null,
+   "k": "tooAggressive:0",
+   "k2": null,
+   "who": "uux"
+  },
+  "519506507": {
+   "text": "**fajerflaj** ni za 49 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": "Po elu su poraženi bili favoriti sa 61%. Po igri nisu. Elo je, kao i uvijek, samo broj.",
+   "k": "noImp:0",
+   "k2": "upset:0",
+   "who": "fajerflaj"
+  },
+  "519515332": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": "**eXvision** je do 28. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "deadHeat:1",
+   "k2": "pacifist:2",
+   "who": "Sale"
+  },
+  "519525523": {
+   "text": "Nema velike filozofije: 243 vojnika protiv 194. Najmanje vojske kod poraženih: **Acke**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Acke"
+  },
+  "519757456": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 685 : 606 u vojsci, i prst pokazuje na **Acke**.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "fallback:2",
+   "k2": "noSling:1",
+   "who": "Acke"
+  },
+  "519775940": {
+   "text": "**Sale** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "noEco:3",
+   "k2": "noSling:1",
+   "who": "Sale"
+  },
+  "519783814": {
+   "text": "Nema velike filozofije: 528 vojnika protiv 451. Najmanje vojske kod poraženih: **Brinouc**.",
+   "extra": "**Zlatni židov** je do 34. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "fallback:1",
+   "k2": "pacifist:2",
+   "who": "Brinouc"
+  },
+  "519791577": {
+   "text": "**Stojko**: 47 minuta igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": null,
+   "k": "noImp:4",
+   "k2": null,
+   "who": "Stojko"
+  },
+  "520026663": {
+   "text": "**Ceki** ni za 51 minut nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": null,
+   "k": "noImp:0",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "520035140": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Dino** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Dino"
+  },
+  "520461793": {
+   "text": "**uux** je sam napravio 873 vojnika. **Deskter** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "**uux** je slingovao 6.000 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "bigArmyLost:1",
+   "k2": "santaLost:1",
+   "who": "Deskter"
+  },
+  "520475635": {
+   "text": "**Dino** je napravio 119 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": null,
+   "k": "ecoNotArmy:1",
+   "k2": null,
+   "who": "Dino"
+  },
+  "520482842": {
+   "text": "**Dino** je napravio 528 vojnika i izgubio. **Sarma**, gdje si bio?",
+   "extra": null,
+   "k": "bigArmyLost:4",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "520908607": {
+   "text": "**Ceepki**: 193 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "520919224": {
+   "text": "Vojske izjednačene (577 : 566). Odlučili su upgradeovi, kontra jedinice i to što **Ceepki** nije gledao minimapu.",
+   "extra": "**Ceepki**: 26 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "deadHeat:3",
+   "k2": "wololo:1",
+   "who": "Ceepki"
+  },
+  "520928991": {
+   "text": "Pobjednici su napravili 417 vojnika, poraženi 451. **Dino** je dao najmanji doprinos (70).",
+   "extra": "**Pudjo** je prvog vojnika napravio u 34:17. Protivnici su imali 34 minute da ga raziđu i nisu poslali ni Scouta.",
+   "k": "fallback:0",
+   "k2": "pacifist:3",
+   "who": "Dino"
+  },
+  "520936770": {
+   "text": "Dok je **uux** stigao u Castle (23:33), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": null,
+   "k": "lateCastle:2",
+   "k2": null,
+   "who": "uux"
+  },
+  "520943865": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Zevonja** je bio najbliži.",
+   "extra": "8 minuta igre. Taunt 14 (\"Start the game already!\") je ovaj put došao nakon kraja.",
+   "k": "fallback:3",
+   "k2": "quick:4",
+   "who": "Zevonja"
+  },
+  "520946739": {
+   "text": "**Jimmy** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": null,
+   "k": "noImp:3",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "521464127": {
+   "text": "Nema velike filozofije: 161 vojnika protiv 113. Najmanje vojske kod poraženih: **Jimmy**.",
+   "extra": "Elo kaže 67%, a Trebuchet ne čita elo.",
+   "k": "fallback:1",
+   "k2": "upset:4",
+   "who": "Jimmy"
+  },
+  "521474312": {
+   "text": "**uux**: 136 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "uux"
+  },
+  "521482784": {
+   "text": "**Ceki** je napravio 864 vojnika, najviše u meču, i opet izgubio. **Jimmy** je imao 304. **Jimmy**, pitanje je za tebe.",
+   "extra": "Favoriti sa 62% su izgubili. Kao kad 4 Paladina izgube od 4 Spearmana.",
+   "k": "bigArmyLost:0",
+   "k2": "upset:5",
+   "who": "Jimmy"
+  },
+  "521679434": {
+   "text": "Wheelbarrow: nikad. **Zevonja** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": "**Sarma**: 17.764 resursa slinga, nula zahvalnosti na tabeli. **Ceki**, gdje su pare?",
+   "k": "noEco:1",
+   "k2": "santaLost:3",
+   "who": "Zevonja"
+  },
+  "521692252": {
+   "text": "**eXvision** je napravio 501 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": "**Sarma**: 7.592 resursa slinga, nula zahvalnosti na tabeli. **eXvision**, gdje su pare?",
+   "k": "ecoNotArmy:1",
+   "k2": "santaLost:3",
+   "who": "eXvision"
+  },
+  "521703296": {
+   "text": "**Ceki** je kliknuo Castle Age u 22:26. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": "75 obrisanih villagera. **Ceepki** je najveći neprijatelj vlastite ekonomije.",
+   "k": "lateCastle:3",
+   "k2": "deletes:1",
+   "who": "Ceki"
+  },
+  "521712307": {
+   "text": "Loom: nikad. **Sarma** je vjerovao da će mu se villageri sami odbraniti od Scouta.",
+   "extra": "**Brinouc** je komunicirao isključivo flareovima, 45 puta. Poruka je i dalje nejasna.",
+   "k": "noLoom:1",
+   "k2": "flares:1",
+   "who": "Sarma"
+  },
+  "521900710": {
+   "text": "307 naspram 310 vojnika. Ovaj meč nije dobio broj, nego mikro. **Dino**, to je ona stvar sa kontrolnim grupama.",
+   "extra": "**Sinatra** je prvu vojnu jedinicu napravio u 28. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "deadHeat:2",
+   "k2": "pacifist:0",
+   "who": "Dino"
+  },
+  "521907430": {
+   "text": "Pobjednici su napravili 141 vojnika, poraženi 93. **Ceki** je dao najmanji doprinos (2).",
+   "extra": null,
+   "k": "fallback:0",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "521913861": {
+   "text": "**Athena**: TC prazan 5:11 u Dark Ageu. Kao šalter u pola dva: otvoreno, ali niko ne radi.",
+   "extra": "**Jimmy** je poslao 24 monka u rat. Taunt 30 je bio njegova jedina strategija.",
+   "k": "darkIdle:3",
+   "k2": "wololo:2",
+   "who": "Athena"
+  },
+  "521920852": {
+   "text": "**Athena**: 102 villagera, 4 vojnika. Farme pune, kasarne prazne.",
+   "extra": null,
+   "k": "ecoNotArmy:4",
+   "k2": null,
+   "who": "Athena"
+  },
+  "521924651": {
+   "text": "Castle Age u 28:13. **Jimmy** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "522103228": {
+   "text": "**Jimmy**: 364 vojnika. **Sale**: 90. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": null,
+   "k": "bigArmyLost:2",
+   "k2": null,
+   "who": "Sale"
+  },
+  "522111435": {
+   "text": "Nema velike filozofije: 65 vojnika protiv 20. Najmanje vojske kod poraženih: **uux**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "uux"
+  },
+  "522115727": {
+   "text": "**Jimmy** je 151 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Sale** je sam obrisao 30 villagera.",
+   "k": "tooAggressive:2",
+   "k2": "deletes:2",
+   "who": "Jimmy"
+  },
+  "522123879": {
+   "text": "58 minuta igre, a **Jimmy** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": "**Sarma** je slingovao 6.540 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "noImp:2",
+   "k2": "santaLost:0",
+   "who": "Jimmy"
+  },
+  "522309785": {
+   "text": "**Datalore** je igrao kao da mu neko plaća po napadu. 136 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": "**Brinouc**: 26 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "tooAggressive:3",
+   "k2": "flares:3",
+   "who": "Datalore"
+  },
+  "522316290": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Pudjo** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "522321283": {
+   "text": "Nema velike filozofije: 140 vojnika protiv 80. Najmanje vojske kod poraženih: **Acke**.",
+   "extra": "**Brinouc** do 29. minute nije imao ni jednog vojnika. **eXvision**, imao si 29 minuta da ga kazniš. Šta se desilo?",
+   "k": "fallback:1",
+   "k2": "pacifist:1",
+   "who": "Acke"
+  },
+  "522326084": {
+   "text": "**Ceki** bez Looma cijeli meč. Villageri su podnijeli kolektivnu žalbu sindikatu.",
+   "extra": "61% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
+   "k": "noLoom:3",
+   "k2": "upset:3",
+   "who": "Ceki"
+  },
+  "522534292": {
+   "text": "**Acke**: 99 villagera i 10 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": "**Sinatra** je napravio 21 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "ecoNotArmy:0",
+   "k2": "wololo:0",
+   "who": "Acke"
+  },
+  "522544730": {
+   "text": "**Sinatra** je 290 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": "Elo je davao poraženima 63% šanse. Elo ne zna da se villageri ne vraćaju sami na posao.",
+   "k": "tooAggressive:2",
+   "k2": "upset:1",
+   "who": "Sinatra"
+  },
+  "522553176": {
+   "text": "Nema velike filozofije: 35 vojnika protiv 21. Najmanje vojske kod poraženih: **Ceki**.",
+   "extra": null,
+   "k": "fallback:1",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "522783773": {
+   "text": "**Dino** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": "**Sale** je prvu vojnu jedinicu napravio u 29. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "ecoNotArmy:3",
+   "k2": "pacifist:0",
+   "who": "Dino"
+  },
+  "522793498": {
+   "text": "**Jimmy** ni za 45 minuta nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "522799997": {
+   "text": "**Sale** je napao u 10:46, a protivnici su odgovorili tauntom 12 (\"Ah! Being rushed!\") i onda ga lijepo dočekali.",
+   "extra": null,
+   "k": "earlyRush:2",
+   "k2": null,
+   "who": "Sale"
+  },
+  "523011440": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Sale** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Sale"
+  },
+  "523018319": {
+   "text": "Vojske 326 : 329, skoro isto. Razlika je bila u tome što je **Jimmy** svoju vojsku čuvao za neki drugi meč.",
+   "extra": null,
+   "k": "deadHeat:0",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "523028734": {
+   "text": "**Athena** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": "**Athena**: 151 komada zida. Kad zid ne pomogne, ne pomaže ni drugi zid.",
+   "k": "noEco:2",
+   "k2": "waller:1",
+   "who": "Athena"
+  },
+  "523035981": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Jasar** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Jasar"
+  },
+  "523041156": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 190 : 135 u vojsci, i prst pokazuje na **Ceepki**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "523047368": {
+   "text": "Poraženi su imali 619 villagera i 453 vojnika. **Jasar** je mislio da se pobjeđuje Wonderom.",
+   "extra": "**Jasar** je predao prvi, kao kad prvi ustaneš od stola na slavi. Ostali su ubrzo krenuli za njim.",
+   "k": "ecoNotArmy:2",
+   "k2": "firstResign:3",
+   "who": "Jasar"
+  },
+  "523056760": {
+   "text": "**Ceki** je izašao u 30. minuti. Saigrači su ostatak meča odigrali kao Byzantinci: puno odbrane, malo nade.",
+   "extra": "**Acke** zna šta voli: 266 × Militia. Kontra jedinica? Nikad čuo.",
+   "k": "leftEarly:5",
+   "k2": "oneUnit:1",
+   "who": "Ceki"
+  },
+  "523229878": {
+   "text": "**Dino** je u Castle Age ušao u 24:35, 6 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": "**Pudjo** do 32. minute nije imao ni jednog vojnika. **Dino**, imao si 32 minute da ga kazniš. Šta se desilo?",
+   "k": "lateCastle:0",
+   "k2": "pacifist:1",
+   "who": "Dino"
+  },
+  "523244435": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 1.167 : 1.242 u vojsci, i prst pokazuje na **Zupa**.",
+   "extra": "**Pudjo** je obrisao 29 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "fallback:2",
+   "k2": "deletes:0",
+   "who": "Zupa"
+  },
+  "523255693": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Zupa** je bio najbliži.",
+   "extra": "**Dino** do 29. minute nije imao ni jednog vojnika. **Jimmy**, imao si 29 minuta da ga kazniš. Šta se desilo?",
+   "k": "fallback:3",
+   "k2": "pacifist:1",
+   "who": "Zupa"
+  },
+  "523263630": {
+   "text": "**Sale**: 171 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": null,
+   "k": "tooAggressive:4",
+   "k2": null,
+   "who": "Sale"
+  },
+  "523435481": {
+   "text": "**Ceki**: 153 villagera, 31 vojnika. Farme pune, kasarne prazne.",
+   "extra": null,
+   "k": "ecoNotArmy:4",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "523449833": {
+   "text": "**Zlatni židov** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": "Pobjednici su jedni drugima slingovali 5.465 resursa. Poraženi nijedan. Timski duh u brojkama.",
+   "k": "noImp:1",
+   "k2": "noSling:0",
+   "who": "Zlatni židov"
+  },
+  "523456282": {
+   "text": "**Ceki**: 2:13 praznog TC-a u Dark Ageu. Ostatak meča je bio samo vraćanje tog duga.",
+   "extra": "**Ceepki** je do 31. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "darkIdle:1",
+   "k2": "pacifist:4",
+   "who": "Ceki"
+  },
+  "523631934": {
+   "text": "Pobjednici su napravili 405 vojnika, poraženi 386. **Athena** je dao najmanji doprinos (0).",
+   "extra": null,
+   "k": "fallback:0",
+   "k2": null,
+   "who": "Athena"
+  },
+  "523640173": {
+   "text": "**uux** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "**Jimmy** je pustio 28 flareova. Više vatrometa nego na svadbi u Leskovcu.",
+   "k": "noEco:3",
+   "k2": "flares:2",
+   "who": "uux"
+  },
+  "523648573": {
+   "text": "3.995 naspram 4.028 vojnika. Ovaj meč nije dobio broj, nego mikro. **Ceepki**, to je ona stvar sa kontrolnim grupama.",
+   "extra": "**Ceepki** je slao 18.201 resursa kao gastarbajter paket iz Njemačke. **Pudjo** je sve potrošio na glupe stvari.",
+   "k": "deadHeat:2",
+   "k2": "santaLost:2",
+   "who": "Ceepki"
+  },
+  "523835732": {
+   "text": "**Dino** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": null,
+   "k": "ecoNotArmy:5",
+   "k2": null,
+   "who": "Dino"
+  },
+  "523848821": {
+   "text": "**Tomo** ni za 51 minut nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Tomo"
+  },
+  "523854554": {
+   "text": "**Jimmy** je vodio rat sa 833 vojnika, a **Sale** je vodio ekonomiju sa 171. Rat je izgubljen ekonomski.",
+   "extra": "Elo kaže 62%, a Trebuchet ne čita elo.",
+   "k": "bigArmyLost:3",
+   "k2": "upset:4",
+   "who": "Sale"
+  },
+  "524035547": {
+   "text": "**Sale** je napao 444 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": "**Tomo** je napravio 1023 × Urumi Swordsman. Raznovrsnost je precijenjena.",
+   "k": "tooAggressive:0",
+   "k2": "oneUnit:0",
+   "who": "Sale"
+  },
+  "524053000": {
+   "text": "**Emro**: 21 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Emro"
+  },
+  "524057135": {
+   "text": "Nema velike filozofije: 2.283 vojnika protiv 1.445. Najmanje vojske kod poraženih: **Acke**.",
+   "extra": "**Pudjo** je do 35. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "fallback:1",
+   "k2": "pacifist:2",
+   "who": "Acke"
+  },
+  "524274960": {
+   "text": "22 akcija u minuti. **Deskter** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**Zlatni židov** je ozidao pola mape (193 komada). Protivnici su ušli kroz drugu polovinu.",
+   "k": "lowApm:1",
+   "k2": "waller:2",
+   "who": "Deskter"
+  },
+  "524289156": {
+   "text": "**Pudjo** je u Castle Age stigao u 27:35, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": null,
+   "k": "lateCastle:4",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "524294776": {
+   "text": "**Jasar** je napravio 181 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": null,
+   "k": "ecoNotArmy:1",
+   "k2": null,
+   "who": "Jasar"
+  },
+  "524302608": {
+   "text": "**Zevonja** je napadao 147 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "**Deskter** je prvog vojnika napravio u 31:58. Protivnici su imali 32 minute da ga raziđu i nisu poslali ni Scouta.",
+   "k": "tooAggressive:5",
+   "k2": "pacifist:3",
+   "who": "Zevonja"
+  },
+  "524311064": {
+   "text": "**Acke** je igrao sa 24 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": "**Hajduk**: 23 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "lowApm:2",
+   "k2": "wololo:1",
+   "who": "Acke"
+  },
+  "524524784": {
+   "text": "**Falcon**: 55 minuta igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": null,
+   "k": "noImp:4",
+   "k2": null,
+   "who": "Falcon"
+  },
+  "524533460": {
+   "text": "**Valanar** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "**Ceepki** je slingovao 6.913 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "noEco:3",
+   "k2": "santaLost:1",
+   "who": "Valanar"
+  },
+  "524542674": {
+   "text": "**Ceepki**: 123 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "tooAggressive:1",
+   "k2": "noSling:1",
+   "who": "Ceepki"
+  },
+  "524548146": {
+   "text": "17 akcija u minuti. **Acke** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": null,
+   "k": "lowApm:1",
+   "k2": null,
+   "who": "Acke"
+  },
+  "524703077": {
+   "text": "Dok je **Valanar** stigao u Castle (22:20), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": "**Dejan** je pustio 31 flareova. Više vatrometa nego na svadbi u Leskovcu.",
+   "k": "lateCastle:2",
+   "k2": "flares:2",
+   "who": "Valanar"
+  },
+  "524712099": {
+   "text": "**Valanar**: 23 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Valanar"
+  },
+  "524717600": {
+   "text": "**Valanar**: 146 villagera, 25 vojnika. Farme pune, kasarne prazne.",
+   "extra": "**Sinatra** je poslao 30 monka u rat. Taunt 30 je bio njegova jedina strategija.",
+   "k": "ecoNotArmy:4",
+   "k2": "wololo:2",
+   "who": "Valanar"
+  },
+  "524725648": {
+   "text": "**Sarma** nije istražio Loom cijeli meč. Villageri su mu išli u šumu bez jakne.",
+   "extra": null,
+   "k": "noLoom:0",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "524731270": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": "**Ceepki**: 9.300 resursa slinga, nula zahvalnosti na tabeli. **Ceki**, gdje su pare?",
+   "k": "deadHeat:1",
+   "k2": "santaLost:3",
+   "who": "Dino"
+  },
+  "524737697": {
+   "text": "**Sarma** ni za 48 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": null,
+   "k": "noImp:0",
+   "k2": null,
+   "who": "Sarma"
+  },
+  "524745291": {
+   "text": "Pobjednici su napravili 34 vojnika, poraženi 34. **Sinatra** je dao najmanji doprinos (0).",
+   "extra": "Elo je davao poraženima 63% šanse. Elo ne zna da se villageri ne vraćaju sami na posao.",
+   "k": "fallback:0",
+   "k2": "upset:1",
+   "who": "Sinatra"
+  },
+  "524748730": {
+   "text": "**Ceepki** je napao već u 6:52. Drush koji je zaboravio da protivnici imaju Loom.",
+   "extra": null,
+   "k": "earlyRush:0",
+   "k2": null,
+   "who": "Ceepki"
+  },
+  "524924643": {
+   "text": "**uux** je 232 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": "**Acke** je prvu vojnu jedinicu napravio u 30. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "tooAggressive:2",
+   "k2": "pacifist:0",
+   "who": "uux"
+  },
+  "524937328": {
+   "text": "Castle Age u 24:26. **Mihac** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": null,
+   "k": "lateCastle:1",
+   "k2": null,
+   "who": "Mihac"
+  },
+  "524942125": {
+   "text": "Wheelbarrow: nikad. **Ceki** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "524947998": {
+   "text": "21 akcija u minuti. **Deskter** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**Sale** je prvu vojnu jedinicu napravio u 33. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "lowApm:1",
+   "k2": "pacifist:0",
+   "who": "Deskter"
+  },
+  "525133550": {
+   "text": "**Flynorc** je napravio 188 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": "Sling kod poraženih: 0. Svako je čuvao svoje, i svako je izgubio svoje.",
+   "k": "ecoNotArmy:1",
+   "k2": "noSling:1",
+   "who": "Flynorc"
+  },
+  "525140846": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 153 : 78 u vojsci, i prst pokazuje na **Tomo**.",
+   "extra": "**Sale** je obrisao 34 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "fallback:2",
+   "k2": "deletes:0",
+   "who": "Tomo"
+  },
+  "525329965": {
+   "text": "**Ceepki** je napravio 502 vojnika, najviše u meču, i opet izgubio. **BlekSon** je imao 120. **BlekSon**, pitanje je za tebe.",
+   "extra": "**Ceepki** je poslao 28 monka u rat. Taunt 30 je bio njegova jedina strategija.",
+   "k": "bigArmyLost:0",
+   "k2": "wololo:2",
+   "who": "BlekSon"
+  },
+  "525337790": {
+   "text": "Napad u 9:26. **Sale** nije čekao ni da se istraži Double-Bit Axe.",
+   "extra": null,
+   "k": "earlyRush:3",
+   "k2": null,
+   "who": "Sale"
+  },
+  "525344552": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 124 : 62 u vojsci, i prst pokazuje na **Acke**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Acke"
+  },
+  "525538828": {
+   "text": "**Pudjo** je igrao kao da mu neko plaća po napadu. 175 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": null,
+   "k": "tooAggressive:3",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "525551327": {
+   "text": "**Haro** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "noImp:3",
+   "k2": "noSling:2",
+   "who": "Haro"
+  },
+  "525558452": {
+   "text": "**Acke** je nestao u 30. minuti. Villageri mu i dalje stoje idle i čekaju naređenja.",
+   "extra": "**Mihac** je slingovao 19.272 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "leftEarly:3",
+   "k2": "santaLost:0",
+   "who": "Acke"
+  },
+  "525796938": {
+   "text": "61 minut igre, a **Dino** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": "**Sale** je prvu vojnu jedinicu napravio u 29. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "noImp:2",
+   "k2": "pacifist:0",
+   "who": "Dino"
+  },
+  "525807892": {
+   "text": "Vojske izjednačene (548 : 554). Odlučili su upgradeovi, kontra jedinice i to što **Jimmy** nije gledao minimapu.",
+   "extra": null,
+   "k": "deadHeat:3",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "525820282": {
+   "text": "Nema velike filozofije: 394 vojnika protiv 357. Najmanje vojske kod poraženih: **Acke**.",
+   "extra": "**Dino** je do 30. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "fallback:1",
+   "k2": "pacifist:2",
+   "who": "Acke"
+  },
+  "525825535": {
+   "text": "**Sinatra** je 141 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": "**Zlatni židov** je napravio 26 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "tooAggressive:2",
+   "k2": "wololo:0",
+   "who": "Sinatra"
+  },
+  "526014000": {
+   "text": "**Sale**: 260 villagera i 105 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": "Protivnici nisu morali ni da raidaju: **Falcon** je sam obrisao 17 villagera.",
+   "k": "ecoNotArmy:0",
+   "k2": "deletes:2",
+   "who": "Sale"
+  },
+  "526026460": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Tomo** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Tomo"
+  },
+  "526034147": {
+   "text": "Poraženi su imali 684 villagera i 915 vojnika. **Sale** je mislio da se pobjeđuje Wonderom.",
+   "extra": "**Sale** je postavio 166 komada zida i opet izgubio. Protivnici su, izgleda, imali Petarde.",
+   "k": "ecoNotArmy:2",
+   "k2": "waller:0",
+   "who": "Sale"
+  },
+  "526042180": {
+   "text": "Vojske 1.589 : 1.623, skoro isto. Razlika je bila u tome što je **Datalore** svoju vojsku čuvao za neki drugi meč.",
+   "extra": "Favoriti sa 61% su izgubili. Kao kad 4 Paladina izgube od 4 Spearmana.",
+   "k": "deadHeat:0",
+   "k2": "upset:5",
+   "who": "Datalore"
+  },
+  "526057643": {
+   "text": "**Jimmy** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": null,
+   "k": "noEco:2",
+   "k2": null,
+   "who": "Jimmy"
+  },
+  "526068612": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 92 : 73 u vojsci, i prst pokazuje na **Ceki**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "526074563": {
+   "text": "**Brinouc** je napravio 431 vojnika i izgubio. **Deskter**, gdje si bio?",
+   "extra": null,
+   "k": "bigArmyLost:4",
+   "k2": null,
+   "who": "Deskter"
+  },
+  "526261390": {
+   "text": "**Pudjo** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Pudjo"
+  },
+  "526272430": {
+   "text": "**Tomo** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": null,
+   "k": "noImp:1",
+   "k2": null,
+   "who": "Tomo"
+  },
+  "526281638": {
+   "text": "1:58 bez villagera iz TC-a. **Zlatni židov**, queue postoji s razlogom.",
+   "extra": "**Pudjo** je do 32. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "darkIdle:2",
+   "k2": "pacifist:4",
+   "who": "Zlatni židov"
+  },
+  "526287692": {
+   "text": "**Brinouc** je u Castle Age ušao u 22:03, 5 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": null,
+   "k": "lateCastle:0",
+   "k2": null,
+   "who": "Brinouc"
+  },
+  "526292905": {
+   "text": "**Hajduk** je krenuo u 9:26. Man-at-Arms su otišli, ekonomija je ostala bez nadzora.",
+   "extra": "55 obrisanih villagera. **Hajduk** je najveći neprijatelj vlastite ekonomije.",
+   "k": "earlyRush:1",
+   "k2": "deletes:1",
+   "who": "Hajduk"
+  },
+  "526487415": {
+   "text": "**Mihac**: 185 villagera, 65 vojnika. Farme pune, kasarne prazne.",
+   "extra": null,
+   "k": "ecoNotArmy:4",
+   "k2": null,
+   "who": "Mihac"
+  },
+  "526498477": {
+   "text": "**Tomo**: 191 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "**eXvision** do 30. minute nije imao ni jednog vojnika. **Jimmy**, imao si 30 minuta da ga kazniš. Šta se desilo?",
+   "k": "tooAggressive:4",
+   "k2": "pacifist:1",
+   "who": "Tomo"
+  },
+  "526505596": {
+   "text": "**Mihac** je kliknuo Castle Age u 23:34. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": "Elo kaže 61%, a Trebuchet ne čita elo.",
+   "k": "lateCastle:3",
+   "k2": "upset:4",
+   "who": "Mihac"
+  },
+  "526514027": {
+   "text": "**Mihac** je vodio rat sa 3.728 vojnika, a **Pitlja** je vodio ekonomiju sa 555. Rat je izgubljen ekonomski.",
+   "extra": "**Pitlja** je slao 108.927 resursa kao gastarbajter paket iz Njemačke. **Mihoviliam** je sve potrošio na glupe stvari.",
+   "k": "bigArmyLost:3",
+   "k2": "santaLost:2",
+   "who": "Pitlja"
+  },
+  "526693571": {
+   "text": "**Dino** ni za 51 minut nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Dino"
+  },
+  "526701878": {
+   "text": "**Tomo** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": "Po elu su poraženi bili favoriti sa 60%. Po igri nisu. Elo je, kao i uvijek, samo broj.",
+   "k": "ecoNotArmy:5",
+   "k2": "upset:0",
+   "who": "Tomo"
+  },
+  "526706847": {
+   "text": "**Flynorc** je pustio TC da u Dark Ageu stoji prazan 2:28. Svaki pro igrač je upravo osjetio bol.",
+   "extra": "**Mihac** je do 31. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "darkIdle:0",
+   "k2": "pacifist:2",
+   "who": "Flynorc"
+  },
+  "526718266": {
+   "text": "Pobjednici su napravili 436 vojnika, poraženi 364. **Brinouc** je dao najmanji doprinos (46).",
+   "extra": "60% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
+   "k": "fallback:0",
+   "k2": "upset:3",
+   "who": "Brinouc"
+  },
+  "526726062": {
+   "text": "**Tomo** je sam napravio 919 vojnika. **Mihac** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": null,
+   "k": "bigArmyLost:1",
+   "k2": null,
+   "who": "Mihac"
+  },
+  "526912065": {
+   "text": "**Mihac** je napao u 10:20, a protivnici su odgovorili tauntom 12 (\"Ah! Being rushed!\") i onda ga lijepo dočekali.",
+   "extra": null,
+   "k": "earlyRush:2",
+   "k2": null,
+   "who": "Mihac"
+  },
+  "526920159": {
+   "text": "**Ceki** je napao 236 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": null,
+   "k": "tooAggressive:0",
+   "k2": null,
+   "who": "Ceki"
+  },
+  "526928450": {
+   "text": "**Jimmy** bez Looma cijeli meč. Villageri su podnijeli kolektivnu žalbu sindikatu.",
+   "extra": "**Ceki** je prvog vojnika napravio u 29:01. Protivnici su imali 29 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "noLoom:3",
+   "k2": "pacifist:3",
+   "who": "Jimmy"
+  },
   "527123444": {
    "text": "Vojske izjednačene (2.801 : 2.882). Odlučili su upgradeovi, kontra jedinice i to što **Tomo** nije gledao minimapu.",
    "extra": "**eXvision** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
@@ -305,6 +2559,13 @@
    "k": "earlyRush:0",
    "k2": "flares:1",
    "who": "Jimmy"
+  },
+  "528243475": {
+   "text": "**Valanar** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": null,
+   "k": "noEco:3",
+   "k2": null,
+   "who": "Valanar"
   },
   "528249824": {
    "text": "**Ceki** je napravio 894 vojnika, najviše u meču, i opet izgubio. **Tomo** je imao 539. **Tomo**, pitanje je za tebe.",

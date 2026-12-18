@@ -22,7 +22,7 @@ globalThis.fetch = async (url, opts = {}) => {
 
 const keys = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
 const pub = Buffer.from(await crypto.subtle.exportKey('raw', keys.publicKey)).toString('hex');
-const env = { SITE: 'https://tvitovic.github.io/aoe-balkan-ladder', CHANNEL_ID: 'c1', LOBBY_PING_ROLE: 'r42', DISCORD_APP_ID: 'app', DISCORD_PUBLIC_KEY: pub, DISCORD_TOKEN: 'x', STATE, WATCH_MS: Number(process.env.WATCH_MS || 0) };
+const env = { SITE: 'https://tvitovic.github.io/aoe-balkan-ladder', CHANNEL_ID: 'c1', LOBBY_PING_ROLE: 'r42', BOT_URL: 'https://bot.test', DISCORD_APP_ID: 'app', DISCORD_PUBLIC_KEY: pub, DISCORD_TOKEN: 'x', STATE, WATCH_MS: Number(process.env.WATCH_MS || 0) };
 const ctx = { waitUntil: (p) => p };
 
 async function interact(body, badSig = false) {

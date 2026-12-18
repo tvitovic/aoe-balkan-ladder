@@ -2,6 +2,7 @@
 // age-up times, villagers, army, APM and main units; age timeline; army over time; match awards.
 // tools/match_cards.py turns it into data/cards/<id>.webp, which the Discord bot shows with the result.
 //   node tools/match_card.mjs <game id> <out.html>
+//   node tools/match_card.mjs --roasts      ("Ko je kriv" for all games that have none yet)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -200,7 +201,39 @@ ${table}
 <script>addEventListener('load', () => { document.title = 'h=' + Math.ceil(document.getElementById('card').getBoundingClientRect().height); });</script>`;
 }
 
+// "Ko je kriv" for every game with replay stats that has none yet (also old games without a card), oldest
+// first. The site shows it on the game page. The list of recently used lines is kept as it was, so new
+// games still avoid the jokes of the last few cards.
+export function fillRoasts() {
+  const cfg = J('data/config.json'), players = J('data/players.json').players, games = J('data/games.json').games;
+  const byProfile = new Map(players.flatMap((p) => p.profileIds.map((pid) => [pid, p.nickname])));
+  const komCfg = { ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating };
+  const counted = new Map(computeLadder(players, games, komCfg).counted.map((g) => [g.id, g]));
+  let db = { recent: [], games: {} };
+  try { db = JSON.parse(readFileSync(ROASTS, 'utf8')); } catch {}
+  let tail = [...(db.recent || [])], made = 0;
+  for (const g of [...games].sort((a, b) => a.started.localeCompare(b.started))) {
+    if (db.games[g.id]) continue;
+    let rep;
+    try { rep = J(`data/replays/${g.id}.json`); } catch { continue; }
+    const gp = new Map(g.teams.flat().map((p) => [p.id, p]));
+    const winProb = counted.get(g.id)?.rows.find((r) => r.won)?.expected ?? null;
+    const opts = { nickOf: (pid) => byProfile.get(pid), wonOf: (pid) => gp.get(pid)?.won ?? null, winProb };
+    // the last lines used steer the choice; when they rule out every line, any line will do
+    const line = roast(rep, { ...opts, recent: tail }) || roast(rep, { ...opts, recent: [] });
+    if (!line) continue;
+    db.games[g.id] = { text: line.text, extra: line.extra, k: line.k, k2: line.k2, who: line.who };
+    tail = [...tail, { k: line.k, k2: line.k2, who: line.who }].slice(-RECENT_MAX);
+    made++;
+  }
+  if (made) writeFileSync(ROASTS, `${JSON.stringify(db, null, 1)}\n`);   // db.recent stays as it was
+  return made;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === fileURLToPath(pathToFileURL(process.argv[1]))) {
-  const [id, out] = process.argv.slice(2);
-  writeFileSync(out, cardHtml(Number(id)));
+  if (process.argv[2] === '--roasts') console.log(`ko je kriv: ${fillRoasts()} new`);
+  else {
+    const [id, out] = process.argv.slice(2);
+    writeFileSync(out, cardHtml(Number(id)));
+  }
 }

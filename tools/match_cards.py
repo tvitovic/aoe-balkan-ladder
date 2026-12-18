@@ -88,18 +88,9 @@ def main():
             if when < cutoff:
                 f.unlink()
                 print(f"removed old card {f.name}")
-    # ...and their "ko je kriv" lines (the list of recently used lines stays).
-    roasts = ROOT / "data" / "roasts.json"
-    if roasts.exists():
-        db = json.loads(roasts.read_text(encoding="utf-8"))
-        cutoff = time.time() - KEEP_DAYS * 86400
-        old = [k for k in db.get("games", {}) if not started.get(int(k)) or
-               datetime.fromisoformat(started[int(k)].replace("Z", "+00:00")).timestamp() < cutoff]
-        if old:
-            for k in old:
-                del db["games"][k]
-            roasts.write_text(json.dumps(db, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-
+    # "Ko je kriv" lines are kept for good (the site shows them on the game page); games that got no
+    # card (old games, or a card that failed) get one too.
+    subprocess.run(["node", str(ROOT / "tools" / "match_card.mjs"), "--roasts"], cwd=ROOT)
 
 if __name__ == "__main__":
     main()

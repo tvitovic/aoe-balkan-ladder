@@ -35,5 +35,5 @@ const st = { id: 0, name: `${g.name} (TEST)`, map: g.map, total: 8, phase: 'lobb
 
 const head = !noPing && ROLE ? { content: `<@&${ROLE}> (test poruka bota)`, allowed_mentions: { parse: [], roles: [ROLE] } }
   : { content: '(test poruka bota)', allowed_mentions: { parse: [] } };
-const msg = await api('POST', `/channels/${ch.id}/messages`, { ...render(st, PAGE, PAGE), ...head });
+const msg = await api('POST', `/channels/${ch.id}/messages`, { ...render(st, PAGE, PAGE, v('BOT_URL')), ...head });
 console.log(`Poslano u #${ch.name}${noPing ? ' bez pinga' : ' s pingom @monks'}: https://discord.com/channels/${GUILD}/${ch.id}/${msg.id}`);

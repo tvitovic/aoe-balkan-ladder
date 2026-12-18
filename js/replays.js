@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261216003113';
-import { asset } from './page.js?v=20261216003113';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261218140138';
+import { asset } from './page.js?v=20261218140138';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 // Economy units, not army: left out of the top unit.
@@ -15,6 +15,10 @@ const METRICS = [
   ['techs', t('Techs'), t('Technologies researched (total)')],
   ['apm', t('APM'), t('Actions per minute in each 5 minutes')],
 ];
+
+// "Ko je kriv": the joke line of each game (data/roasts.json, made with the match card; kept for good).
+let roastsPromise = null;
+const loadRoasts = () => (roastsPromise ||= fetch(asset('data/roasts.json')).then((r) => (r.ok ? r.json() : { games: {} })).catch(() => ({ games: {} })));
 
 let indexPromise = null;
 export function loadReplayIndex() {
@@ -223,6 +227,9 @@ export async function renderGame(el, game, detail, byProfile, h) {
   let s = null;
   try { const r = await fetch(asset(`data/replays/${game.id}.json`)); if (r.ok) s = await r.json(); } catch { /* no stats */ }
   const unitIcons = await loadUnitIcons();
+  const line = (await loadRoasts()).games?.[game.id];
+  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const blame = line ? `<div class="blame"><span>😏</span><div><b>Ko je kriv</b><p>${md(line.text)}</p>${line.extra ? `<p class="usput"><em>Usput:</em> ${md(line.extra)}</p>` : ''}</div></div>` : '';
   const nickOf = (id) => byProfile.get(id);
   const change = new Map((detail?.rows || []).map((r) => [r.name, r.change]));
   const civKey = new Map(game.teams.flat().map((p) => [p.id, p.civKey]));
@@ -323,6 +330,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
   ].join('');
 
   el.innerHTML = `${head}
+    ${blame}
     <div class="gawards">${awards}</div>
     <h3 class="g-h">${t('Every 5 minutes')}</h3>
     <div class="metric-tabs">${METRICS.map(([k, label], i) => `<button type="button" class="metric ${i ? '' : 'active'}" data-k="${k}">${label}</button>`).join('')}</div>

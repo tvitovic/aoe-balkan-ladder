@@ -66,7 +66,7 @@ const sig = (list) => list.map((p) => p.profileId).join(',');
 
 // ---------- Message per lobby ----------
 // Links in the message go to LADDER_URL (the ladder page on aoebalkan.com), else to the ladder site.
-const view = (env, st) => { const page = env.LADDER_URL || env.SITE; return render(st, page, page); };
+const view = (env, st) => { const page = env.LADDER_URL || env.SITE; return render(st, page, page, env.BOT_URL); };
 // A lobby found automatically pings the role LOBBY_PING_ROLE (@monks) at the top of the message.
 // Only the first post pings; edits keep the text and ping nobody.
 async function post(env, st, ping = false) {
@@ -333,9 +333,22 @@ async function splitButton(env, it, id) {
   return json({ type: 7, data: view(env, st) });
 }
 
+// "Uđi u lobi": opens AoE2 DE into the lobby (aoe2de://0/<id>); the page also shows the link to copy.
+function joinPage(id) {
+  const link = `aoe2de://0/${id}`;
+  return new Response(`<!doctype html><html lang="sh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ulazak u lobi ${id}</title><style>body{font:16px system-ui,sans-serif;background:#12151c;color:#e9dfc9;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}
+a.b{display:inline-block;margin:14px 0;padding:12px 22px;border-radius:8px;background:#ff7a1a;color:#12151c;font-weight:700;text-decoration:none}code{background:#232833;padding:4px 8px;border-radius:6px}small{opacity:.7}</style>
+<div><h2>Otvaram Age of Empires II…</h2><a class="b" href="${link}">🎮 Uđi u lobi</a>
+<p><small>Ako se igra ne otvori sama: pokreni AoE2 DE pa klikni dugme, ili kopiraj link u Steam/browser:</small><br><code>${link}</code></p></div>
+<script>location.href=${JSON.stringify(link)}</script></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'GET' && new URL(request.url).pathname === '/crna-lista.json') return listJson(env);
+    const jm = request.method === 'GET' && new URL(request.url).pathname.match(/^\/join\/(\d+)$/);
+    if (jm) return joinPage(jm[1]);
     if (request.method !== 'POST') return new Response('AoE Balkan bot', { status: 200 });
     const it = await verified(request, env.DISCORD_PUBLIC_KEY);
     if (!it) return new Response('bad signature', { status: 401 });
