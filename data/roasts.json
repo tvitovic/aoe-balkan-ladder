@@ -144,6 +144,11 @@
    "k": "fallback:3",
    "k2": "firstResign:2",
    "who": "Jimmy"
+  },
+  {
+   "k": "bigArmyLost:2",
+   "k2": "upset:2",
+   "who": "fajerflaj"
   }
  ],
  "games": {
@@ -349,6 +354,13 @@
    "k": "fallback:3",
    "k2": "firstResign:2",
    "who": "Jimmy"
+  },
+  "528463779": {
+   "text": "**eXvision**: 395 vojnika. **fajerflaj**: 133. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": "Favoriti sa 69% su izgubili. **eXvision** će večeras gledati replay i tražiti sabotažu.",
+   "k": "bigArmyLost:2",
+   "k2": "upset:2",
+   "who": "fajerflaj"
   }
  }
 }
