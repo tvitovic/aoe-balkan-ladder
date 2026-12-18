@@ -154,6 +154,11 @@
    "k": "tooAggressive:2",
    "k2": null,
    "who": "Sinatra"
+  },
+  {
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "Sinatra"
   }
  ],
  "games": {
@@ -2632,6 +2637,13 @@
    "text": "**Sinatra** je 242 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
    "extra": null,
    "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Sinatra"
+  },
+  "528646249": {
+   "text": "**Sinatra**: 121 villagera i 18 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": null,
+   "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Sinatra"
   }
