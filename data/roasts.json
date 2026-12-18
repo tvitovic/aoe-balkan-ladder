@@ -159,6 +159,11 @@
    "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Sinatra"
+  },
+  {
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -2653,6 +2658,13 @@
    "k": "fallback:3",
    "k2": null,
    "who": "eXvision"
+  },
+  "528662161": {
+   "text": "**Tomo**: 176 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Tomo"
   }
  }
 }
