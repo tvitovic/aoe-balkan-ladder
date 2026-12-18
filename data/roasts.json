@@ -164,6 +164,11 @@
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Tomo"
+  },
+  {
+   "k": "noImp:0",
+   "k2": null,
+   "who": "Acke"
   }
  ],
  "games": {
@@ -2665,6 +2670,13 @@
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Tomo"
+  },
+  "528669976": {
+   "text": "**Acke** ni za 46 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": null,
+   "k": "noImp:0",
+   "k2": null,
+   "who": "Acke"
   }
  }
 }
