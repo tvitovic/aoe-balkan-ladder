@@ -2646,6 +2646,13 @@
    "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Sinatra"
+  },
+  "528657191": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **eXvision** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "eXvision"
   }
  }
 }
