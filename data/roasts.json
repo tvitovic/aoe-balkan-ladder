@@ -149,6 +149,11 @@
    "k": "bigArmyLost:2",
    "k2": "upset:2",
    "who": "fajerflaj"
+  },
+  {
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Sinatra"
   }
  ],
  "games": {
@@ -2622,6 +2627,13 @@
    "k": "bigArmyLost:2",
    "k2": "upset:2",
    "who": "fajerflaj"
+  },
+  "528635660": {
+   "text": "**Sinatra** je 242 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": null,
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "Sinatra"
   }
  }
 }
