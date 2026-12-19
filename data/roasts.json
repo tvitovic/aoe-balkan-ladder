@@ -169,6 +169,11 @@
    "k": "noImp:0",
    "k2": null,
    "who": "Acke"
+  },
+  {
+   "k": "noEco:1",
+   "k2": null,
+   "who": "eXvision"
   }
  ],
  "games": {
@@ -2677,6 +2682,13 @@
    "k": "noImp:0",
    "k2": null,
    "who": "Acke"
+  },
+  "528676944": {
+   "text": "Wheelbarrow: nikad. **eXvision** vjeruje u tradicionalnu poljoprivredu.",
+   "extra": null,
+   "k": "noEco:1",
+   "k2": null,
+   "who": "eXvision"
   }
  }
 }
