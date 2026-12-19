@@ -184,6 +184,11 @@
    "k": "noEco:2",
    "k2": null,
    "who": "Falcon"
+  },
+  {
+   "k": "ecoNotArmy:2",
+   "k2": null,
+   "who": "Hajduk"
   }
  ],
  "games": {
@@ -2713,6 +2718,13 @@
    "k": "noEco:2",
    "k2": null,
    "who": "Falcon"
+  },
+  "528901574": {
+   "text": "Poraženi su imali 728 villagera i 615 vojnika. **Hajduk** je mislio da se pobjeđuje Wonderom.",
+   "extra": null,
+   "k": "ecoNotArmy:2",
+   "k2": null,
+   "who": "Hajduk"
   }
  }
 }
