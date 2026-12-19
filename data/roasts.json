@@ -2725,6 +2725,13 @@
    "k": "ecoNotArmy:2",
    "k2": null,
    "who": "Hajduk"
+  },
+  "528906996": {
+   "text": "**Jimmy** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": "Prva bijela zastava: **Pudjo**, 36:10. Wonder za predaju je izgrađen.",
+   "k": "noEco:3",
+   "k2": "firstResign:1",
+   "who": "Jimmy"
   }
  }
 }
