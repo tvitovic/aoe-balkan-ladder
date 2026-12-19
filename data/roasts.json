@@ -2732,6 +2732,13 @@
    "k": "noEco:3",
    "k2": "firstResign:1",
    "who": "Jimmy"
+  },
+  "528916763": {
+   "text": "50 minuta igre, a **Pudjo** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": "**Pudjo** je predao prvi, u 41:49. Ostali su to shvatili kao savjet.",
+   "k": "noImp:2",
+   "k2": "firstResign:0",
+   "who": "Pudjo"
   }
  }
 }
