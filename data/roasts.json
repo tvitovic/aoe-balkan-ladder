@@ -179,6 +179,11 @@
    "k": "noImp:2",
    "k2": null,
    "who": "Datalore"
+  },
+  {
+   "k": "noEco:2",
+   "k2": null,
+   "who": "Falcon"
   }
  ],
  "games": {
@@ -2701,6 +2706,13 @@
    "k": "noImp:2",
    "k2": null,
    "who": "Datalore"
+  },
+  "528894364": {
+   "text": "**Falcon** je preskočio Wheelbarrow. Villageri su mu do mlina išli kao na hodočašće.",
+   "extra": null,
+   "k": "noEco:2",
+   "k2": null,
+   "who": "Falcon"
   }
  }
 }
