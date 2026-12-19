@@ -20,7 +20,7 @@
   "komunjara": {
     "seasonName": "Season 1",
     "seasonStart": "2026-10-25T11:00:00.000Z",
-    "seasonEnd": null,
+    "seasonEnd": "2026-12-31T23:00:00.000Z",
     "startRating": 1000
   },
   "komunjaraElo": {

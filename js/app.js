@@ -1,12 +1,13 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261218140138';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261218140138';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261218140138';
-import { expectedWin } from './split.js?v=20261218140138';
-import { renderProfile } from './profile.js?v=20261218140138';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261218140138';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261218140138';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261218140138';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261218140138';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261219233715';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261219233715';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261219233715';
+import { expectedWin } from './split.js?v=20261219233715';
+import { renderProfile } from './profile.js?v=20261219233715';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261219233715';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261219233715';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261219233715';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261219233715';
+import { renderSeason } from './season.js?v=20261219233715';
 
 applyStatic();
 
@@ -46,7 +47,8 @@ let showInactive = false;
 let ladder = { table: [], players: [] }; // Komunjara Elo (1v1 start since 1 Sep), shared with the splitter
 let home = { table: [], counted: [] };    // Season ranking: shown first
 // Season ranking: same games and scoring as Komunjara Elo, but its own season and everyone starts at 1000.
-const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
+// Games started after the season's end change only Komunjara Elo.
+const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, seasonEnd: cfg.komunjara.seasonEnd, flatStart: cfg.komunjara.startRating });
 
 async function getJSON(url) {
   const r = await fetch(asset(url), { cache: 'no-cache' });
@@ -109,14 +111,19 @@ function render() {
   // Players without a game in the last N days are hidden unless the switch is on. Ranks count visible players only.
   const days = cfg.inactiveDays ?? 30;
   const isActive = (s) => s.lastPlayed && Date.now() - Date.parse(s.lastPlayed) <= days * 864e5;
-  const visible = showInactive ? table : table.filter(isActive);
-  const hidden = table.length - table.filter(isActive).length;
+  // Season ranking: counted back from the season's end once it is over, so the final table stays as it was.
+  const k = cfg.komunjara, seasonNow = k.seasonEnd ? Math.min(Date.now(), Date.parse(k.seasonEnd)) : Date.now();
+  const inSeason = (s) => s.lastPlayed && seasonNow - Date.parse(s.lastPlayed) <= days * 864e5;
+  const ranked = table.filter(inSeason);
+  const visible = showInactive ? table : ranked;
+  const hidden = table.length - ranked.length;
   visible.forEach((s, i) => { s.rank = i + 1; });
   const keep = new Set(visible.map((s) => s.nickname));
   prevRank = new Map((prevRank.length ? prevRank : []).filter((s) => keep.has(s.nickname)).map((s, i) => [s.nickname, i + 1]));
   $('#inactive-label').textContent = t('Show inactive ({n})', { n: hidden });
   $('#inactive-toggle').closest('label').title = t('Players with no counted game in the last {days} days', { days });
 
+  if (k.seasonEnd) renderSeason($('#season'), { name: seasonName(k.seasonName), start: Date.parse(k.seasonStart), end: Date.parse(k.seasonEnd), table: ranked, esc, avatar });
   renderStats(visible, counted);
   renderTable(visible, prevRank);
   renderBattles(counted.slice(-8).reverse());
@@ -315,7 +322,7 @@ function renderSeasonLine() {
   const k = cfg.komunjara;
   $('#season-title').textContent = seasonName(k.seasonName);
   $('#season-line').textContent = t('{from} – {to} · everyone started at {r} · {players}', {
-    from: longDate(k.seasonStart), to: k.seasonEnd ? longDate(k.seasonEnd) : t('ongoing'), r: k.startRating,
+    from: longDate(k.seasonStart), to: k.seasonEnd ? longDate(Date.parse(k.seasonEnd) - 1000) : t('ongoing'), r: k.startRating,
     players: tn(players.length, '{n} players') });
   $('#real-line').textContent = t('Used by the Team Splitter · every Balkan 4v4 since {date} · starts from the official 1v1 Elo', { date: longDate(cfg.ratingStart) });
 }

@@ -129,6 +129,47 @@ h2 {
 .live.off .dot { background: #c98a1a; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(58, 161, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(58, 161, 58, 0); } }
 
+/* ---------- Season countdown ---------- */
+.season {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px 28px; align-items: center;
+  margin: 18px 0 20px; padding: 18px 22px 14px; border-radius: 10px; border: 1px solid var(--parch-edge);
+  background: radial-gradient(90% 160% at 100% 0, rgba(255, 122, 26, .13), transparent 65%), var(--parch-2);
+}
+.season[hidden] { display: none; }
+.season h3 { margin: 0; font-family: var(--heading); font-weight: 700; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; color: var(--ink); }
+.season p { margin: 4px 0 0; color: var(--ink-soft); }
+.season-text a, .season-winner a { color: var(--gold); font-weight: 700; }
+.season-clock { display: flex; gap: 22px; }
+.season-unit { min-width: 66px; text-align: center; }
+.season-unit b {
+  display: block; font-family: var(--heading); font-weight: 700; font-size: clamp(42px, 5.4vw, 58px); line-height: 1;
+  color: var(--gold); font-variant-numeric: tabular-nums lining-nums;
+}
+.season-unit span { font-size: 14px; color: var(--ink-soft); }
+/* The fuse: burnt part (time gone) is ash, the glowing point is now, the rest is still to burn. */
+.season-fuse {
+  --burnt: 0%; position: relative; grid-column: 1 / -1; height: 4px; border-radius: 2px; margin-top: 4px;
+  background: linear-gradient(90deg, rgba(233, 223, 201, .14) var(--burnt), var(--gold-lo) var(--burnt));
+}
+.season-fuse i {
+  position: absolute; left: var(--burnt); top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #FFE2B8; box-shadow: 0 0 6px 2px var(--gold), 0 0 18px 6px rgba(255, 122, 26, .5); animation: fuse 1.6s ease-in-out infinite alternate;
+}
+@keyframes fuse { from { opacity: .75; } to { opacity: 1; transform: scale(1.2); } }
+.season .season-note { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+.season.final { border-color: var(--gold); }
+.season.settling, .season.done { grid-template-columns: 1fr; padding-bottom: 18px; }
+.season.done { border-color: var(--gold); }
+.season-win { display: flex; align-items: center; gap: 18px; }
+.season-win .ava { width: 72px; height: 72px; font-size: 30px; }
+.season-winner { display: block; font-family: var(--heading); font-size: clamp(32px, 5vw, 46px); line-height: 1.1; }
+@media (max-width: 720px) {
+  .season { grid-template-columns: 1fr; padding: 16px 14px 12px; }
+  .season-clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .season-unit { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .season-fuse i { animation: none; } }
+
 /* ---------- Stat banners ---------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0 22px; }
 .stat {

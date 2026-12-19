@@ -73,6 +73,7 @@ const RESTORE_GAP_MINUTES = 15;
 export function skipReason(game, byProfile, cfg) {
   if (!game.manual && !(game.name || '').toLowerCase().includes(cfg.lobbyMatch)) return 'lobby name';
   if (game.started < cfg.seasonStart) return 'before season';
+  if (cfg.seasonEnd && game.started >= cfg.seasonEnd) return 'after season';
   const sizes = game.teams.map((t) => t.length);
   const size = cfg.teamSize ?? 4;
   if (sizes.length !== 2 || sizes[0] !== size || sizes[1] !== size) return `not a ${size}v${size}`;
