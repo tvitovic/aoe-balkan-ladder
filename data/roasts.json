@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "deadHeat:3",
-   "k2": "pacifist:0",
-   "who": "Tomo"
-  },
-  {
    "k": "bigArmyLost:3",
    "k2": "wololo:0",
    "who": "Zupa"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:5",
    "k2": "upset:5",
    "who": "Falcon"
+  },
+  {
+   "k": "deadHeat:2",
+   "k2": null,
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -2763,6 +2763,13 @@
    "k": "ecoNotArmy:5",
    "k2": "upset:5",
    "who": "Falcon"
+  },
+  "529140312": {
+   "text": "410 naspram 422 vojnika. Ovaj meč nije dobio broj, nego mikro. **Pudjo**, to je ona stvar sa kontrolnim grupama.",
+   "extra": null,
+   "k": "deadHeat:2",
+   "k2": null,
+   "who": "Pudjo"
   }
  }
 }
