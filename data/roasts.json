@@ -194,6 +194,11 @@
    "k": "lateCastle:2",
    "k2": null,
    "who": "Deskter"
+  },
+  {
+   "k": "ecoNotArmy:5",
+   "k2": "upset:5",
+   "who": "Falcon"
   }
  ],
  "games": {
@@ -2751,6 +2756,13 @@
    "k": "lateCastle:2",
    "k2": null,
    "who": "Deskter"
+  },
+  "529132397": {
+   "text": "**Falcon** je imao ekonomiju za primjer. Šteta što je pripala pobjednicima kao plijen.",
+   "extra": "Favoriti sa 61% su izgubili. Kao kad 4 Paladina izgube od 4 Spearmana.",
+   "k": "ecoNotArmy:5",
+   "k2": "upset:5",
+   "who": "Falcon"
   }
  }
 }
