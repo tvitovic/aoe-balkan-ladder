@@ -189,6 +189,11 @@
    "k": "ecoNotArmy:2",
    "k2": null,
    "who": "Hajduk"
+  },
+  {
+   "k": "lateCastle:2",
+   "k2": null,
+   "who": "Deskter"
   }
  ],
  "games": {
@@ -2739,6 +2744,13 @@
    "k": "noImp:2",
    "k2": "firstResign:0",
    "who": "Pudjo"
+  },
+  "529124446": {
+   "text": "Dok je **Deskter** stigao u Castle (24:22), protivnici su već imali Knightove na njegovim farmama.",
+   "extra": null,
+   "k": "lateCastle:2",
+   "k2": null,
+   "who": "Deskter"
   }
  }
 }
