@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:3",
-   "k2": "wololo:0",
-   "who": "Zupa"
-  },
-  {
    "k": "noImp:4",
    "k2": "deletes:1",
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "deadHeat:2",
    "k2": null,
    "who": "Pudjo"
+  },
+  {
+   "k": "leftEarly:3",
+   "k2": null,
+   "who": "Flynorc"
   }
  ],
  "games": {
@@ -2770,6 +2770,13 @@
    "k": "deadHeat:2",
    "k2": null,
    "who": "Pudjo"
+  },
+  "529148078": {
+   "text": "**Flynorc** je nestao u 30. minuti. Villageri mu i dalje stoje idle i čekaju naređenja.",
+   "extra": null,
+   "k": "leftEarly:3",
+   "k2": null,
+   "who": "Flynorc"
   }
  }
 }
