@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noImp:4",
-   "k2": "deletes:1",
-   "who": "Tomo"
-  },
-  {
    "k": "noEco:0",
    "k2": "noSling:1",
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "leftEarly:3",
    "k2": null,
    "who": "Flynorc"
+  },
+  {
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -2777,6 +2777,13 @@
    "k": "leftEarly:3",
    "k2": null,
    "who": "Flynorc"
+  },
+  "529158044": {
+   "text": "**Pudjo** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Pudjo"
   }
  }
 }
