@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lowApm:2",
-   "k2": "pacifist:4",
-   "who": "Valanar"
-  },
-  {
    "k": "fallback:2",
    "k2": null,
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "noEco:0",
    "k2": null,
    "who": "Ceepki"
+  },
+  {
+   "k": "bigArmyLost:3",
+   "k2": "pacifist:0",
+   "who": "Ceki"
   }
  ],
  "games": {
@@ -2805,6 +2805,13 @@
    "k": "noLoom:1",
    "k2": "pacifist:0",
    "who": "Valanar"
+  },
+  "529372345": {
+   "text": "**Acke** je vodio rat sa 996 vojnika, a **Ceki** je vodio ekonomiju sa 162. Rat je izgubljen ekonomski.",
+   "extra": "**Zevonja** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "bigArmyLost:3",
+   "k2": "pacifist:0",
+   "who": "Ceki"
   }
  }
 }
