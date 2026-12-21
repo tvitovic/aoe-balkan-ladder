@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noEco:0",
-   "k2": "noSling:1",
-   "who": "Tomo"
-  },
-  {
    "k": "noLoom:1",
    "k2": null,
    "who": "Kreten"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:3",
    "k2": null,
    "who": "Pudjo"
+  },
+  {
+   "k": "lateCastle:1",
+   "k2": "wololo:0",
+   "who": "Stojko"
   }
  ],
  "games": {
@@ -2784,6 +2784,13 @@
    "k": "ecoNotArmy:3",
    "k2": null,
    "who": "Pudjo"
+  },
+  "529353266": {
+   "text": "Castle Age u 21:30. **Stojko** je Feudal proveo sakupljajući drvo i razmišljajući o životu.",
+   "extra": "**Tomo** je napravio 29 monka. Wololo, ali protivnici nisu htjeli da se preobrate.",
+   "k": "lateCastle:1",
+   "k2": "wololo:0",
+   "who": "Stojko"
   }
  }
 }
