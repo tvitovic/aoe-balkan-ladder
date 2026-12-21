@@ -1,13 +1,13 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261219233715';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261219233715';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261219233715';
-import { expectedWin } from './split.js?v=20261219233715';
-import { renderProfile } from './profile.js?v=20261219233715';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261219233715';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261219233715';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261219233715';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261219233715';
-import { renderSeason } from './season.js?v=20261219233715';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261221142140';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261221142140';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261221142140';
+import { expectedWin } from './split.js?v=20261221142140';
+import { renderProfile } from './profile.js?v=20261221142140';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261221142140';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261221142140';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261221142140';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261221142140';
+import { renderSeason } from './season.js?v=20261221142140';
 
 applyStatic();
 
@@ -113,15 +113,17 @@ function render() {
   const isActive = (s) => s.lastPlayed && Date.now() - Date.parse(s.lastPlayed) <= days * 864e5;
   // Season ranking: counted back from the season's end once it is over, so the final table stays as it was.
   const k = cfg.komunjara, seasonNow = k.seasonEnd ? Math.min(Date.now(), Date.parse(k.seasonEnd)) : Date.now();
-  const inSeason = (s) => s.lastPlayed && seasonNow - Date.parse(s.lastPlayed) <= days * 864e5;
+  // Ranked: a counted game in the last N days and at least k.minGames counted games this season.
+  const minGames = k.minGames ?? 0;
+  const inSeason = (s) => s.lastPlayed && seasonNow - Date.parse(s.lastPlayed) <= days * 864e5 && s.wins + s.losses >= minGames;
   const ranked = table.filter(inSeason);
   const visible = showInactive ? table : ranked;
   const hidden = table.length - ranked.length;
   visible.forEach((s, i) => { s.rank = i + 1; });
   const keep = new Set(visible.map((s) => s.nickname));
   prevRank = new Map((prevRank.length ? prevRank : []).filter((s) => keep.has(s.nickname)).map((s, i) => [s.nickname, i + 1]));
-  $('#inactive-label').textContent = t('Show inactive ({n})', { n: hidden });
-  $('#inactive-toggle').closest('label').title = t('Players with no counted game in the last {days} days', { days });
+  $('#inactive-label').textContent = t('Show hidden ({n})', { n: hidden });
+  $('#inactive-toggle').closest('label').title = t('Hidden: no counted game in the last {days} days, or fewer than {min} counted games this season', { days, min: minGames });
 
   if (k.seasonEnd) renderSeason($('#season'), { name: seasonName(k.seasonName), start: Date.parse(k.seasonStart), end: Date.parse(k.seasonEnd), table: ranked, esc, avatar });
   renderStats(visible, counted);

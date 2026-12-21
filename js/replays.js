@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261219233715';
-import { asset } from './page.js?v=20261219233715';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261221142140';
+import { asset } from './page.js?v=20261221142140';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 // Economy units, not army: left out of the top unit.

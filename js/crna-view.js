@@ -1,6 +1,6 @@
 // "Crna lista" tab: Deksterova crna lista, kept by the Discord bot (/crna-lista) and read from its endpoint
 // (config crnaListaUrl). In Croatian in both site languages, as gosn Dekster wrote it.
-import { standings, daysSince } from './crna.js?v=20261219233715';
+import { standings, daysSince } from './crna.js?v=20261221142140';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (x) => x.toLocaleString('hr', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
