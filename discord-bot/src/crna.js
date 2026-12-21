@@ -58,6 +58,11 @@ export async function crnaAutocomplete(env, it) {
   return json({ type: 8, data: { choices: hits.slice(0, 25).map((n) => ({ name: n, value: n })) } });
 }
 
+// nqq as typed: '0,5', '0.5', '2' (text, because Discord's number field read '0,5' as 5). A number (the
+// old number option) passes through. Not a number: NaN, and the command says so.
+export const parseNqq = (v) => (v == null || v === '' ? null : typeof v === 'number' ? v
+  : /^\s*\d+([.,]\d+)?\s*$/.test(String(v)) ? Number(String(v).trim().replace(',', '.')) : NaN);
+
 export async function crnaCommand(env, it) {
   const sub = it.data.options?.[0];
   const opt = Object.fromEntries((sub?.options || []).map((o) => [o.name, o.value]));
@@ -85,7 +90,9 @@ export async function crnaCommand(env, it) {
   if (!player) return say('Koji igrač?', true);
   if (sub?.name === 'upis') {
     const pain = !!opt.dusevna_bol;
-    const nqq = Math.round(((opt.nqq ?? 1) + (pain ? 0.5 : 0)) * 10) / 10;
+    const given = parseNqq(opt.nqq);
+    if (Number.isNaN(given)) return say(`"${md(String(opt.nqq))}" nije broj. Upiši npr. 0,5 ili 2. Za skidanje bodova je \`/crna-lista oprost\`.`, true);
+    const nqq = Math.round(((given ?? 1) + (pain ? 0.5 : 0)) * 10) / 10;
     if (!(nqq > 0) || nqq > 20) return say('nqq mora biti između 0,1 i 20.', true);
     const note = [opt.razlog || 'Rage quit', pain ? 'duševna bol gosn Dekstera' : null].filter(Boolean).join(' + ');
     const next = [...list, { id: `${Date.now()}`, at, player, nqq, note, ...(pain ? { pain: true } : {}), by }];
@@ -96,8 +103,8 @@ export async function crnaCommand(env, it) {
   if (sub?.name === 'oprost') {
     const before = standings(list).find((x) => x.player === player);
     if (!before || before.nqq <= 0) return say(`**${md(player)}** nije na crnoj listi, nema se što oprostiti.`, true);
-    const want = opt.nqq ?? 0.5;
-    if (!(want > 0)) return say('nqq mora biti veći od 0.', true);
+    const want = parseNqq(opt.nqq) ?? 0.5;
+    if (!(want > 0)) return say('nqq mora biti broj veći od 0, npr. 0,5.', true);
     const nqq = Math.min(want, before.nqq);
     const note = `Poseban oprost${opt.razlog ? `: ${opt.razlog}` : ''}`;
     const next = [...list, { id: `${Date.now()}`, at, player, nqq: -nqq, note, by }];

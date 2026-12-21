@@ -31,7 +31,7 @@ const env = {
 const options = [];
 if (args[0]) options.push({ name: 'igrac', value: args.join(' ') });
 if (flags.bol) options.push({ name: 'dusevna_bol', value: true });
-if (flags.nqq) options.push({ name: 'nqq', value: Number(String(flags.nqq).replace(',', '.')) });
+if (flags.nqq) options.push({ name: 'nqq', value: String(flags.nqq) });   // as Discord sends it now: text
 if (flags.razlog) options.push({ name: 'razlog', value: flags.razlog });
 const member = flags.kao ? { user: { id: '1', username: flags.kao }, permissions: '0' } : { user: { id: DEKSTER, username: 'dekster' }, permissions: '0' };
 
