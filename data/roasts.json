@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "tooAggressive:3",
-   "k2": "santaLost:2",
-   "who": "Ceepki"
-  },
-  {
    "k": "bigArmyLost:1",
    "k2": "noSling:0",
    "who": "Hajduk"
@@ -199,6 +194,11 @@
    "k": "lowApm:2",
    "k2": "deletes:1",
    "who": "Valanar"
+  },
+  {
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Zlatni židov"
   }
  ],
  "games": {
@@ -2819,6 +2819,13 @@
    "k": "lowApm:2",
    "k2": "deletes:1",
    "who": "Valanar"
+  },
+  "529384151": {
+   "text": "Poraženi će reći da je bio lag. Statistika kaže 853 : 612 u vojsci, i prst pokazuje na **Zlatni židov**.",
+   "extra": null,
+   "k": "fallback:2",
+   "k2": null,
+   "who": "Zlatni židov"
   }
  }
 }
