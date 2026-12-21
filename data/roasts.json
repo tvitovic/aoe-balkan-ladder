@@ -2798,6 +2798,13 @@
    "k": "noEco:0",
    "k2": null,
    "who": "Ceepki"
+  },
+  "529371869": {
+   "text": "Loom: nikad. **Valanar** je vjerovao da će mu se villageri sami odbraniti od Scouta.",
+   "extra": "**eXvision** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "noLoom:1",
+   "k2": "pacifist:0",
+   "who": "Valanar"
   }
  }
 }
