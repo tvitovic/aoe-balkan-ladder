@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "fallback:2",
-   "k2": null,
-   "who": "Tomo"
-  },
-  {
    "k": "tooAggressive:3",
    "k2": "santaLost:2",
    "who": "Ceepki"
@@ -199,6 +194,11 @@
    "k": "bigArmyLost:3",
    "k2": "pacifist:0",
    "who": "Ceki"
+  },
+  {
+   "k": "lowApm:2",
+   "k2": "deletes:1",
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -2812,6 +2812,13 @@
    "k": "bigArmyLost:3",
    "k2": "pacifist:0",
    "who": "Ceki"
+  },
+  "529381881": {
+   "text": "**Valanar** je igrao sa 23 APM, kao čika koji igra domine u parku. Protivnici su igrali Age of Empires.",
+   "extra": "25 obrisanih villagera. **Haro** je najveći neprijatelj vlastite ekonomije.",
+   "k": "lowApm:2",
+   "k2": "deletes:1",
+   "who": "Valanar"
   }
  }
 }
