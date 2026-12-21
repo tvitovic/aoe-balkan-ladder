@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noLoom:1",
-   "k2": null,
-   "who": "Kreten"
-  },
-  {
    "k": "lowApm:2",
    "k2": "pacifist:4",
    "who": "Valanar"
@@ -199,6 +194,11 @@
    "k": "lateCastle:1",
    "k2": "wololo:0",
    "who": "Stojko"
+  },
+  {
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Ceepki"
   }
  ],
  "games": {
@@ -2791,6 +2791,13 @@
    "k": "lateCastle:1",
    "k2": "wololo:0",
    "who": "Stojko"
+  },
+  "529363864": {
+   "text": "**Ceepki** ni za 41 minut nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Ceepki"
   }
  }
 }
