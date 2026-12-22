@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "deadHeat:1",
-   "k2": "pacifist:1",
-   "who": "Acke"
-  },
-  {
    "k": "lowApm:1",
    "k2": "deletes:2",
    "who": "Acke"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:4",
    "k2": "upset:1",
    "who": "Jasar"
+  },
+  {
+   "k": "earlyRush:4",
+   "k2": "pacifist:4",
+   "who": "Sarma"
   }
  ],
  "games": {
@@ -2847,6 +2847,13 @@
    "k": "tooAggressive:4",
    "k2": "upset:1",
    "who": "Jasar"
+  },
+  "529592955": {
+   "text": "**Sarma** je u 9:14 već bio kod protivnika. Rush je bio brz, povratak kući još brži.",
+   "extra": "**Zlatni židov** je do 30. minute igrao Age of Empires bez vojske. Pobjednik je, a protivnici imaju šta da objašnjavaju.",
+   "k": "earlyRush:4",
+   "k2": "pacifist:4",
+   "who": "Sarma"
   }
  }
 }
