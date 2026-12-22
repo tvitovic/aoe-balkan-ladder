@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lowApm:1",
-   "k2": "deletes:2",
-   "who": "Acke"
-  },
-  {
    "k": "noImp:3",
    "k2": "upset:3",
    "who": "Valanar"
@@ -199,6 +194,11 @@
    "k": "earlyRush:4",
    "k2": "pacifist:4",
    "who": "Sarma"
+  },
+  {
+   "k": "deadHeat:1",
+   "k2": null,
+   "who": "Deskter"
   }
  ],
  "games": {
@@ -2854,6 +2854,13 @@
    "k": "earlyRush:4",
    "k2": "pacifist:4",
    "who": "Sarma"
+  },
+  "529601941": {
+   "text": "Ista vojska, različit kraj. Pobjednici su znali kontrirati, poraženi su znali samo da prave.",
+   "extra": null,
+   "k": "deadHeat:1",
+   "k2": null,
+   "who": "Deskter"
   }
  }
 }
