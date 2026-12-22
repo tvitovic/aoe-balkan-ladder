@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:1",
-   "k2": "noSling:0",
-   "who": "Hajduk"
-  },
-  {
    "k": "deadHeat:1",
    "k2": "pacifist:1",
    "who": "Acke"
@@ -199,6 +194,11 @@
    "k": "fallback:2",
    "k2": null,
    "who": "Zlatni židov"
+  },
+  {
+   "k": "tooAggressive:4",
+   "k2": "upset:1",
+   "who": "Jasar"
   }
  ],
  "games": {
@@ -2840,6 +2840,13 @@
    "k": "noEco:0",
    "k2": null,
    "who": "Valanar"
+  },
+  "529586023": {
+   "text": "**Jasar**: 130 napada. Raiding party svakih par minuta, a kući niko da istraži upgrade.",
+   "extra": "Elo je davao poraženima 65% šanse. Elo ne zna da se villageri ne vraćaju sami na posao.",
+   "k": "tooAggressive:4",
+   "k2": "upset:1",
+   "who": "Jasar"
   }
  }
 }
