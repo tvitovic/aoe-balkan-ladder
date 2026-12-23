@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noImp:3",
-   "k2": "upset:3",
-   "who": "Valanar"
-  },
-  {
    "k": "ecoNotArmy:1",
    "k2": null,
    "who": "Valanar"
@@ -199,6 +194,11 @@
    "k": "deadHeat:1",
    "k2": null,
    "who": "Deskter"
+  },
+  {
+   "k": "lateCastle:4",
+   "k2": null,
+   "who": "eXvision"
   }
  ],
  "games": {
@@ -2861,6 +2861,13 @@
    "k": "deadHeat:1",
    "k2": null,
    "who": "Deskter"
+  },
+  "529789089": {
+   "text": "**eXvision** je u Castle Age stigao u 22:31, kao Balkanac na dogovoreno \"u osam\": oko pola deset.",
+   "extra": null,
+   "k": "lateCastle:4",
+   "k2": null,
+   "who": "eXvision"
   }
  }
 }
