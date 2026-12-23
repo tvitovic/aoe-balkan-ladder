@@ -2868,6 +2868,13 @@
    "k": "lateCastle:4",
    "k2": null,
    "who": "eXvision"
+  },
+  "529796656": {
+   "text": "**uux** ni za 52 minute nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "**eXvision** je do 32. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "noEco:0",
+   "k2": "pacifist:2",
+   "who": "uux"
   }
  }
 }
