@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:1",
-   "k2": null,
-   "who": "Valanar"
-  },
-  {
    "k": "lateCastle:3",
    "k2": null,
    "who": "Pudjo"
@@ -199,6 +194,11 @@
    "k": "lateCastle:4",
    "k2": null,
    "who": "eXvision"
+  },
+  {
+   "k": "bigArmyLost:1",
+   "k2": "santaLost:2",
+   "who": "fajerflaj"
   }
  ],
  "games": {
@@ -2875,6 +2875,13 @@
    "k": "noEco:0",
    "k2": "pacifist:2",
    "who": "uux"
+  },
+  "529804858": {
+   "text": "**uux** je sam napravio 1.139 vojnika. **fajerflaj** je za to vrijeme, izgleda, tražio relikvije.",
+   "extra": "**uux** je slao 7.541 resursa kao gastarbajter paket iz Njemačke. **brinouc** je sve potrošio na glupe stvari.",
+   "k": "bigArmyLost:1",
+   "k2": "santaLost:2",
+   "who": "fajerflaj"
   }
  }
 }
