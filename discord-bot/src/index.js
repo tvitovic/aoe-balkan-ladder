@@ -2,7 +2,8 @@
 // - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date;
 //   while a lobby is open the run checks it every 5 s until shortly before the next run
 //   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
-// - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message.
+// - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message;
+//   when the players change the split is made again by itself. Button "Osvježi": reads the lobby right now.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 // - /crna-lista: Deksterova crna lista (src/crna.js); the site reads it from GET /crna-lista.json.
 
@@ -166,12 +167,35 @@ async function postStats(env, R, st) {
 }
 
 // New players, name or map of an open lobby: update its message.
+// A split was asked for in this message (shown now, or waiting for the lobby to fill again). Read from the
+// message itself too: KV can be up to a minute behind when the button was pressed in another data center.
+const showsSplit = (msg) => /⚖️ Opcija|⚖️ Nova podjela/.test(JSON.stringify(msg?.embeds || []));
+
+// Puts the lobby's current players into st. A split once asked for follows the lobby: new players, new split;
+// someone leaves, it waits until the lobby is full again. Returns whether anything changed.
+function takeLobby(R, st, l) {
+  const players = withNick(R, l.players);
+  const who = (list) => list.map((p) => p.profileId).sort().join(',');
+  const swapped = who(players) !== who(st.players);
+  const changed = sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map;
+  Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
+  if (st.split) st.wantSplit = true;
+  if (players.length < SPLIT_AT) st.split = null;
+  else if (st.wantSplit && (swapped || !st.split)) {
+    st.split = splitOptions(players, R.real, rankSplits);
+    st.resplit = true;
+  }
+  return changed;
+}
+
 async function updateLobby(env, R, st, l) {
   const players = withNick(R, l.players);
   if (sig(players) === sig(st.players) && l.name === st.name && l.map === st.map) return;
-  Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
-  // Keep the split current; drop it when someone leaves a full lobby (Split teams shows again at 8).
-  if (st.split) st.split = players.length >= SPLIT_AT ? splitOptions(players, R.real, rankSplits) : null;
+  if (!st.split && !st.wantSplit) {
+    const msg = await discord(env, 'GET', `/channels/${st.channelId}/messages/${st.messageId}`).catch(() => null);
+    if (showsSplit(msg)) st.wantSplit = true;
+  }
+  takeLobby(R, st, l);
   await edit(env, st);
 }
 
@@ -352,15 +376,34 @@ async function lobbyCommand(env, it) {
   }
 }
 
-async function splitButton(env, it, id) {
-  const st = await load(env, id);
-  if (!st || st.phase !== 'lobby') return ephemeral('Ovaj lobi više nije otvoren.');
-  if (st.players.length < SPLIT_AT) return ephemeral(`Podjela timova je moguća tek kad je lobi pun (${st.players.length}/${SPLIT_AT}).`);
-  const R = await ratings(env);
-  const split = splitOptions(st.players, R.real, rankSplits);
-  // Same players give the same split: repeated presses change nothing and write nothing (KV has a daily write limit).
-  if (JSON.stringify(split) !== JSON.stringify(st.split)) { st.split = split; await save(env, st); }
-  return json({ type: 7, data: view(env, st) });
+// Buttons "Split teams" and "Osvježi": both first read the lobby as it is right now, so a split is never made
+// for players who have left. Reading the feed can take longer than Discord waits for an answer (3 s), so the
+// answer comes as an edit of the message.
+async function lobbyButton(env, it, action, id) {
+  const hook = `/webhooks/${env.DISCORD_APP_ID}/${it.token}`;
+  const tell = (content) => discord(env, 'POST', hook, { content, flags: 64 });
+  try {
+    const st = await load(env, id);
+    if (!st) return await tell('Ovaj lobi više ne pratim.');
+    const R = await ratings(env);
+    const before = JSON.stringify(st);
+    if (showsSplit(it.message)) st.wantSplit = true;
+    let l = null, feed = true;
+    try { l = (await openLobbies(R.lobbyMatch)).get(id); } catch (e) { console.warn(e.message); feed = false; }
+    if (st.phase !== 'lobby' || (feed && !l)) return await tell('Ovaj lobi više nije otvoren. Meč vjerovatno počinje, poruka se mijenja sama.');
+    if (l) takeLobby(R, st, l);
+    if (action === 'split') {
+      if (st.players.length < SPLIT_AT) await tell(`Podjela timova je moguća tek kad je lobi pun (${st.players.length}/${SPLIT_AT}).`);
+      else if (!st.split) st.split = splitOptions(st.players, R.real, rankSplits);
+    }
+    // Nothing new writes nothing (KV has a daily write limit).
+    if (JSON.stringify(st) !== before) await save(env, st);
+    await discord(env, 'PATCH', `${hook}/messages/@original`, { ...view(env, { ...st, refreshed: feed ? Date.now() : null }), ...noPings });
+    if (!feed) await tell('Podaci o lobiju trenutno nisu dostupni, pokušaj ponovo za koji sekund.');
+  } catch (e) {
+    console.error(e);
+    await tell('Nešto nije u redu, pokušaj ponovo za koji sekund.').catch(() => {});
+  }
 }
 
 // "Uđi u lobi": opens AoE2 DE into the lobby (aoe2de://0/<id>); the page also shows the link to copy.
@@ -390,8 +433,11 @@ export default {
     if (it.type === 2 && it.data.name === 'crna-lista') return crnaCommand(env, it);
     if (it.type === 4 && it.data.name === 'crna-lista') return crnaAutocomplete(env, it);
     if (it.type === 3) {
-      const m = it.data.custom_id.match(/^split:(\d+)$/);
-      if (m) return splitButton(env, it, Number(m[1]));
+      const m = it.data.custom_id.match(/^(split|refresh):(\d+)$/);
+      if (m) {
+        ctx.waitUntil(lobbyButton(env, it, m[1], Number(m[2])));
+        return json({ type: 6 });   // "got it": the message is edited in a moment
+      }
     }
     return ephemeral('Nepoznata komanda.');
   },

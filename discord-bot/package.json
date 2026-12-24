@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/lobby-end.mjs && node test/simulate.mjs",
+    "test": "node test/split-again.mjs && node test/lobby-end.mjs && node test/simulate.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

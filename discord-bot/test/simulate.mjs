@@ -59,8 +59,13 @@ const games = (await (await realFetch(`${env.SITE}/data/games.json`)).json()).ga
 const g = games.filter((x) => x.teams.flat().length === 8).at(-1);
 const players = g.teams.flat().map((p) => ({ profileId: p.id, name: p.name, nick: R.byProfile[p.id] || null }));
 await save(env, { id: 1, name: g.name, map: g.map, total: 8, phase: 'lobby', players, channelId: 'c1', messageId: 'm1' });
-const press = await interact({ type: 3, data: { custom_id: 'split:1' }, guild_id: 'g', channel_id: 'c1' });
-show('lobby after pressing "Podijeli timove"', press.body.data);
+const RealWS = globalThis.WebSocket;
+const events = [{ type: 'lobbyAdded', data: { matchId: 1, name: 'balkan', mapName: g.map, totalSlotCount: 8 } }, ...players.map((p, slot) => ({ type: 'slotAdded', data: { matchId: 1, slot, profileId: p.profileId, name: p.name } }))];
+globalThis.WebSocket = class { constructor() { setTimeout(() => this.onmessage({ data: JSON.stringify(events) })); } close() {} };
+await interact({ type: 3, data: { custom_id: 'split:1' }, guild_id: 'g', channel_id: 'c1', token: 't' });
+await new Promise((ok) => setTimeout(ok, 1000)); // the button works in the background (waitUntil)
+globalThis.WebSocket = RealWS;
+show('lobby after pressing "Split teams"', sent.at(-1).body);
 
 // 4. Same lobby: game finished with the real result of that game
 const st = JSON.parse(kv.get('lobby:1'));
