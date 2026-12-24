@@ -33,7 +33,7 @@ RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its repla
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 11  # bump to re-parse all replays after changing the stats (11: fishing ships count as villagers)
+VERSION = 12  # bump to re-parse all replays after changing the stats (12: nomad start decided per game, secondTc)
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -171,6 +171,16 @@ def events_of(s, objects):
         elif s["units"][name] >= MAIN_UNIT:
             ev.append([ms, "m", f"Switch to {name}", icon("unit", uid)])
     return sorted(ev, key=lambda e: e[0])
+
+
+def nomad_game(starts):
+    """Is this a nomad start (nobody has a Town Center)? Decided for the whole game, because one player
+    alone can mislead: Chinese queue their first villager late, so their extra Castle Age TC looked like
+    a nomad TC. starts: per player (first TC placed, first use of a TC: villager, Loom or Feudal), ms or None.
+    Nomad when more players placed a TC in the first 5 minutes than used one they had not placed."""
+    had = sum(1 for tc, use in starts if use is not None and (tc is None or use < tc))
+    placed = sum(1 for tc, use in starts if tc is not None and tc < 5 * 60000 and (use is None or use >= tc))
+    return placed > had
 
 
 def summarise(game, record, objects, technologies, recorder=None):
@@ -366,6 +376,8 @@ def summarise(game, record, objects, technologies, recorder=None):
             continue
         chat[who] += 1
 
+    is_nomad = nomad_game([(s["firstTc"], min((x for x in (s["firstVillager"], s["tech"].get("loom"), s["tech"].get("feudal")) if x is not None), default=None))
+                           for s in st.values()])
     out_players = []
     for pid, info in sorted(players.items()):
         s = st[pid]
@@ -391,7 +403,7 @@ def summarise(game, record, objects, technologies, recorder=None):
         own = [dist((p[1], p[2]), base[pid]) for p in s["placed"] if pid in base and p[3] not in (50, FISH_TRAP)]
         spread = round(sorted(own)[len(own) // 2], 1) if len(own) >= 5 else None
         # Nomad start: no starting TC, the player placed one. How close was it to enemies?
-        nomad = s["firstTc"] is not None and not started_with_tc
+        nomad = is_nomad and s["firstTc"] is not None
         tc_enemy = tc_ally = None
         if nomad and s["tcPos"]:
             de = [dist(s["tcPos"], st[q]["tcPos"]) for q in players if players[q]["team"] != info["team"] and st[q]["tcPos"]]
@@ -424,6 +436,8 @@ def summarise(game, record, objects, technologies, recorder=None):
             "chat": chat[pid], "recorder": info["id"] == recorder,
             "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
             "tcEnemy": tc_enemy, "tcAlly": tc_ally,
+            # Maps with a starting TC: when the second one was placed (None = never).
+            "secondTc": None if is_nomad else s["firstTc"],
             "units": dict(s["units"].most_common(12)),
             "buildings": dict(s["buildings"].most_common(12)),
             "timeline": {
@@ -438,7 +452,7 @@ def summarise(game, record, objects, technologies, recorder=None):
 SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loom", "wheelbarrow", "handCart",
          "doubleBit", "horseCollar", "darkIdle", "villagers", "fishingShips", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
-         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly",
+         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly", "secondTc",
          "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege",
          "forwardCastles", "uniqueTechs", "advTechs", "spread", "hits", "firstVictim", "chat", "recorder"]
 

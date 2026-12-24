@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261221142140';
-import { asset } from './page.js?v=20261221142140';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261224223911';
+import { asset } from './page.js?v=20261224223911';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 // Economy units, not army: left out of the top unit.
@@ -265,9 +265,14 @@ export async function renderGame(el, game, detail, byProfile, h) {
       <td class="${ch != null ? cls(ch) : ''}">${ch != null ? signed(ch, 1) : '–'}</td></tr>`;
   }).join('');
   // Second table: army moves, nomad start, walls, teamwork and market (kept apart so neither table needs side scrolling).
+  // Maps with a starting TC have no nomad TC: there the column shows when the second TC was placed.
+  const nomadMap = P.some((p) => p.nomad);
+  const tcCell = (p) => (nomadMap
+    ? (p.nomad ? `${mmss(p.firstTc)}<small>${t('{n} tiles to enemy', { n: p.tcEnemy ?? '–' })}</small>` : '–')
+    : p.secondTc != null ? mmss(p.secondTc) : t('never'));
   const market = (p) => (p.sold + p.bought ? `${p.sold + p.bought}<small>${t('{b} bought · {s} sold', { b: p.bought, s: p.sold })}</small>` : '0');
   const rowsAct = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
-      <td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>${t('first {t}', { t: mmss(p.firstAttack) })}</small>` : ''}</td>${p.nomad ? `<td>${mmss(p.firstTc)}<small>${t('{n} tiles to enemy', { n: p.tcEnemy ?? '–' })}</small></td>` : '<td>–</td>'}
+      <td>${p.attacks ?? '–'}${p.firstAttack != null ? `<small>${t('first {t}', { t: mmss(p.firstAttack) })}</small>` : ''}</td><td>${tcCell(p)}</td>
       <td>${(p.palisade ?? 0) + (p.stone ?? 0)}</td><td>${p.tributeSent ? int(p.tributeSent) : '0'}</td>
       <td>${p.flares}</td><td>${market(p)}</td></tr>`).join('');
   const result = (i) => (i === winners ? t('VICTORY') : t('DEFEAT'));
@@ -278,7 +283,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${result(i)}</td></tr>${rowsFor(tm)}</tbody>`).join('')}
     </table></div>`;
   const tableAct = `<h3 class="section-title">${t('Attacks, teamwork &amp; market')}</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Sling', 'Resources sent to teammates (sling)')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${nomadMap ? th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC') : th('Second TC', 'When the second Town Center was placed')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Sling', 'Resources sent to teammates (sling)')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${result(i)}</td></tr>${rowsAct(tm)}</tbody>`).join('')}
     </table></div>`;
 
@@ -299,6 +304,10 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const zIn = (k) => { const v = P.map((p) => p[k] || 0); const m = v.reduce((a, b) => a + b, 0) / v.length; const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; return (p) => ((p[k] || 0) - m) / sd; };
   const zMil = zIn('military'), zAtt = zIn('attacks');
   const warmonger = best((p) => (p.attacks ? (zMil(p) + zAtt(p)) / 2 : null));
+  // Longest on one TC (maps with a starting TC): until the second TC was placed, else until the player
+  // resigned or the game ended. No award when nobody placed a second one.
+  const oneTc = (p) => (nomadMap || !P.some((x) => x.secondTc != null) ? null : p.secondTc ?? p.resign ?? s.length);
+  const oneTcBest = best(oneTc);
   const awards = [
     award('🐎', 'Fastest Feudal', best((p) => p.feudal, false), t('clicked at {t}', { t: mmss(best((p) => p.feudal, false)?.feudal) })),
     award('🏰', 'First Castle', best((p) => p.firstCastle, false), t('placed at {t}|castle', { t: mmss(best((p) => p.firstCastle, false)?.firstCastle) })),
@@ -317,6 +326,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
     award('🏗️', 'Forward Builder', best((p) => p.forward || null), tn(best((p) => p.forward || null)?.forward, '{n} buildings near enemy bases')),
     award('🏕️', 'Bold Settler', best((p) => (p.nomad ? p.tcEnemy : null), false), tn(best((p) => (p.nomad ? p.tcEnemy : null), false)?.tcEnemy, 'TC {n} tiles from an enemy TC')),
     award('🎒', 'Homeless', best((p) => (p.nomad ? p.firstTc : null)), t('Town Center placed at {t}', { t: mmss(best((p) => (p.nomad ? p.firstTc : null))?.firstTc) })),
+    award('🏠', 'Longest 1 TC', oneTcBest, oneTcBest?.secondTc != null ? t('second Town Center at {t}', { t: mmss(oneTcBest.secondTc) }) : t('never placed a second Town Center')),
     award('🏛️', 'Expansionist', best((p) => p.townCenters || null), tn(best((p) => p.townCenters || null)?.townCenters, '{n} Town Centers')),
     award('🚜', 'Farmer', best((p) => p.farms || null), tn(best((p) => p.farms || null)?.farms, '{n} farms')),
     award('🎣', 'Old Man and the Sea', best((p) => p.fishingShips || null), tn(best((p) => p.fishingShips || null)?.fishingShips, '{n} fishing ship', '{n} fishing ships')),
