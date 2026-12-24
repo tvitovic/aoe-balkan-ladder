@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lateCastle:3",
-   "k2": null,
-   "who": "Pudjo"
-  },
-  {
    "k": "bigArmyLost:4",
    "k2": "pacifist:3",
    "who": "Ceki"
@@ -199,6 +194,11 @@
    "k": "bigArmyLost:1",
    "k2": "santaLost:2",
    "who": "fajerflaj"
+  },
+  {
+   "k": "lowApm:1",
+   "k2": "pacifist:1",
+   "who": "Stojko"
   }
  ],
  "games": {
@@ -2882,6 +2882,13 @@
    "k": "bigArmyLost:1",
    "k2": "santaLost:2",
    "who": "fajerflaj"
+  },
+  "529816985": {
+   "text": "21 akcija u minuti. **Stojko** je igrao meč, a možda i nešto drugo uz to.",
+   "extra": "**Tomo** do 31. minute nije imao ni jednog vojnika. **Ceepki**, imao si 31 minut da ga kazniš. Šta se desilo?",
+   "k": "lowApm:1",
+   "k2": "pacifist:1",
+   "who": "Stojko"
   }
  }
 }
