@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:4",
-   "k2": "pacifist:3",
-   "who": "Ceki"
-  },
-  {
    "k": "fallback:1",
    "k2": null,
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "lowApm:1",
    "k2": "pacifist:1",
    "who": "Stojko"
+  },
+  {
+   "k": "tooAggressive:3",
+   "k2": null,
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -2889,6 +2889,13 @@
    "k": "lowApm:1",
    "k2": "pacifist:1",
    "who": "Stojko"
+  },
+  "530035591": {
+   "text": "**Valanar** je igrao kao da mu neko plaća po napadu. 146 komada, a ekonomija kod kuće je čekala da se neko vrati.",
+   "extra": null,
+   "k": "tooAggressive:3",
+   "k2": null,
+   "who": "Valanar"
   }
  }
 }
