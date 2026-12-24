@@ -16,6 +16,9 @@ import { roast, RECENT_MAX } from './roast.js';
 const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
                                      // (at once when one of its players is seen in another open lobby)
+                                     // A full lobby that closed was most likely played, also when the match data does not
+                                     // show the game: its message stays (see probablyPlayed)
+const REMADE_WAIT = 10 * 60e3;       // full lobby: deleted only when half its players sit in another lobby this soon after
 const GAME_MAX = 5 * 3600e3;         // stop following a game after this long
 const STATE_TTL = 3 * 24 * 3600;     // seconds a lobby's state is kept (also stops re-posting it)
 const CARD_WAIT = 90 * 60e3;       // replay stats are in but the match card is not: wait this long for it, then post without
@@ -60,6 +63,9 @@ async function ratings(env, force = false) {
   return out;
 }
 const komCfg = (cfg) => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
+
+// The lobby closed full, or one short (the last player can join and the game start between two checks).
+const probablyPlayed = (st) => (st.players || []).length >= (st.total || 8) - 1;
 
 const withNick = (R, list) => list.map((p) => ({ profileId: p.profileId ?? p.id, name: p.name, nick: R.byProfile[p.profileId ?? p.id] || null, civ: p.civ, civKey: p.civKey, color: p.color, won: p.won }));
 const sig = (list) => list.map((p) => p.profileId).join(',');
@@ -220,21 +226,37 @@ async function tick(env) {
   }
 
   if (waiting.length) {
-    const inLobby = new Set([...lobbies.values()].flatMap((l) => l.players.map((p) => p.profileId)));
+    const open = [...lobbies.values()].map((l) => new Set(l.players.map((p) => p.profileId)));
     let matches = [];
     try { matches = await recentMatches(waiting.flatMap((st) => (st.teams?.flat() || st.players).map((p) => p.profileId))); }
     catch (e) { console.warn(e.message); }
     for (const st of waiting) {
       let m = matches.find((x) => x.matchId === st.id);
-      if (!m && st.phase === 'starting') m = await ongoingMatch(st.id).catch(() => null);
+      if (!m && st.phase === 'starting' && !st.noData) m = await ongoingMatch(st.id).catch(() => null);
       if (m) {
         await applyMatch(env, R, st, m);
         continue;
       }
       const since = Date.now() - Date.parse(st.phase === 'starting' ? st.goneAt : st.started);
       // A player of this lobby sits in another open lobby: this one did not start (e.g. the host remade it).
-      const moved = st.phase === 'starting' && (st.players || []).some((p) => inLobby.has(p.profileId));
-      if (st.phase === 'starting' && (moved || since > START_WAIT)) {
+      // A full lobby needs half its players together in another one, soon after it closed: later they are
+      // simply gathering for the next game.
+      const played = probablyPlayed(st);
+      const together = Math.max(0, ...open.map((ids) => (st.players || []).filter((p) => ids.has(p.profileId)).length));
+      const moved = st.phase === 'starting' && (played ? since < REMADE_WAIT && together >= st.players.length / 2 : together > 0);
+      if (st.phase === 'starting' && played && !moved) {
+        // No data about the game: say so, keep looking for the result, and leave the message in any case.
+        if (since > GAME_MAX) {
+          st.phase = 'unknown';
+          await edit(env, st);
+          keep.splice(keep.indexOf(st.id), 1);
+        } else if (since > START_WAIT && !st.noData) {
+          st.noData = true;
+          await edit(env, st);
+          if (st.phase === 'gone') keep.splice(keep.indexOf(st.id), 1);
+        }
+      }
+      else if (st.phase === 'starting' && (moved || since > START_WAIT)) {
         // Lobby closed without a game: remove its message.
         await discord(env, 'DELETE', `/channels/${st.channelId}/messages/${st.messageId}`).catch((e) => { if (e.status !== 404) throw e; });
         st.phase = 'cancelled';
@@ -290,6 +312,7 @@ async function lobbyCommand(env, it) {
     const lobbies = await openLobbies(R.lobbyMatch);
     const known = (l) => l.players.filter((p) => R.byProfile[p.profileId]).length;
     const l = wanted ? lobbies.get(wanted) : [...lobbies.values()].filter(known).sort((a, b) => known(b) - known(a))[0];
+    const old = wanted ? await load(env, wanted) : null;
     let st = l ? await load(env, l.id) : null;
     if (st && st.phase !== 'gone' && st.phase !== 'cancelled') {
       return reply(`Već pratim ovaj lobi: https://discord.com/channels/${it.guild_id}/${st.channelId}/${st.messageId}`);
@@ -302,6 +325,13 @@ async function lobbyCommand(env, it) {
       if (!m) {
         // A finished game from the site: post its result (and the stats and match card once they are there).
         const g = (await siteData(env.SITE)).games.find((x) => x.id === wanted);
+        // A full lobby whose message is gone: post it again from what the bot remembers and look for the result.
+        if (!g?.finished && old && probablyPlayed(old) && old.goneAt) {
+          st = { ...old, phase: 'starting', noData: true, channelId: it.channel_id, messageId: null };
+          await post(env, st);
+          await setActive(env, [...(await getActive(env)), st.id]);
+          return reply(`Vratio sam lobi **${st.name || st.id}** ↓ Rezultat dodajem ako podaci o meču stignu.`);
+        }
         if (!g?.finished) return reply(`Ne nalazim otvoren lobi, meč u toku ni završen meč s ID-jem ${wanted}.`);
         st = { id: wanted, name: g.name, map: g.map, total: 8, phase: 'starting', players: [], channelId: it.channel_id, created: new Date().toISOString() };
         await post(env, st);

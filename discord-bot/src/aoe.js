@@ -87,8 +87,14 @@ export async function watchLobbies(lobbyMatch, ms, every, onChange, prevText = n
 
 // Recent matches of these players (aoe2companion), including games still running.
 export async function recentMatches(profileIds) {
-  const ids = [...new Set(profileIds)].slice(0, 20).join(',');
-  if (!ids) return [];
+  const all = [...new Set(profileIds)];
+  if (!all.length) return [];
+  if (all.length > 20) { // the service takes a limited number of players at once
+    const out = [];
+    for (let i = 0; i < Math.min(all.length, 60); i += 20) out.push(...await recentMatches(all.slice(i, i + 20)));
+    return out;
+  }
+  const ids = all.join(',');
   const r = await fetch(`https://data.aoe2companion.com/api/matches?profile_ids=${ids}&per_page=20`, { headers: UA });
   if (!r.ok) throw new Error(`matches ${r.status}`);
   const text = await r.text();

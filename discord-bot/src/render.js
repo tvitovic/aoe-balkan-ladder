@@ -94,9 +94,17 @@ export function render(st, site, profile = site, join = null) {
     return { embeds: [embed], components: [linkRow(site, st.id, 'closed')] };
   }
 
+  // A full lobby whose game never showed up in the match data: the message stays, without a result.
+  if (st.phase === 'unknown') {
+    embed.color = GREY;
+    embed.description = ['🏁 **Rezultat nije dostupan**\nPodaci o ovom meču nisu stigli.', head].filter(Boolean).join('\n');
+    embed.fields.push({ name: 'Igrači', value: fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) || '–' });
+    return { embeds: [embed], components: [linkRow(site, st.id, 'closed')] };
+  }
+
   if (st.phase === 'starting') {
     embed.color = RED;
-    embed.description = ['⏳ **Meč počinje…**', head].filter(Boolean).join('\n');
+    embed.description = [st.noData ? '⚔️ **Meč se vjerovatno igra ili je već završen**\nPodaci o meču još nisu stigli. Rezultat dodajem čim se pojave.' : '⏳ **Meč počinje…**', head].filter(Boolean).join('\n');
     embed.fields.push({ name: 'Igrači', value: fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) || '–' });
     return { embeds: [embed], components: [linkRow(site, st.id, 'starting')] };
   }
