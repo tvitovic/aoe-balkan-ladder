@@ -934,6 +934,32 @@
    "rm1v1AllGames": 424,
    "rm1v1Recent": 4,
    "rm1v1Last": "2026-10-12"
+  },
+  {
+   "nickname": "Ewki",
+   "profileIds": [
+    6051867
+   ],
+   "mainProfileId": 6051867,
+   "inGameName": "Ewki",
+   "country": "ba",
+   "rm1v1": 919,
+   "rm1v1Games": 555,
+   "rmTeam": 891,
+   "rmTeamGames": 1791,
+   "manualFactor": null,
+   "start": {
+    "rm1v1": 919,
+    "rm1v1Games": 555,
+    "rmTeam": 891,
+    "rmTeamGames": 1791
+   },
+   "avatar": "https://avatars.fastly.steamstatic.com/e73c1be239a69f6d92e68989127bbec1a779d7eb_medium.jpg",
+   "rm1v1Max": 1094,
+   "rm1v1All": 919,
+   "rm1v1AllGames": 696,
+   "rm1v1Recent": 0,
+   "rm1v1Last": "2026-05-16"
   }
  ],
  "elosUpdated": "2026-12-24"
