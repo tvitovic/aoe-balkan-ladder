@@ -1,6 +1,6 @@
 // Player profile: season games of one player and stats by map, civ, teammate and opponent.
 // Uses only counted games (the same ones the ladder uses).
-import { t, tn } from './i18n.js?v=20261224223911';
+import { t, tn } from './i18n.js?v=20261225001028';
 
 // Pure: collects everything the profile shows for one nickname.
 export function playerStats(nick, counted) {
@@ -20,7 +20,7 @@ export function playerStats(nick, counted) {
     const opp = g.rows.filter((r) => r.team !== me.team);
     games.push({ g, me, team, opp, after: me.before + me.change });
     add(maps, g.map || t('Unknown map'), me.won).change += me.change;
-    add(civs, me.civ || t('Unknown'), me.won, { civKey: me.civKey }).change += me.change;
+    if (me.civ) add(civs, me.civ, me.won, { civKey: me.civKey }).change += me.change;
     for (const t of team) if (t.nickname) add(mates, t.nickname, me.won).change += me.change;
     for (const o of opp) if (o.nickname) add(foes, o.nickname, me.won).change += me.change;
   }

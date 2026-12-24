@@ -1,7 +1,7 @@
 // Season countdown on the ranking page: days, hours, minutes and seconds to the end of the season
 // (config komunjara.seasonEnd), a fuse that burns from the season's start to its end, and who leads.
 // After the end it names the winner; first it waits a while for games that started before the end.
-import { t, tn, int, locale } from './i18n.js?v=20261224223911';
+import { t, tn, int, locale } from './i18n.js?v=20261225001028';
 
 const SETTLE = 2 * 3600e3;   // games started before the end may still be running: no winner until then
 const DAY = 864e5;

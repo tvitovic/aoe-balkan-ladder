@@ -1,0 +1,91 @@
+{
+ "note": "Whole games entered by hand: the match data (aoe2companion) never showed them. started = when the lobby closed. Used by tools/build_snapshot.py until the real data arrives.",
+ "games": [
+  {
+   "id": 530029217,
+   "started": "2026-12-24T21:54:25.555Z",
+   "finished": null,
+   "name": "balkan",
+   "map": "Land Nomad",
+   "teams": [
+    [
+     {
+      "id": 2061303,
+      "name": "Tomo Žeznati",
+      "civ": null,
+      "civKey": null,
+      "won": true,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 2315473,
+      "name": "[BLKN] uux",
+      "civ": null,
+      "civKey": null,
+      "won": true,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 5103165,
+      "name": "dekster",
+      "civ": null,
+      "civKey": null,
+      "won": true,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 1192947,
+      "name": "Valanar",
+      "civ": null,
+      "civKey": null,
+      "won": true,
+      "slot": null,
+      "color": null
+     }
+    ],
+    [
+     {
+      "id": 22149506,
+      "name": "BLKN eXvision",
+      "civ": null,
+      "civKey": null,
+      "won": false,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 16252903,
+      "name": "Ceki",
+      "civ": null,
+      "civKey": null,
+      "won": false,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 1799603,
+      "name": "Pitlja",
+      "civ": null,
+      "civKey": null,
+      "won": false,
+      "slot": null,
+      "color": null
+     },
+     {
+      "id": 6051867,
+      "name": "Ewki",
+      "civ": null,
+      "civKey": null,
+      "won": false,
+      "slot": null,
+      "color": null
+     }
+    ]
+   ],
+   "byHand": true
+  }
+ ]
+}

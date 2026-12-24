@@ -130,7 +130,7 @@ export function render(st, site, profile = site, join = null) {
       name: `Tim ${i + 1}${won ? ' 🏆 Pobjednici' : ''}`,
       value: fieldValue((l) => team.map((p) => {
         const change = done && p.change != null ? ` \`${p.change > 0 ? '+' : ''}${r0(p.change)}\`` : '';
-        return `${colorDot(p.color)}${civIcon(p.civKey)}${who(p, l)} — ${md(p.civ || '?')}${won ? ' 🏆' : ''}${change}`;
+        return `${colorDot(p.color)}${civIcon(p.civKey)}${who(p, l)}${p.civ || !st.byHand ? ` — ${md(p.civ || '?')}` : ''}${won ? ' 🏆' : ''}${change}`;
       }).join('\n'), L) || '–',
     });
   });

@@ -114,11 +114,11 @@ async function komChanges(env, match) {
 async function applyMatch(env, R, st, m) {
   const g = slim(m);
   const teams = g.teams.map((t) => withNick(R, t));
-  const finished = m.finished && teams.some((t) => t.some((p) => p.won === true));
+  const finished = (m.finished || m.byHand) && teams.some((t) => t.some((p) => p.won === true));
   if (finished) {
     const ch = await komChanges(env, m).catch(() => null);
     if (ch) for (const p of teams.flat()) if (p.nick && ch.has(p.nick)) p.change = ch.get(p.nick);
-    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, winProb: ch?.winProb ?? null, statsPending: true });
+    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, winProb: ch?.winProb ?? null, byHand: !!m.byHand, statsPending: !!m.finished });
     await edit(env, st);
     return true;
   }
@@ -322,7 +322,7 @@ const ephemeral = (content) => json({ type: 4, data: { content, flags: 64 } });
 
 // A game from the site's games.json in the shape of an aoe2companion match.
 const matchFromSite = (g) => ({
-  matchId: g.id, name: g.name, mapName: g.map, started: g.started, finished: g.finished,
+  matchId: g.id, name: g.name, mapName: g.map, started: g.started, finished: g.finished, byHand: g.byHand,
   teams: g.teams.map((t) => ({ players: t.map((p) => ({ profileId: p.id, name: p.name, civName: p.civ, civ: p.civKey, won: p.won, colorHex: p.color })) })),
 });
 
@@ -350,13 +350,14 @@ async function lobbyCommand(env, it) {
         // A finished game from the site: post its result (and the stats and match card once they are there).
         const g = (await siteData(env.SITE)).games.find((x) => x.id === wanted);
         // A full lobby whose message is gone: post it again from what the bot remembers and look for the result.
-        if (!g?.finished && old && probablyPlayed(old) && old.goneAt) {
+        const result = g && (g.finished || g.byHand);
+        if (!result && old && probablyPlayed(old) && old.goneAt) {
           st = { ...old, phase: 'starting', noData: true, channelId: it.channel_id, messageId: null };
           await post(env, st);
           await setActive(env, [...(await getActive(env)), st.id]);
           return reply(`Vratio sam lobi **${st.name || st.id}** ↓ Rezultat dodajem ako podaci o meču stignu.`);
         }
-        if (!g?.finished) return reply(`Ne nalazim otvoren lobi, meč u toku ni završen meč s ID-jem ${wanted}.`);
+        if (!result) return reply(`Ne nalazim otvoren lobi, meč u toku ni završen meč s ID-jem ${wanted}.`);
         st = { id: wanted, name: g.name, map: g.map, total: 8, phase: 'starting', players: [], channelId: it.channel_id, created: new Date().toISOString() };
         await post(env, st);
         await applyMatch(env, R, st, matchFromSite(g));

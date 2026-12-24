@@ -4,6 +4,7 @@ import assert from 'node:assert';
 import worker, { tick } from '../src/index.js';
 
 const MIN = 60e3, NOW = Date.now;
+let siteGames = [];
 const kv = new Map(); let sent, lobbies, matches, clock = 0;
 Date.now = () => NOW() + clock;
 const STATE = { async get(k, t) { const v = kv.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, async put(k, v) { kv.set(k, v); } };
@@ -13,7 +14,7 @@ const feed = () => JSON.stringify(lobbies.flatMap((l) => [{ type: 'lobbyAdded', 
 globalThis.WebSocket = class { constructor(u) { setTimeout(() => this.onmessage({ data: u.includes('lobbies') ? feed() : '[]' })); } close() {} };
 globalThis.fetch = async (u, o = {}) => {
   if (String(u).includes('discord.com')) { sent.push(`${o.method} ${o.body ? (JSON.parse(o.body).content ?? JSON.parse(o.body).embeds[0].description.split('\n')[0]) : ''}`); return new Response(o.method === 'DELETE' ? null : '{"id":"m2"}', { status: o.method === 'DELETE' ? 204 : 200 }); }
-  if (String(u).includes('https://site/data/')) return new Response('{"players":[],"games":[]}');
+  if (String(u).includes('https://site/data/')) return new Response(JSON.stringify(String(u).includes('config') ? {} : { players: [], games: siteGames }));
   if (String(u).includes('/api/matches')) return new Response(JSON.stringify({ matches }));
   return new Response('{}', { status: 404 });
 };
@@ -47,7 +48,12 @@ const keys = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign',
 env.DISCORD_PUBLIC_KEY = Buffer.from(await crypto.subtle.exportKey('raw', keys.publicKey)).toString('hex');
 const body = JSON.stringify({ type: 2, data: { name: 'lobby', options: [{ name: 'id', value: '000000001' }] }, guild_id: 'g', channel_id: 'c1', token: 't' });
 const sig = Buffer.from(await crypto.subtle.sign('Ed25519', keys.privateKey, new TextEncoder().encode(`1${body}`))).toString('hex');
-let job; await worker.fetch(new Request('https://bot/', { method: 'POST', body, headers: { 'X-Signature-Ed25519': sig, 'X-Signature-Timestamp': '1' } }), env, { waitUntil: (p) => { job = p; } });
-await job; assert(sent[0].startsWith('POST') && sent[0].includes('vjerovatno') && kv.get('active') === '[1]', sent.join(' | '));
+let job; const ask = () => worker.fetch(new Request('https://bot/', { method: 'POST', body, headers: { 'X-Signature-Ed25519': sig, 'X-Signature-Timestamp': '1' } }), env, { waitUntil: (p) => { job = p; } });
+await ask(); await job; assert(sent[0].startsWith('POST') && sent[0].includes('vjerovatno') && kv.get('active') === '[1]', sent.join(' | '));
 matches = [game]; st = await at(2); assert.equal(st.phase, 'done'); console.log('ok  /lobby <id> brings a deleted full lobby back, then its result');
+// A game entered by hand on the site (data/manual-games.json): no end time, civs or replay.
+await start(8); st = JSON.parse(kv.get('lobby:1')); await STATE.put('lobby:1', JSON.stringify({ ...st, phase: 'cancelled' })); await STATE.put('active', '[]'); sent = [];
+siteGames = [{ id: 1, name: 'balkan', map: 'Land Nomad', started: game.started, finished: null, byHand: true, teams: game.teams.map((t) => t.players.map((p) => ({ id: p.profileId, name: p.name, civ: null, won: p.won }))) }];
+await ask(); await job; assert(sent.some((x) => x.includes('Meč završen'))); await at(1); assert(!deleted() && kv.get('active') === '[]' && !kv.get('lobby:1').includes('NaN'));
+console.log('ok  /lobby <id> of a game entered by hand: posts the result, waits for no stats');
 process.exit(0);

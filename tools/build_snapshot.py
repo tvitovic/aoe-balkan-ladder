@@ -7,6 +7,8 @@ download only the last RECHECK_DAYS are downloaded again; older games are kept f
 
 Games added by hand: config `extraGames` lists match ids of games with our players whose lobby name has
 no "balkan". They are downloaded by id and marked "manual" (they count like Balkan lobby games).
+Games the service never got at all: data/manual-games.json holds them whole (teams and winner, marked "byHand");
+the real data replaces them if it arrives later.
 
 Early drops: a game whose replay shows nobody reached Feudal (and that took under NO_FEUDAL_MINUTES) is marked
 "noFeudal" and does not count (it was dropped and remade). tools/replay_stats.py marks new games too.
@@ -74,6 +76,16 @@ def fetch_one(match_id):
             return json.load(r)
     except urllib.error.HTTPError:
         return None
+
+
+def add_by_hand(games, start):
+    """Games from data/manual-games.json that the download did not bring. games: id -> game, changed in place."""
+    path = ROOT / "data" / "manual-games.json"
+    for g in json.loads(path.read_text(encoding="utf-8"))["games"] if path.exists() else []:
+        have = games.get(g["id"])
+        if g["started"] >= start and (have is None or have.get("byHand")):
+            games[g["id"]] = g
+            print(f"entered by hand: {g['id']} {g['map']} {g['started'][:16]}")
 
 
 RECHECK_DAYS = 7
@@ -151,6 +163,7 @@ def main():
             print(f"added by hand: {gid} {m.get('name')!r} {m['started'][:16]}")
         else:
             print(f"extraGames: {gid} not found or before {start}")
+    add_by_hand(games, start)
     for gid, g in games.items():
         if gid in extra and "balkan" not in (g.get("name") or "").lower():
             g["manual"] = True

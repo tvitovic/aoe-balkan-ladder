@@ -488,6 +488,8 @@ def main():
             continue
         if g["started"] < CONFIG["seasonStart"]:
             continue  # games.json goes back to January for Komunjara Elo; stats are for the season
+        if any(p.get("slot") is None for t in g["teams"] for p in t):
+            continue  # entered by hand (data/manual-games.json): no slots, so players cannot be matched to a replay
         key = str(g["id"])
         path = OUT_DIR / f"{key}.json"
         if path.exists() and key in index["games"]:

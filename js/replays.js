@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261224223911';
-import { asset } from './page.js?v=20261224223911';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261225001028';
+import { asset } from './page.js?v=20261225001028';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 // Economy units, not army: left out of the top unit.
@@ -237,11 +237,11 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const winners = game.teams.findIndex((t) => t.some((p) => p.won));
 
   const head = `<div class="panel-head"><div><h2>${esc(game.map || t('Unknown map'))}</h2>
-      <p class="sub">${esc(game.name || '')} · ${new Date(game.started).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${s ? ` · ${t('{t} game time', { t: mmss(s.length) })}` : ''}</p>
+      <p class="sub">${esc(game.name || '')} · ${new Date(game.started).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${s ? ` · ${t('{t} game time', { t: mmss(s.length) })}` : ''}${game.byHand && !game.finished ? ` · ${t('result entered by hand')}` : ''}</p>
       <p class="sub xcheck">${t('Compare with:')} <a href="https://www.aoe2companion.com/matches/${game.id}" target="_blank" rel="noopener">aoe2companion</a> · <a href="https://www.aoe2insights.com/match/${game.id}/" target="_blank" rel="noopener">aoe2insights</a></p></div>
       <a class="back" href="#" onclick="history.back(); return false;">${t('← Back')}</a></div>`;
   if (!s) {
-    el.innerHTML = `${head}<p class="sub">${t('No replay stats for this game (the replay was not available or not read yet).')}</p>`;
+    el.innerHTML = `${head}<p class="sub">${(game.byHand ? t('No stats for this game yet. They will be added later.') : t('No replay stats for this game (the replay was not available or not read yet).'))}</p>`;
     return;
   }
 

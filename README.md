@@ -40,6 +40,7 @@ last 7 days are downloaded again. Replay stats are made only for games from `sea
 
 Which games count (`skipReason` and `restoredGames` in `js/ladder.js`):
 - a 4v4 lobby with "balkan" in its name, at least 75% listed players, one winning team, at least 5 minutes
+- a game the match service never got: enter it whole (teams, winner) in `data/manual-games.json`
 - a game added by hand: put its match id in `extraGames` in `data/config.json` (for a game with our players
   whose lobby name has no "balkan"); the next data refresh downloads it
 - not an early drop: a game under 15 minutes in which nobody reached Feudal (from the replay) is marked
