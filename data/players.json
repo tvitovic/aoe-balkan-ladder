@@ -908,6 +908,32 @@
    "rm1v1AllGames": 2675,
    "rm1v1Recent": 107,
    "rm1v1Last": "2026-12-23"
+  },
+  {
+   "nickname": "Pitlja",
+   "profileIds": [
+    1799603
+   ],
+   "mainProfileId": 1799603,
+   "inGameName": "Pitlja",
+   "country": "ba",
+   "rm1v1": 1483,
+   "rm1v1Games": 424,
+   "rmTeam": 1491,
+   "rmTeamGames": 2436,
+   "manualFactor": null,
+   "start": {
+    "rm1v1": 1483,
+    "rm1v1Games": 424,
+    "rmTeam": 1491,
+    "rmTeamGames": 2436
+   },
+   "avatar": "https://avatars.fastly.steamstatic.com/55fe5f0a9c95b644ca9e1468cd1092c5d54fd255_medium.jpg",
+   "rm1v1Max": 1526,
+   "rm1v1All": 1483,
+   "rm1v1AllGames": 424,
+   "rm1v1Recent": 4,
+   "rm1v1Last": "2026-10-12"
   }
  ],
  "elosUpdated": "2026-12-24"
