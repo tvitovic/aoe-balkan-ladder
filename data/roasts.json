@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "fallback:1",
-   "k2": null,
-   "who": "Tomo"
-  },
-  {
    "k": "noEco:3",
    "k2": "wololo:1",
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:3",
    "k2": null,
    "who": "Valanar"
+  },
+  {
+   "k": "bigArmyLost:4",
+   "k2": "deletes:2",
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -2896,6 +2896,13 @@
    "k": "tooAggressive:3",
    "k2": null,
    "who": "Valanar"
+  },
+  "530040244": {
+   "text": "**Ceki** je napravio 366 vojnika i izgubio. **Pudjo**, gdje si bio?",
+   "extra": "Protivnici nisu morali ni da raidaju: **Ceki** je sam obrisao 17 villagera.",
+   "k": "bigArmyLost:4",
+   "k2": "deletes:2",
+   "who": "Pudjo"
   }
  }
 }
