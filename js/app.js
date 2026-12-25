@@ -1,13 +1,13 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261225001028';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261225001028';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261225001028';
-import { expectedWin } from './split.js?v=20261225001028';
-import { renderProfile } from './profile.js?v=20261225001028';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261225001028';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261225001028';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261225001028';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261225001028';
-import { renderSeason } from './season.js?v=20261225001028';
+import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261225142443';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261225142443';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261225142443';
+import { expectedWin } from './split.js?v=20261225142443';
+import { renderProfile } from './profile.js?v=20261225142443';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261225142443';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261225142443';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261225142443';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261225142443';
+import { renderSeason } from './season.js?v=20261225142443';
 
 applyStatic();
 
@@ -422,7 +422,7 @@ function fillReplayBox(nick, idx) {
       ${f('First military unit', mm(s.firstMilitary))}${f('First army at enemy', mm(s.firstAttack))}
       ${f('Double-Bit Axe', mm(s.doubleBit))}${f('Horse Collar', mm(s.horseCollar))}${f('Wheelbarrow', mm(s.wheelbarrow), s.noWheelbarrow ? tn(s.noWheelbarrow, 'skipped in {n} games') : '')}
       ${f('Attacks / game', n1(s.attacks), t('army moves into enemy bases'))}${f('Wall tiles / game', s.walls != null ? Math.round(s.walls) : '–')}
-      ${f('Nomad TC', s.nomadGames ? mm(s.firstTc) : '–', s.nomadGames ? t('{tiles} from an enemy TC · {games}', { tiles: tn(Math.round(s.tcEnemy ?? 0), '{n} tiles'), games: games(s.nomadGames) }) : t('no nomad games'))}
+      ${f('Nomad TC', s.nomadGames ? mm(s.tcUsed ?? s.firstTc) : '–', s.nomadGames ? t('{tiles} from an enemy TC · {games}', { tiles: tn(Math.round(s.tcEnemy ?? 0), '{n} tiles'), games: games(s.nomadGames) }) : t('no nomad games'))}
       ${f('Villagers deleted / game', n1(s.deletedVillagers))}
       ${f('Town Centers / game', n1(s.townCenters))}${f('Farms / game', s.farms != null ? Math.round(s.farms) : '–', s.firstFarm != null ? t('first farm at {t}', { t: mm(s.firstFarm) }) : '')}
       ${f('Towers / game', n1(s.towers), s.towerGames ? t('first at {t} · {games}|tower', { t: mm(s.firstTower), games: games(s.towerGames) }) : t('never built one'))}${f('Outposts / game', n1(s.outposts))}${f('Fish traps / game', n1(s.fishTraps))}${f('Fishing ships / game', n1(s.fishingShips), s.fishGames ? games(s.fishGames) : t('never fished'))}

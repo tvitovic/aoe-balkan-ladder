@@ -1,7 +1,7 @@
 // Replay stats: game detail page (#game=<id>), season "Tavern Gossip" awards and profile averages.
 // Data comes from tools/replay_stats.py: data/replays.json (short, all games) and data/replays/<id>.json (one game).
-import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261225001028';
-import { asset } from './page.js?v=20261225001028';
+import { tEn as t, tnEn as tn, numEn as num, intEn as int } from './i18n.js?v=20261225142443';
+import { asset } from './page.js?v=20261225142443';
 
 const mmss = (ms) => (ms == null ? '–' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 // Economy units, not army: left out of the top unit.
@@ -64,6 +64,8 @@ export function playerReplayStats(nick, index, byProfile) {
     attacks: avg(G.map((g) => g.attacks)), firstAttack: avg(G.map((g) => g.firstAttack)), forward: avg(G.map((g) => g.forward)),
     nomadGames: G.filter((g) => g.nomad).length,
     tcEnemy: avg(G.filter((g) => g.nomad).map((g) => g.tcEnemy)), firstTc: avg(G.filter((g) => g.nomad).map((g) => g.firstTc)),
+    // TC built = first villager (or Loom) queued in it; games whose replay is gone have only the placing time.
+    tcUsedGames: G.filter((g) => g.tcUsed != null).length, tcUsed: avg(G.map((g) => g.tcUsed)),
     townCenters: avg(G.map((g) => g.townCenters)), farms: avg(G.map((g) => g.farms)), firstFarm: avg(G.map((g) => g.firstFarm)),
     fishTraps: avg(G.map((g) => g.fishTraps)), towers: avg(G.map((g) => g.towers)), firstTower: avg(G.map((g) => g.firstTower)), towerGames: G.filter((g) => g.firstTower != null).length,
     outposts: avg(G.map((g) => g.outposts)), rams: avg(G.map((g) => g.rams)),
@@ -164,7 +166,7 @@ const AWARDS = [
   { icon: '🏹', title: t('First Strike'), note: t('earliest army (3+ units) at an enemy base on average'), val: (s) => s.firstAttack, fmt: (v) => t('at {t}', { t: mmss(v) }), high: false },
   { icon: '🏗️', title: t('Forward Builder'), note: t('most buildings placed near enemy bases per game'), val: (s) => s.forward, fmt: (v) => t('{v} per game', { v: num(v, 1) }), high: true },
   { icon: '🏕️', title: t('Bold Settler'), note: t('nomad maps: Town Center closest to an enemy TC (3+ nomad games)'), val: (s) => (s.nomadGames >= 3 ? s.tcEnemy : null), fmt: (v) => tn(Math.round(v), '{n} tiles away'), high: false },
-  { icon: '🎒', title: t('Homeless'), note: t('nomad maps: latest Town Center placed on average (3+ nomad games)'), val: (s) => (s.nomadGames >= 3 ? s.firstTc : null), fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
+  { icon: '🎒', title: t('Homeless'), note: t('nomad maps: last to build a Town Center, on average (3+ nomad games)'), val: (s) => (s.tcUsedGames >= 3 ? s.tcUsed : null), fmt: (v) => t('at {t}', { t: mmss(v) }), high: true },
   { icon: '🏛️', title: t('Expansionist'), note: t('most Town Centers placed per game'), val: (s) => s.townCenters, fmt: (v) => t('{v} TCs/game', { v: num(v, 1) }), high: true },
   { icon: '🚜', title: t('Farmer'), note: t('most farms placed per game (mill reseeds not counted)'), val: (s) => s.farms, fmt: (v) => tn(Math.round(v), '{n} farms/game'), high: true },
   { icon: '🐟', title: t('Fish Farmer'), note: t('most fish traps placed per game'), val: (s) => s.fishTraps || null, fmt: (v) => t('{v} traps/game', { v: num(v, 1) }), high: true },
@@ -268,7 +270,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
   // Maps with a starting TC have no nomad TC: there the column shows when the second TC was placed.
   const nomadMap = P.some((p) => p.nomad);
   const tcCell = (p) => (nomadMap
-    ? (p.nomad ? `${mmss(p.firstTc)}<small>${t('{n} tiles to enemy', { n: p.tcEnemy ?? '–' })}</small>` : '–')
+    ? (p.nomad ? `${mmss(p.tcUsed ?? p.firstTc)}<small>${p.tcUsed != null ? `${t('placed {t}', { t: mmss(p.firstTc) })} · ` : ''}${t('{n} tiles to enemy', { n: p.tcEnemy ?? '–' })}</small>` : '–')
     : p.secondTc != null ? mmss(p.secondTc) : t('never'));
   const market = (p) => (p.sold + p.bought ? `${p.sold + p.bought}<small>${t('{b} bought · {s} sold', { b: p.bought, s: p.sold })}</small>` : '0');
   const rowsAct = (team) => team.map((p) => `<tr><td class="g-player" style="--pc:${p.color}">${who(p)}</td>
@@ -283,7 +285,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="11">${result(i)}</td></tr>${rowsFor(tm)}</tbody>`).join('')}
     </table></div>`;
   const tableAct = `<h3 class="section-title">${t('Attacks, teamwork &amp; market')}</h3>
-    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${nomadMap ? th('Nomad TC', 'Nomad maps: when the Town Center was placed and how far from the nearest enemy TC') : th('Second TC', 'When the second Town Center was placed')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Sling', 'Resources sent to teammates (sling)')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
+    <div class="table-wrap"><table class="gtable g2"><thead><tr>${th('Player')}${th('Attacks', 'Army moves (3+ units) into an enemy base')}${nomadMap ? th('Nomad TC', 'Nomad maps: when the Town Center was built (first villager), when it was placed and how far from the nearest enemy TC') : th('Second TC', 'When the second Town Center was placed')}${th('Walls', 'Wall tiles placed (palisade + stone)')}${th('Sling', 'Resources sent to teammates (sling)')}${th('Flares')}${th('Market ×100', 'Resources bought + sold at the market, in lots of 100 (one click = 100, a Shift-click = 500)')}</tr></thead>
       ${teams.map((tm, i) => `<tbody class="${i === winners ? 'won' : 'lost'}"><tr class="team-row"><td colspan="7">${result(i)}</td></tr>${rowsAct(tm)}</tbody>`).join('')}
     </table></div>`;
 
@@ -306,6 +308,9 @@ export async function renderGame(el, game, detail, byProfile, h) {
   const warmonger = best((p) => (p.attacks ? (zMil(p) + zAtt(p)) / 2 : null));
   // Longest on one TC (maps with a starting TC): until the second TC was placed, else until the player
   // resigned or the game ended. No award when nobody placed a second one.
+  const usedTc = P.some((p) => p.tcUsed != null);
+  const tcBuilt = (p) => (!p.nomad ? null : usedTc ? p.tcUsed : p.firstTc);
+  const homeless = best(tcBuilt);
   const oneTc = (p) => (nomadMap || !P.some((x) => x.secondTc != null) ? null : p.secondTc ?? p.resign ?? s.length);
   const oneTcBest = best(oneTc);
   const awards = [
@@ -325,7 +330,7 @@ export async function renderGame(el, game, detail, byProfile, h) {
     award('🏹', 'First Strike', best((p) => p.firstAttack, false), t('army at an enemy base at {t}', { t: mmss(best((p) => p.firstAttack, false)?.firstAttack) })),
     award('🏗️', 'Forward Builder', best((p) => p.forward || null), tn(best((p) => p.forward || null)?.forward, '{n} buildings near enemy bases')),
     award('🏕️', 'Bold Settler', best((p) => (p.nomad ? p.tcEnemy : null), false), tn(best((p) => (p.nomad ? p.tcEnemy : null), false)?.tcEnemy, 'TC {n} tiles from an enemy TC')),
-    award('🎒', 'Homeless', best((p) => (p.nomad ? p.firstTc : null)), t('Town Center placed at {t}', { t: mmss(best((p) => (p.nomad ? p.firstTc : null))?.firstTc) })),
+    award('🎒', 'Homeless', homeless, t('last to build a Town Center, at {t}', { t: mmss(homeless ? tcBuilt(homeless) : null) })),
     award('🏠', 'Longest 1 TC', oneTcBest, oneTcBest?.secondTc != null ? t('second Town Center at {t}', { t: mmss(oneTcBest.secondTc) }) : t('never placed a second Town Center')),
     award('🏛️', 'Expansionist', best((p) => p.townCenters || null), tn(best((p) => p.townCenters || null)?.townCenters, '{n} Town Centers')),
     award('🚜', 'Farmer', best((p) => p.farms || null), tn(best((p) => p.farms || null)?.farms, '{n} farms')),

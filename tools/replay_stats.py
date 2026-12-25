@@ -29,11 +29,12 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAMES = ROOT / "data" / "games.json"
+RUN_FOR = 12 * 60  # seconds one run may take: after a VERSION bump the old games are read again over several runs
 RETRY_FOR = 24 * 3600  # seconds after a game ends to keep looking for its replay
 OUT_DIR = ROOT / "data" / "replays"
 INDEX = ROOT / "data" / "replays.json"
 CONFIG = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
-VERSION = 12  # bump to re-parse all replays after changing the stats (12: nomad start decided per game, secondTc)
+VERSION = 13  # bump to re-parse all replays after changing the stats (13: tcUsed, nomad base = the TC that was really built)
 
 BUCKET_MS = 5 * 60 * 1000
 NEAR = 30             # tiles: "near an enemy base" for attacks and forward buildings
@@ -199,7 +200,7 @@ def summarise(game, record, objects, technologies, recorder=None):
         "techs": 0, "techSet": set(), "sold": 0, "bought": 0, "tributeSent": 0, "tributeTo": collections.Counter(),
         "flares": 0, "deletes": 0, "resign": None, "firstTc": None, "firstVillager": None,
         "outposts": 0, "fishTraps": 0, "events": [], "unitFirst": {}, "marked": set(), "firstTower": None, "firstFarm": None, "tradeUnits": 0, "firstTrade": None, "rams": 0, "siege": 0,
-        "builders": set(), "deleted": [], "early": [], "tcPos": None, "palisade": 0, "stone": 0,
+        "builders": set(), "deleted": [], "early": [], "tcSpots": [], "tcPos": None, "palisade": 0, "stone": 0,
         "moves": [], "placed": [], "spots": set(),
         "tcQueue": [],
         "timeline": {"villagers": [0] * buckets, "military": [0] * buckets, "buildings": [0] * buckets,
@@ -256,8 +257,8 @@ def summarise(game, record, objects, technologies, recorder=None):
             s["placed"].append((ms, a["x"], a["y"], bid))
             if ms < 8 * 60000:
                 s["early"].append((a["x"], a["y"]))
-            if bid in TOWN_CENTERS and s["tcPos"] is None:
-                s["tcPos"] = (a["x"], a["y"])
+            if bid in TOWN_CENTERS:
+                s["tcSpots"].append((ms, a["x"], a["y"]))
             s["buildings"][objects.get(bid, str(bid))] += 1
             if bid in MARK_BUILDINGS:
                 s["events"].append([ms, "b", MARK_BUILDINGS[bid], icon("building", bid)])
@@ -324,7 +325,15 @@ def summarise(game, record, objects, technologies, recorder=None):
         elif name == "RESIGN":
             s["resign"] = s["resign"] if s["resign"] is not None else ms
 
-    # Base of each player: first Town Center placed (nomad), else the middle of buildings placed
+    # First use of a Town Center (villager or Loom queued): on nomad maps the moment the first TC stood, because
+    # neither can be queued before. A replay holds only commands, so the end of a construction is not in it.
+    # The TC in use is the last one placed before that: a foundation given up for another spot does not count.
+    for s in st.values():
+        s["tcUse"] = min((x for x in (s["firstVillager"], s["tech"].get("loom")) if x is not None), default=None)
+        spots = [p for p in s["tcSpots"] if s["tcUse"] is None or p[0] <= s["tcUse"]] or s["tcSpots"][:1]
+        s["tcPos"] = spots[-1 if s["tcUse"] is not None else 0][1:] if spots else None
+
+    # Base of each player: first Town Center built (nomad), else the middle of buildings placed
     # in the first 8 minutes. Used for attacks, forward buildings and nomad TC spots.
     def median(xs):
         xs = sorted(xs)
@@ -404,6 +413,7 @@ def summarise(game, record, objects, technologies, recorder=None):
         spread = round(sorted(own)[len(own) // 2], 1) if len(own) >= 5 else None
         # Nomad start: no starting TC, the player placed one. How close was it to enemies?
         nomad = is_nomad and s["firstTc"] is not None
+        tc_used = s["tcUse"] if nomad and s["tcUse"] is not None and s["tcUse"] >= s["firstTc"] else None
         tc_enemy = tc_ally = None
         if nomad and s["tcPos"]:
             de = [dist(s["tcPos"], st[q]["tcPos"]) for q in players if players[q]["team"] != info["team"] and st[q]["tcPos"]]
@@ -435,6 +445,7 @@ def summarise(game, record, objects, technologies, recorder=None):
             "spread": spread, "hits": len(hits[pid]), "firstVictim": (pid in victims) if any(players[v]["team"] == info["team"] for v in victims) else None,
             "chat": chat[pid], "recorder": info["id"] == recorder,
             "nomad": nomad, "firstTc": s["firstTc"] if nomad else None,
+            "tcUsed": tc_used,
             "tcEnemy": tc_enemy, "tcAlly": tc_ally,
             # Maps with a starting TC: when the second one was placed (None = never).
             "secondTc": None if is_nomad else s["firstTc"],
@@ -452,7 +463,7 @@ def summarise(game, record, objects, technologies, recorder=None):
 SHORT = ["pid", "id", "team", "won", "apm", "feudal", "castle", "imperial", "loom", "wheelbarrow", "handCart",
          "doubleBit", "horseCollar", "darkIdle", "villagers", "fishingShips", "military", "firstMilitary", "firstMilitaryUnit",
          "firstCastle", "castles", "towers", "walls", "techs", "sold", "bought", "tributeSent", "flares", "deletes", "resign",
-         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcEnemy", "tcAlly", "secondTc",
+         "deletedVillagers", "palisade", "stone", "attacks", "firstAttack", "forward", "nomad", "firstTc", "tcUsed", "tcEnemy", "tcAlly", "secondTc",
          "townCenters", "farms", "fishTraps", "outposts", "firstTower", "firstFarm", "tradeUnits", "firstTrade", "rams", "siege",
          "forwardCastles", "uniqueTechs", "advTechs", "spread", "hits", "firstVictim", "chat", "recorder"]
 
@@ -482,7 +493,7 @@ def main():
     size = CONFIG.get("teamSize", 4)
     OUT_DIR.mkdir(exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {"games": {}, "missing": {}}
-    done = 0
+    done, began = 0, time.time()
     for g in sorted(games, key=lambda g: g["started"], reverse=True):
         if len(g["teams"]) != 2 or any(len(t) != size for t in g["teams"]):
             continue
@@ -501,6 +512,9 @@ def main():
         age = time.time() - datetime.datetime.fromisoformat(g["finished"].replace("Z", "+00:00")).timestamp() if g.get("finished") else RETRY_FOR
         if index["missing"].get(key, 0) >= 3 and age >= RETRY_FOR:
             continue
+        if time.time() - began > RUN_FOR:
+            print("time is up, the rest in the next run")
+            break
         cached = pathlib.Path(args.cache) / f"{key}.aoe2record" if args.cache else None
         downloaded = False
         if cached and cached.exists():
@@ -514,10 +528,10 @@ def main():
                 cached.write_bytes(record)
                 cached.with_suffix(".json").write_text(json.dumps({"recorder": recorder}))
         if record is None:
+            index["missing"][key] = index["missing"].get(key, 0) + 1
             if key in index["games"]:
                 print(f"{key}: replay not available now, keeping old stats")
                 continue
-            index["missing"][key] = index["missing"].get(key, 0) + 1
             print(f"{key}: no replay")
             continue
         summary = summarise(g, record, objects, technologies, recorder)
