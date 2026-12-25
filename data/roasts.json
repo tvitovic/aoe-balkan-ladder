@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:4",
-   "k2": "santaLost:3",
-   "who": "Jimmy"
-  },
-  {
    "k": "fallback:0",
    "k2": "pacifist:2",
    "who": "Jimmy"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:1",
    "k2": "wololo:2",
    "who": "Brinouc"
+  },
+  {
+   "k": "fallback:1",
+   "k2": "flares:3",
+   "who": "Zevonja"
   }
  ],
  "games": {
@@ -2910,6 +2910,13 @@
    "k": "ecoNotArmy:1",
    "k2": "wololo:2",
    "who": "Brinouc"
+  },
+  "530215061": {
+   "text": "Nema velike filozofije: 2.577 vojnika protiv 2.678. Najmanje vojske kod poraženih: **Zevonja**.",
+   "extra": "**Jimmy**: 56 flareova. Minimapa saigrača je izgledala kao novogodišnja jelka.",
+   "k": "fallback:1",
+   "k2": "flares:3",
+   "who": "Zevonja"
   }
  }
 }
