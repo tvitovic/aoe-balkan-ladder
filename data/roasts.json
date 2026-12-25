@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noLoom:2",
-   "k2": "deletes:0",
-   "who": "Ceepki"
-  },
-  {
    "k": "tooAggressive:5",
    "k2": "upset:4",
    "who": "Ceepki"
@@ -199,6 +194,11 @@
    "k": "noLoom:3",
    "k2": "pacifist:3",
    "who": "Ceepki"
+  },
+  {
+   "k": "earlyRush:1",
+   "k2": "upset:3",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -2924,6 +2924,13 @@
    "k": "noLoom:3",
    "k2": "pacifist:3",
    "who": "Ceepki"
+  },
+  "530239051": {
+   "text": "**Jimmy** je krenuo u 7:01. Man-at-Arms su otišli, ekonomija je ostala bez nadzora.",
+   "extra": "62% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
+   "k": "earlyRush:1",
+   "k2": "upset:3",
+   "who": "Jimmy"
   }
  }
 }
