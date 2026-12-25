@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "tooAggressive:5",
-   "k2": "upset:4",
-   "who": "Ceepki"
-  },
-  {
    "k": "earlyRush:0",
    "k2": "flares:1",
    "who": "Jimmy"
@@ -198,6 +193,11 @@
   {
    "k": "earlyRush:1",
    "k2": "upset:3",
+   "who": "Jimmy"
+  },
+  {
+   "k": "fallback:0",
+   "k2": null,
    "who": "Jimmy"
   }
  ],
@@ -2930,6 +2930,13 @@
    "extra": "62% šanse za pobjedu i ipak poraz. Wololo, i favoriti su promijenili stranu.",
    "k": "earlyRush:1",
    "k2": "upset:3",
+   "who": "Jimmy"
+  },
+  "530243807": {
+   "text": "Pobjednici su napravili 284 vojnika, poraženi 172. **Jimmy** je dao najmanji doprinos (31).",
+   "extra": null,
+   "k": "fallback:0",
+   "k2": null,
    "who": "Jimmy"
   }
  }
