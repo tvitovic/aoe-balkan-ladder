@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "fallback:0",
-   "k2": "pacifist:2",
-   "who": "Jimmy"
-  },
-  {
    "k": "noLoom:2",
    "k2": "deletes:0",
    "who": "Ceepki"
@@ -199,6 +194,11 @@
    "k": "fallback:1",
    "k2": "flares:3",
    "who": "Zevonja"
+  },
+  {
+   "k": "noLoom:3",
+   "k2": "pacifist:3",
+   "who": "Ceepki"
   }
  ],
  "games": {
@@ -2917,6 +2917,13 @@
    "k": "fallback:1",
    "k2": "flares:3",
    "who": "Zevonja"
+  },
+  "530228574": {
+   "text": "**Ceepki** bez Looma cijeli meč. Villageri su podnijeli kolektivnu žalbu sindikatu.",
+   "extra": "**Ceki** je prvog vojnika napravio u 37:30. Protivnici su imali 38 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "noLoom:3",
+   "k2": "pacifist:3",
+   "who": "Ceepki"
   }
  }
 }
