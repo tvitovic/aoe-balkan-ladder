@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noEco:3",
-   "k2": "wololo:1",
-   "who": "Tomo"
-  },
-  {
    "k": "ecoNotArmy:4",
    "k2": "santaLost:3",
    "who": "Jimmy"
@@ -199,6 +194,11 @@
    "k": "bigArmyLost:4",
    "k2": "deletes:2",
    "who": "Pudjo"
+  },
+  {
+   "k": "ecoNotArmy:1",
+   "k2": "wololo:2",
+   "who": "Brinouc"
   }
  ],
  "games": {
@@ -2903,6 +2903,13 @@
    "k": "bigArmyLost:4",
    "k2": "deletes:2",
    "who": "Pudjo"
+  },
+  "530206441": {
+   "text": "**Brinouc** je napravio 202 villagera i boom do neba. Protivnici su mu se zahvalili Paladinima.",
+   "extra": "**Sinatra** je poslao 32 monka u rat. Taunt 30 je bio njegova jedina strategija.",
+   "k": "ecoNotArmy:1",
+   "k2": "wololo:2",
+   "who": "Brinouc"
   }
  }
 }
