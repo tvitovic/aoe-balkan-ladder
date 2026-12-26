@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noImp:1",
-   "k2": "upset:0",
-   "who": "Pudjo"
-  },
-  {
    "k": "tooAggressive:0",
    "k2": "oneUnit:0",
    "who": "Jasar"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:4",
    "k2": "pacifist:2",
    "who": "Jimmy"
+  },
+  {
+   "k": "deadHeat:3",
+   "k2": "noSling:2",
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -2973,6 +2973,13 @@
    "k": "ecoNotArmy:4",
    "k2": "pacifist:2",
    "who": "Jimmy"
+  },
+  "530496214": {
+   "text": "Vojske izjednačene (492 : 479). Odlučili su upgradeovi, kontra jedinice i to što **Tomo** nije gledao minimapu.",
+   "extra": "Poraženi nisu slingovali ni jedan jedini resurs. Kao da dijele račun u kafani na cente.",
+   "k": "deadHeat:3",
+   "k2": "noSling:2",
+   "who": "Tomo"
   }
  }
 }
