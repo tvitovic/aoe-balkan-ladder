@@ -2945,6 +2945,13 @@
    "k": "lateCastle:3",
    "k2": null,
    "who": "Mihac"
+  },
+  "530461203": {
+   "text": "**Valanar**: 25 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": "Po elu su poraženi bili favoriti sa 64%. Po igri nisu. Elo je, kao i uvijek, samo broj.",
+   "k": "lowApm:0",
+   "k2": "upset:0",
+   "who": "Valanar"
   }
  }
 }
