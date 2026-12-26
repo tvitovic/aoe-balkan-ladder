@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "earlyRush:0",
-   "k2": "flares:1",
-   "who": "Jimmy"
-  },
-  {
    "k": "bigArmyLost:0",
    "k2": "santaLost:0",
    "who": "Tomo"
@@ -199,6 +194,11 @@
    "k": "fallback:0",
    "k2": null,
    "who": "Jimmy"
+  },
+  {
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Mihac"
   }
  ],
  "games": {
@@ -2938,6 +2938,13 @@
    "k": "fallback:0",
    "k2": null,
    "who": "Jimmy"
+  },
+  "530450119": {
+   "text": "**Mihac** je kliknuo Castle Age u 37:56. Fast Castle to sigurno nije bio, a ni feudalni rat.",
+   "extra": null,
+   "k": "lateCastle:3",
+   "k2": null,
+   "who": "Mihac"
   }
  }
 }
