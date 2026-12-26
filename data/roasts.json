@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:0",
-   "k2": "santaLost:0",
-   "who": "Tomo"
-  },
-  {
    "k": "noImp:1",
    "k2": "upset:0",
    "who": "Pudjo"
@@ -199,6 +194,11 @@
    "k": "lateCastle:3",
    "k2": null,
    "who": "Mihac"
+  },
+  {
+   "k": "ecoNotArmy:4",
+   "k2": "pacifist:2",
+   "who": "Jimmy"
   }
  ],
  "games": {
@@ -2966,6 +2966,13 @@
    "k": "tooAggressive:5",
    "k2": "pacifist:2",
    "who": "Tomo"
+  },
+  "530485940": {
+   "text": "**Jimmy**: 169 villagera, 98 vojnika. Farme pune, kasarne prazne.",
+   "extra": "**Pudjo** je do 33. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "ecoNotArmy:4",
+   "k2": "pacifist:2",
+   "who": "Jimmy"
   }
  }
 }
