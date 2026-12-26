@@ -63,7 +63,7 @@ const RealWS = globalThis.WebSocket;
 const events = [{ type: 'lobbyAdded', data: { matchId: 1, name: 'balkan', mapName: g.map, totalSlotCount: 8 } }, ...players.map((p, slot) => ({ type: 'slotAdded', data: { matchId: 1, slot, profileId: p.profileId, name: p.name } }))];
 globalThis.WebSocket = class { constructor() { setTimeout(() => this.onmessage({ data: JSON.stringify(events) })); } close() {} };
 await interact({ type: 3, data: { custom_id: 'split:1' }, guild_id: 'g', channel_id: 'c1', token: 't' });
-await new Promise((ok) => setTimeout(ok, 1000)); // the button works in the background (waitUntil)
+for (let i = 0; i < 40 && !sent.some((x) => x.path.endsWith('@original')); i++) await new Promise((ok) => setTimeout(ok, 500)); // the button works in the background (waitUntil)
 globalThis.WebSocket = RealWS;
 show('lobby after pressing "Split teams"', sent.at(-1).body);
 

@@ -3,18 +3,20 @@
 //   while a lobby is open the run checks it every 5 s until shortly before the next run
 //   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
 // - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message;
-//   when the players change the split is made again by itself. Button "Osvježi": reads the lobby right now.
+//   when the players or their Elo change the split is made again by itself. Button "Osvježi": reads the lobby right now.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
 // - /crna-lista: Deksterova crna lista (src/crna.js); the site reads it from GET /crna-lista.json.
 
 import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
 import { crnaCommand, crnaAutocomplete, listJson } from './crna.js';
-import { openLobbies, watchLobbies, recentMatches, ongoingMatch, slim, siteData } from './aoe.js';
+import { openLobbies, watchLobbies, recentMatches, liveGames, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds, SPLIT_AT } from './render.js';
 import { roast, RECENT_MAX } from './roast.js';
 
-const RATINGS_MAX_AGE = 30 * 60e3;   // recompute ladder ratings at most every 30 min (the site data refreshes every 30 min)
+const RATINGS_MAX_AGE = 30 * 60e3;   // names and ratings for messages: computed again after 30 min
+const FRESH_MAX_AGE = 10 * 60e3;     // ratings for a split: after 10 min, or as soon as a game has ended (freshRatings)
+const FRESH_EVERY = 20e3;            // look for newly ended games at most this often
 const START_WAIT = 15 * 60e3;        // lobby gone and no game started within this time: cancelled, message deleted
                                      // (at once when one of its players is seen in another open lobby)
                                      // A full lobby that closed was most likely played, also when the match data does not
@@ -48,20 +50,54 @@ const getActive = async (env) => (await env.STATE.get('active', 'json')) || [];
 const setActive = (env, list) => env.STATE.put('active', JSON.stringify([...new Set(list)]));
 
 // Ratings by nickname (Komunjara Elo for splits, Season 1 ranking for show) and nickname by profile id.
-async function ratings(env, force = false) {
+// The site page adds the newest games live to its saved data; the bot does the same, or the two would make
+// different splits right after a game. Ratings are not rounded, for the same reason.
+//   done: recent finished games that are in these ratings.  extra: those the site's saved data does not have yet.
+const hasResult = (g) => !!(g.finished || g.byHand) && g.teams.some((t) => t.some((p) => p.won === true));
+const RECENT = 3 * 24 * 3600e3;
+const mergeGames = (games, extra) => {
+  const all = new Map(games.map((g) => [g.id, g]));
+  for (const g of extra || []) all.set(g.id, { ...all.get(g.id), ...g }); // keeps flags of the saved game (noFeudal)
+  return all;
+};
+async function ratings(env) {
   const cached = await env.STATE.get('ratings', 'json');
-  if (cached && !force && Date.now() - cached.at < RATINGS_MAX_AGE) return cached;
+  if (cached?.done && Date.now() - cached.at < RATINGS_MAX_AGE) return cached;
+  return computeRatings(env, cached);
+}
+async function computeRatings(env, cached, live = null) {
   const { cfg, players, games } = await siteData(env.SITE);
-  const real = computeLadder(players, games, komunjaraEloCfg(cfg)).table;
-  const kom = computeLadder(players, games, komCfg(cfg)).table;
+  live ??= await liveGames(players.flatMap((p) => p.profileIds), cfg.lobbyMatch).catch((e) => { console.warn(e.message); return []; });
+  const since = new Date(Date.now() - RECENT).toISOString();
+  const saved = new Map(games.map((g) => [g.id, g]));
+  const extra = [...mergeGames(cached?.extra || [], live).values()]
+    .filter((g) => g.started > since && hasResult(g) && !(saved.has(g.id) && hasResult(saved.get(g.id))));
+  const all = [...mergeGames(games, extra).values()];
+  const real = computeLadder(players, all, komunjaraEloCfg(cfg)).table;
+  const kom = computeLadder(players, all, komCfg(cfg)).table;
   const out = {
     at: Date.now(), lobbyMatch: cfg.lobbyMatch,
     byProfile: Object.fromEntries(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname]))),
-    real: Object.fromEntries(real.map((s) => [s.nickname, Math.round(s.rating)])),
-    kom: Object.fromEntries(kom.map((s) => [s.nickname, Math.round(s.rating)])),
+    real: Object.fromEntries(real.map((s) => [s.nickname, s.rating])),
+    kom: Object.fromEntries(kom.map((s) => [s.nickname, s.rating])),
+    done: all.filter((g) => g.started > since && hasResult(g)).map((g) => g.id), extra,
   };
   await env.STATE.put('ratings', JSON.stringify(out));
   return out;
+}
+// Ratings with every game finished until now, for a split. Costs one request; computed again only when a game
+// ended since, or after FRESH_MAX_AGE. When the match service does not answer: the ratings we have.
+let checked = { at: 0, R: null };
+async function freshRatings(env) {
+  if (checked.R && Math.abs(Date.now() - checked.at) < FRESH_EVERY) return checked.R;
+  let R = await ratings(env);
+  try {
+    const live = await liveGames(Object.keys(R.byProfile), R.lobbyMatch);
+    const since = new Date(Date.now() - RECENT).toISOString();
+    if (Date.now() - R.at > FRESH_MAX_AGE || live.some((g) => g.started > since && hasResult(g) && !R.done.includes(g.id))) R = await computeRatings(env, R, live);
+    checked = { at: Date.now(), R };
+  } catch (e) { console.warn(`fresh ratings: ${e.message}`); }
+  return R;
 }
 const komCfg = (cfg) => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
@@ -98,13 +134,14 @@ function newState(R, l, channelId) {
 }
 
 // Season 1 rating change of each listed player in a finished game (when it counts).
-async function komChanges(env, match) {
+async function komChanges(env, R, match) {
   const { cfg, players, games } = await siteData(env.SITE);
-  const g = slim(match);
-  const all = games.some((x) => x.id === g.id) ? games : [...games, g];
+  // The site may have saved this game while it was still running: the result we have goes over it.
+  const all = mergeGames(games, [...(R.extra || []), slim(match)]);
+  const g = all.get(match.matchId);
   const byProfile = new Map(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname])));
   if (skipReason(g, byProfile, komCfg(cfg))) return null;
-  const detail = computeLadder(players, all, komCfg(cfg)).counted.find((x) => x.id === g.id);
+  const detail = computeLadder(players, [...all.values()], komCfg(cfg)).counted.find((x) => x.id === g.id);
   if (!detail) return null;
   const changes = new Map(detail.rows.filter((r) => r.nickname).map((r) => [r.nickname, r.change]));
   changes.winProb = detail.rows.find((r) => r.won)?.expected ?? null; // winners' chance before the game
@@ -116,7 +153,7 @@ async function applyMatch(env, R, st, m) {
   const teams = g.teams.map((t) => withNick(R, t));
   const finished = (m.finished || m.byHand) && teams.some((t) => t.some((p) => p.won === true));
   if (finished) {
-    const ch = await komChanges(env, m).catch(() => null);
+    const ch = await komChanges(env, R, m).catch(() => null);
     if (ch) for (const p of teams.flat()) if (p.nick && ch.has(p.nick)) p.change = ch.get(p.nick);
     Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, winProb: ch?.winProb ?? null, byHand: !!m.byHand, statsPending: !!m.finished });
     await edit(env, st);
@@ -171,32 +208,43 @@ async function postStats(env, R, st) {
 // message itself too: KV can be up to a minute behind when the button was pressed in another data center.
 const showsSplit = (msg) => /⚖️ Opcija|⚖️ Nova podjela/.test(JSON.stringify(msg?.embeds || []));
 
-// Puts the lobby's current players into st. A split once asked for follows the lobby: new players, new split;
-// someone leaves, it waits until the lobby is full again. Returns whether anything changed.
+// The split of the lobby's players, with the Elo it was made from (at: when that Elo was computed).
+const makeSplit = (R, players) => ({ ...splitOptions(players, R.real, rankSplits), at: R.at, elo: Object.fromEntries(players.filter((p) => p.nick).map((p) => [p.nick, R.real[p.nick] ?? null])) });
+const teamsOf = (split) => split.options.map((o) => [o.a, o.b].map((t) => t.map((p) => p.profileId).sort().join(',')).sort().join('|')).join('/');
+const samePlayers = (a, b) => { const ids = (list) => list.map((p) => p.profileId).sort().join(','); return ids(a) === ids(b); };
+
+// Puts the lobby's current players into st. A split once asked for follows the lobby: new players or a new Elo
+// (their last game just ended), new split; someone leaves, it waits until the lobby is full again.
+// Returns whether anything changed.
 function takeLobby(R, st, l) {
   const players = withNick(R, l.players);
-  const who = (list) => list.map((p) => p.profileId).sort().join(',');
-  const swapped = who(players) !== who(st.players);
-  const changed = sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map;
+  const swapped = !samePlayers(players, st.players);
+  let changed = sig(players) !== sig(st.players) || l.name !== st.name || l.map !== st.map;
   Object.assign(st, { players, name: l.name, map: l.map, total: l.total });
   if (st.split) st.wantSplit = true;
   if (players.length < SPLIT_AT) st.split = null;
   else if (st.wantSplit && (swapped || !st.split)) {
-    st.split = splitOptions(players, R.real, rankSplits);
-    st.resplit = true;
+    st.split = makeSplit(R, players);
+    st.resplit = 'players';
+    changed = true;
+  } else if (st.split && R.at > (st.split.at || 0) && players.some((p) => p.nick && Math.abs((R.real[p.nick] ?? 0) - (st.split.elo?.[p.nick] ?? 0)) > 0.01)) {
+    const next = makeSplit(R, players);
+    if (teamsOf(next) !== teamsOf(st.split)) st.resplit = 'elo';
+    st.split = next;
+    changed = true;
   }
   return changed;
 }
 
-async function updateLobby(env, R, st, l) {
-  const players = withNick(R, l.players);
-  if (sig(players) === sig(st.players) && l.name === st.name && l.map === st.map) return;
-  if (!st.split && !st.wantSplit) {
+// check: also look whether a game of these players ended since the split (once per cron run).
+async function updateLobby(env, R, st, l, check = false) {
+  const swapped = !samePlayers(withNick(R, l.players), st.players);
+  if (!st.split && !st.wantSplit && sig(l.players) !== sig(st.players)) {
     const msg = await discord(env, 'GET', `/channels/${st.channelId}/messages/${st.messageId}`).catch(() => null);
     if (showsSplit(msg)) st.wantSplit = true;
   }
-  takeLobby(R, st, l);
-  await edit(env, st);
+  if ((st.split || st.wantSplit) && l.players.length >= SPLIT_AT && (check || swapped)) R = await freshRatings(env);
+  if (takeLobby(R, st, l)) await edit(env, st);
 }
 
 // While one of our lobbies is open the cron run keeps checking the lobbies every 5 s until shortly before the
@@ -235,7 +283,7 @@ async function tick(env) {
     if (!st || st.phase === 'gone') continue;
     if (st.phase === 'lobby') {
       const l = lobbies.get(id);
-      if (l) await updateLobby(env, R, st, l);
+      if (l) await updateLobby(env, R, st, l, true);
       else {
         Object.assign(st, { phase: 'starting', goneAt: new Date().toISOString() });
         await edit(env, st);
@@ -386,7 +434,7 @@ async function lobbyButton(env, it, action, id) {
   try {
     const st = await load(env, id);
     if (!st) return await tell('Ovaj lobi više ne pratim.');
-    const R = await ratings(env);
+    const R = await freshRatings(env);
     const before = JSON.stringify(st);
     if (showsSplit(it.message)) st.wantSplit = true;
     let l = null, feed = true;
@@ -395,7 +443,7 @@ async function lobbyButton(env, it, action, id) {
     if (l) takeLobby(R, st, l);
     if (action === 'split') {
       if (st.players.length < SPLIT_AT) await tell(`Podjela timova je moguća tek kad je lobi pun (${st.players.length}/${SPLIT_AT}).`);
-      else if (!st.split) st.split = splitOptions(st.players, R.real, rankSplits);
+      else if (!st.split) st.split = makeSplit(R, st.players);
     }
     // Nothing new writes nothing (KV has a daily write limit).
     if (JSON.stringify(st) !== before) await save(env, st);

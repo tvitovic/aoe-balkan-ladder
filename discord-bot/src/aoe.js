@@ -102,6 +102,14 @@ export async function recentMatches(profileIds) {
   return JSON.parse(text).matches || [];
 }
 
+// The newest custom games of all listed players, the same request the site page makes to be up to date.
+export async function liveGames(profileIds, lobbyMatch) {
+  const r = await fetch(`https://data.aoe2companion.com/api/matches?profile_ids=${[...new Set(profileIds)].join(',')}&leaderboard_ids=unranked&per_page=60`, { headers: UA });
+  const text = await r.text();
+  if (!r.ok || !text.startsWith('{')) throw new Error(`live games: ${r.status} ${text.slice(0, 80)}`);
+  return (JSON.parse(text).matches || []).filter((m) => (m.name || '').toLowerCase().includes(lobbyMatch)).map(slim);
+}
+
 // A running game from the ongoing feed, found by its id without parsing the whole (large) feed.
 export async function ongoingMatch(id) {
   const data = await firstMessage('ongoing-matches', 10000);

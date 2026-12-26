@@ -85,7 +85,7 @@ export function render(st, site, profile = site, join = null) {
     embed.fields.push({ name: 'Igrači', value: n ? fieldValue((l) => st.players.map((p) => who(p, l)).join('\n'), L) : '–' });
     const full = n >= SPLIT_AT;
     if (full) embed.fields.push(...splitFields(st.split, L));
-    if (full && st.split && st.resplit) embed.description += '\n🔁 Igrači su se promijenili, **podjela je nova**.';
+    if (full && st.split && st.resplit) embed.description += st.resplit === 'elo' ? '\n🔁 Stigao je rezultat zadnjeg meča, **podjela je nova**.' : '\n🔁 Igrači su se promijenili, **podjela je nova**.';
     if (!full && st.wantSplit) embed.fields.push({ name: '⚖️ Nova podjela', value: 'Pravim je čim lobi opet bude pun.' });
     if (full && st.split) embed.footer.text += ` · Split po Komunjara Elo (${st.split.players} igrača)${st.split.guests ? ' · gost = prosjek prijavljenih' : ''}`;
     return { embeds: [embed], components: [linkRow(site, st.id, 'lobby', false, full && !st.split, n < (st.total || 8) ? join : null)] };

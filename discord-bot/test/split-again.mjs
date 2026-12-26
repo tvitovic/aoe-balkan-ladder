@@ -27,7 +27,7 @@ const fields = () => message.embeds[0].fields.filter((f) => f.name.includes('⚖
 const inSplit = (id) => fields().every((f) => f.value.includes(`**N${id}**`));
 const buttons = () => message.components[0].components.map((c) => c.label).join(',');
 const P = (n) => Array.from({ length: n }, (_, i) => i + 1);
-kv.set('ratings', JSON.stringify({ at: Date.now() + 1e9, lobbyMatch: 'balkan', byProfile: Object.fromEntries(P(10).map((i) => [i, `N${i}`])), real: Object.fromEntries(P(10).map((i) => [`N${i}`, 1000 + i * 70])), kom: {} }));
+kv.set('ratings', JSON.stringify({ at: Date.now() + 1e9, done: [], extra: [], lobbyMatch: 'balkan', byProfile: Object.fromEntries(P(10).map((i) => [i, `N${i}`])), real: Object.fromEntries(P(10).map((i) => [`N${i}`, 1000 + i * 70])), kom: {} }));
 kv.set('lobby:1', JSON.stringify({ id: 1, name: 'balkan', map: 'Arabia', total: 8, phase: 'lobby', players: [], channelId: 'c', messageId: 'm' })); kv.set('active', '[1]');
 
 await run(P(8)); assert.equal(buttons(), 'Split teams,Osvježi,Tablica'); assert.equal(fields().length, 0);

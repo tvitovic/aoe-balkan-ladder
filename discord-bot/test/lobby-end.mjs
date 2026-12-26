@@ -22,7 +22,7 @@ const ids = (n, from = 1) => Array.from({ length: n }, (_, i) => from + i);
 async function start(n) {
   kv.clear(); sent = []; lobbies = []; matches = []; clock = 0;
   // two of the players are guests (7 and 8)
-  await STATE.put('ratings', JSON.stringify({ at: Date.now() + 1e9, lobbyMatch: 'balkan', byProfile: Object.fromEntries(ids(6).map((i) => [i, `N${i}`])), real: {}, kom: {} }));
+  await STATE.put('ratings', JSON.stringify({ at: Date.now() + 1e9, done: [], extra: [], lobbyMatch: 'balkan', byProfile: Object.fromEntries(ids(6).map((i) => [i, `N${i}`])), real: {}, kom: {} }));
   await STATE.put('lobby:1', JSON.stringify({ id: 1, name: 'balkan', total: 8, phase: 'lobby', players: ids(n).map((i) => ({ profileId: i, name: `p${i}`, nick: i < 7 ? `N${i}` : null })), channelId: 'c', messageId: 'm' }));
   await STATE.put('active', '[1]');
   await tick(env);
