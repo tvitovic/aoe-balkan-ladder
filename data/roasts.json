@@ -2952,6 +2952,13 @@
    "k": "lowApm:0",
    "k2": "upset:0",
    "who": "Valanar"
+  },
+  "530468191": {
+   "text": "Pobjednici su napravili 227 vojnika, poraženi 193. **Tomo** je dao najmanji doprinos (3).",
+   "extra": "**Valanar** je prvu vojnu jedinicu napravio u 31. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "fallback:0",
+   "k2": "pacifist:0",
+   "who": "Tomo"
   }
  }
 }
