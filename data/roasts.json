@@ -2959,6 +2959,13 @@
    "k": "fallback:0",
    "k2": "pacifist:0",
    "who": "Tomo"
+  },
+  "530476103": {
+   "text": "**Tomo** je napadao 245 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "**Mihac** je do 33. minute pravio samo villagere i farme. Ni Scout Cavalry nije stigao da napravi, a pobijedio je.",
+   "k": "tooAggressive:5",
+   "k2": "pacifist:2",
+   "who": "Tomo"
   }
  }
 }
