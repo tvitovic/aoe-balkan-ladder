@@ -3001,6 +3001,13 @@
    "k": "bigArmyLost:0",
    "k2": "oneUnit:0",
    "who": "eXvision"
+  },
+  "530744670": {
+   "text": "**Pudjo** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": null,
+   "k": "noEco:3",
+   "k2": null,
+   "who": "Pudjo"
   }
  }
 }
