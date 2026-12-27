@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lowApm:0",
-   "k2": null,
-   "who": "Valanar"
-  },
-  {
    "k": "fallback:3",
    "k2": "firstResign:2",
    "who": "Jimmy"
@@ -199,6 +194,11 @@
    "k": "bigArmyLost:0",
    "k2": "oneUnit:0",
    "who": "eXvision"
+  },
+  {
+   "k": "tooAggressive:0",
+   "k2": "wololo:1",
+   "who": "uux"
   }
  ],
  "games": {
@@ -3008,6 +3008,13 @@
    "k": "noEco:3",
    "k2": null,
    "who": "Pudjo"
+  },
+  "530749890": {
+   "text": "**uux** je napao 235 puta. Agresivno i za njegove standarde, a kamoli za ostale.",
+   "extra": "**uux**: 21 monka. Ovo više nije vojska, ovo je hodočašće.",
+   "k": "tooAggressive:0",
+   "k2": "wololo:1",
+   "who": "uux"
   }
  }
 }
