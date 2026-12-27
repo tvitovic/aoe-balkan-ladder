@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "tooAggressive:0",
-   "k2": "oneUnit:0",
-   "who": "Jasar"
-  },
-  {
    "k": "lateCastle:0",
    "k2": null,
    "who": "eXvision"
@@ -199,6 +194,11 @@
    "k": "deadHeat:3",
    "k2": "noSling:2",
    "who": "Tomo"
+  },
+  {
+   "k": "noImp:4",
+   "k2": "upset:4",
+   "who": "Zlatni židov"
   }
  ],
  "games": {
@@ -2980,6 +2980,13 @@
    "k": "deadHeat:3",
    "k2": "noSling:2",
    "who": "Tomo"
+  },
+  "530711956": {
+   "text": "**Zlatni židov**: 53 minute igre, Imperial nikad, vojska slaba. Taunt 10 (\"Back to Age 1\") bi bio blag.",
+   "extra": "Elo kaže 65%, a Trebuchet ne čita elo.",
+   "k": "noImp:4",
+   "k2": "upset:4",
+   "who": "Zlatni židov"
   }
  }
 }
