@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lateCastle:0",
-   "k2": null,
-   "who": "eXvision"
-  },
-  {
    "k": "deadHeat:0",
    "k2": "santaLost:1",
    "who": "Ceki"
@@ -199,6 +194,11 @@
    "k": "noImp:4",
    "k2": "upset:4",
    "who": "Zlatni židov"
+  },
+  {
+   "k": "noEco:3",
+   "k2": null,
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -2987,6 +2987,13 @@
    "k": "noImp:4",
    "k2": "upset:4",
    "who": "Zlatni židov"
+  },
+  "530722662": {
+   "text": "**Valanar** je cijeli meč igrao bez Wheelbarrowa. Ekonomija na pedale.",
+   "extra": null,
+   "k": "noEco:3",
+   "k2": null,
+   "who": "Valanar"
   }
  }
 }
