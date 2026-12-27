@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "fallback:3",
-   "k2": "firstResign:2",
-   "who": "Jimmy"
-  },
-  {
    "k": "bigArmyLost:2",
    "k2": "upset:2",
    "who": "fajerflaj"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:0",
    "k2": "wololo:1",
    "who": "uux"
+  },
+  {
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Valanar"
   }
  ],
  "games": {
@@ -3015,6 +3015,13 @@
    "k": "tooAggressive:0",
    "k2": "wololo:1",
    "who": "uux"
+  },
+  "530761540": {
+   "text": "**Valanar**: 21 APM. Villageri su sami odlučivali šta će raditi.",
+   "extra": null,
+   "k": "lowApm:0",
+   "k2": null,
+   "who": "Valanar"
   }
  }
 }
