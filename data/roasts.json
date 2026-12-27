@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "deadHeat:0",
-   "k2": "santaLost:1",
-   "who": "Ceki"
-  },
-  {
    "k": "lowApm:0",
    "k2": null,
    "who": "Valanar"
@@ -199,6 +194,11 @@
    "k": "noEco:3",
    "k2": null,
    "who": "Valanar"
+  },
+  {
+   "k": "bigArmyLost:0",
+   "k2": "oneUnit:0",
+   "who": "eXvision"
   }
  ],
  "games": {
@@ -2994,6 +2994,13 @@
    "k": "noEco:3",
    "k2": null,
    "who": "Valanar"
+  },
+  "530734649": {
+   "text": "**Zupa** je napravio 403 vojnika, najviše u meču, i opet izgubio. **eXvision** je imao 56. **eXvision**, pitanje je za tebe.",
+   "extra": "**Zupa** je napravio 363 × Spearman. Raznovrsnost je precijenjena.",
+   "k": "bigArmyLost:0",
+   "k2": "oneUnit:0",
+   "who": "eXvision"
   }
  }
 }
