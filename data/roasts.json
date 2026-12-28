@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:0",
-   "k2": null,
-   "who": "Sinatra"
-  },
-  {
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Tomo"
@@ -198,6 +193,11 @@
   {
    "k": "bigArmyLost:2",
    "k2": "oneUnit:2",
+   "who": "Pudjo"
+  },
+  {
+   "k": "noImp:1",
+   "k2": "deletes:0",
    "who": "Pudjo"
   }
  ],
@@ -3050,6 +3050,13 @@
    "k": "noEco:0",
    "k2": "pacifist:0",
    "who": "Ceki"
+  },
+  "531004339": {
+   "text": "**Pudjo** je o Imperial Ageu samo slušao priče. Protivnici su mu ih pričali Bombard Cannonima.",
+   "extra": "**Ceepki** je obrisao 19 villagera. Navodno slučajno, Delete je preblizu.",
+   "k": "noImp:1",
+   "k2": "deletes:0",
+   "who": "Pudjo"
   }
  }
 }
