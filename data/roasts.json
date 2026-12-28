@@ -3043,6 +3043,13 @@
    "k": "bigArmyLost:2",
    "k2": "oneUnit:2",
    "who": "Pudjo"
+  },
+  "531000877": {
+   "text": "**Ceki** ni za 47 minuta nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": "**Sinatra** je prvu vojnu jedinicu napravio u 30. minuti i pobijedio. Fast Imp bez ijednog vojnika, Balkan edition.",
+   "k": "noEco:0",
+   "k2": "pacifist:0",
+   "who": "Ceki"
   }
  }
 }
