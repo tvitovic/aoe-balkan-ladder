@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "tooAggressive:2",
-   "k2": null,
-   "who": "Sinatra"
-  },
-  {
    "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Sinatra"
@@ -199,6 +194,11 @@
    "k": "fallback:3",
    "k2": null,
    "who": "Datalore"
+  },
+  {
+   "k": "bigArmyLost:2",
+   "k2": "oneUnit:2",
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -3036,6 +3036,13 @@
    "k": "earlyRush:0",
    "k2": null,
    "who": "eXvision"
+  },
+  "530988913": {
+   "text": "**fajerflaj**: 326 vojnika. **Pudjo**: 0. Neko je u ovom timu igrao Age of Empires, a neko Farmville.",
+   "extra": "**fajerflaj** je pravio Steppe Lancer kao baka pite: 269 komada, svi isti, i niko ne smije da kaže da je dosta.",
+   "k": "bigArmyLost:2",
+   "k2": "oneUnit:2",
+   "who": "Pudjo"
   }
  }
 }
