@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:2",
-   "k2": "upset:2",
-   "who": "fajerflaj"
-  },
-  {
    "k": "tooAggressive:2",
    "k2": null,
    "who": "Sinatra"
@@ -199,6 +194,11 @@
    "k": "lowApm:0",
    "k2": null,
    "who": "Valanar"
+  },
+  {
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Datalore"
   }
  ],
  "games": {
@@ -3022,6 +3022,13 @@
    "k": "lowApm:0",
    "k2": null,
    "who": "Valanar"
+  },
+  "530971541": {
+   "text": "Krivca nema. Kao i u svakoj dobroj balkanskoj priči, krivi su drugi. Ali **Datalore** je bio najbliži.",
+   "extra": null,
+   "k": "fallback:3",
+   "k2": null,
+   "who": "Datalore"
   }
  }
 }
