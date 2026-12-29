@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noImp:0",
-   "k2": null,
-   "who": "Acke"
-  },
-  {
    "k": "noEco:1",
    "k2": null,
    "who": "eXvision"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Zevonja"
+  },
+  {
+   "k": "tooAggressive:5",
+   "k2": "upset:0",
+   "who": "Sinatra"
   }
  ],
  "games": {
@@ -3064,6 +3064,13 @@
    "k": "ecoNotArmy:0",
    "k2": null,
    "who": "Zevonja"
+  },
+  "531232679": {
+   "text": "**Sinatra** je napadao 177 puta. Hrabrost 10/10, mikro za nijansu manje.",
+   "extra": "Po elu su poraženi bili favoriti sa 62%. Po igri nisu. Elo je, kao i uvijek, samo broj.",
+   "k": "tooAggressive:5",
+   "k2": "upset:0",
+   "who": "Sinatra"
   }
  }
 }
