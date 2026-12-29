@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "tooAggressive:1",
-   "k2": null,
-   "who": "Tomo"
-  },
-  {
    "k": "noImp:0",
    "k2": null,
    "who": "Acke"
@@ -199,6 +194,11 @@
    "k": "noImp:1",
    "k2": "deletes:0",
    "who": "Pudjo"
+  },
+  {
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "Zevonja"
   }
  ],
  "games": {
@@ -3057,6 +3057,13 @@
    "k": "noImp:1",
    "k2": "deletes:0",
    "who": "Pudjo"
+  },
+  "531222589": {
+   "text": "**Zevonja**: 159 villagera i 65 vojnika. Najljepša ekonomija na mapi, i pobjednici su je baš uživali razbijati.",
+   "extra": null,
+   "k": "ecoNotArmy:0",
+   "k2": null,
+   "who": "Zevonja"
   }
  }
 }
