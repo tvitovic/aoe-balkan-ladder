@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noEco:1",
-   "k2": null,
-   "who": "eXvision"
-  },
-  {
    "k": "noImp:2",
    "k2": null,
    "who": "Datalore"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:5",
    "k2": "upset:0",
    "who": "Sinatra"
+  },
+  {
+   "k": "darkIdle:3",
+   "k2": "santaLost:3",
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -3071,6 +3071,13 @@
    "k": "tooAggressive:5",
    "k2": "upset:0",
    "who": "Sinatra"
+  },
+  "531234929": {
+   "text": "**Tomo**: TC prazan 1:34 u Dark Ageu. Kao šalter u pola dva: otvoreno, ali niko ne radi.",
+   "extra": "**Sinatra**: 18.382 resursa slinga, nula zahvalnosti na tabeli. **brinouc**, gdje su pare?",
+   "k": "darkIdle:3",
+   "k2": "santaLost:3",
+   "who": "Tomo"
   }
  }
 }
