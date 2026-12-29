@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noImp:2",
-   "k2": null,
-   "who": "Datalore"
-  },
-  {
    "k": "noEco:2",
    "k2": null,
    "who": "Falcon"
@@ -199,6 +194,11 @@
    "k": "darkIdle:3",
    "k2": "santaLost:3",
    "who": "Tomo"
+  },
+  {
+   "k": "noImp:0",
+   "k2": "firstResign:3",
+   "who": "Acke"
   }
  ],
  "games": {
@@ -3078,6 +3078,13 @@
    "k": "darkIdle:3",
    "k2": "santaLost:3",
    "who": "Tomo"
+  },
+  "531249075": {
+   "text": "**Acke** ni za 49 minuta nije stigao u Imperial. Trebuchete je gledao samo kod protivnika.",
+   "extra": "**Tomo** je predao prvi, kao kad prvi ustaneš od stola na slavi. Ostali su ubrzo krenuli za njim.",
+   "k": "noImp:0",
+   "k2": "firstResign:3",
+   "who": "Acke"
   }
  }
 }
