@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:5",
-   "k2": "upset:5",
-   "who": "Falcon"
-  },
-  {
    "k": "deadHeat:2",
    "k2": null,
    "who": "Pudjo"
@@ -199,6 +194,11 @@
    "k": "earlyRush:0",
    "k2": null,
    "who": "Tomo"
+  },
+  {
+   "k": "deadHeat:0",
+   "k2": null,
+   "who": "Pudjo"
   }
  ],
  "games": {
@@ -3120,6 +3120,13 @@
    "k": "earlyRush:0",
    "k2": null,
    "who": "Tomo"
+  },
+  "531494472": {
+   "text": "Vojske 581 : 588, skoro isto. Razlika je bila u tome što je **Pudjo** svoju vojsku čuvao za neki drugi meč.",
+   "extra": null,
+   "k": "deadHeat:0",
+   "k2": null,
+   "who": "Pudjo"
   }
  }
 }
