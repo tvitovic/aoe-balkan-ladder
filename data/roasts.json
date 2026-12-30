@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noEco:2",
-   "k2": null,
-   "who": "Falcon"
-  },
-  {
    "k": "ecoNotArmy:2",
    "k2": null,
    "who": "Hajduk"
@@ -199,6 +194,11 @@
    "k": "noImp:0",
    "k2": "firstResign:3",
    "who": "Acke"
+  },
+  {
+   "k": "noLoom:2",
+   "k2": "oneUnit:1",
+   "who": "Ceki"
   }
  ],
  "games": {
@@ -3092,6 +3092,13 @@
    "k": "ecoNotArmy:4",
    "k2": "pacifist:1",
    "who": "eXvision"
+  },
+  "531264327": {
+   "text": "**Ceki** je preskočio Loom. Najjeftiniji upgrade u igri, a i njega je bilo žao.",
+   "extra": "**Jimmy** zna šta voli: 420 × Spearman. Kontra jedinica? Nikad čuo.",
+   "k": "noLoom:2",
+   "k2": "oneUnit:1",
+   "who": "Ceki"
   }
  }
 }
