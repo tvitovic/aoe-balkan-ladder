@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:2",
-   "k2": null,
-   "who": "Hajduk"
-  },
-  {
    "k": "lateCastle:2",
    "k2": null,
    "who": "Deskter"
@@ -199,6 +194,11 @@
    "k": "noLoom:2",
    "k2": "oneUnit:1",
    "who": "Ceki"
+  },
+  {
+   "k": "lateCastle:0",
+   "k2": "flares:1",
+   "who": "Acke"
   }
  ],
  "games": {
@@ -3106,6 +3106,13 @@
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Zevonja"
+  },
+  "531474525": {
+   "text": "**Acke** je u Castle Age ušao u 23:05, 7 minuta poslije ostalih. Bez feudalne vojske i bez izgovora.",
+   "extra": "**Pitlja** je komunicirao isključivo flareovima, 36 puta. Poruka je i dalje nejasna.",
+   "k": "lateCastle:0",
+   "k2": "flares:1",
+   "who": "Acke"
   }
  }
 }
