@@ -14,7 +14,7 @@ globalThis.fetch = async (u, o = {}) => {
   u = String(u);
   if (u.includes('discord.com')) {
     if (discordDown) return new Response('down', { status: 500 });
-    assert(o.body instanceof FormData); sent.push({ url: u, message: JSON.parse(o.body.get('payload_json')), file: o.body.get('files[0]') });
+    sent.push({ url: u, message: JSON.parse(o.body) });
     return new Response('{"id":"m"}');
   }
   if (u.includes('/data/seasons/season-1.json')) return card ? new Response(JSON.stringify(card)) : new Response('', { status: 404 });
@@ -37,11 +37,11 @@ const at = async (min) => { now = END + min * MIN; await tick(env); return sent.
 const ok = (s) => console.log(`ok  ${s}`);
 
 start(); assert.equal(await at(-1), 0); assert.equal(await at(0), 1); assert.equal(await at(1), 1); assert.equal(await at(600), 1); ok('nobody playing: sent at midnight, once');
-const { message: m, file, url } = sent[0];
-assert(url.endsWith('/channels/c/messages') && file.name === 'season-1.png' && m.embeds[0].image.url === 'attachment://season-1.png');
+const { message: m, url } = sent[0];
+assert(url.endsWith('/channels/c/messages') && m.embeds[0].image.url === 'https://site/data/seasons/season-1.png?v=257-1');
 assert(m.content.startsWith('<@&r42>') && m.content.includes('Zlatni židov') && m.allowed_mentions.roles[0] === 'r42' && m.components[0].components[0].url === 'https://page#season-1');
 assert(m.embeds[1].description.includes('King of Rage Forest') && m.embeds.every((e) => e.description.length < 4096));
-assert(!/pobj|mjest/i.test(JSON.stringify(m))); ok('pings the role, picture attached, link to Season 1');
+assert(!/pobj|mjest/i.test(JSON.stringify(m))); ok('pings the role, picture from the site, link to Season 1');
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(m, null, 1));
 const r = await worker.fetch(new Request('https://bot/season.json'), env, {}); assert.deepEqual((await r.json()).announced, ['Season 1']); ok('the site can see that it was announced');
 

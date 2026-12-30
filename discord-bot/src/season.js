@@ -11,7 +11,7 @@ const GIVE_UP = 24 * 3600e3;    // no picture by then: no message
 const KEY = 'seasonsAnnounced';
 
 export const announced = async (env) => (await env.STATE.get(KEY, 'json')) || [];
-const slugOf = (name) => name.toLowerCase().replace(/\s+/g, '-');
+export const slugOf = (name) => name.toLowerCase().replace(/\s+/g, '-');
 const sh = (name, word = 'Sezona') => name.replace(/^Season\b/, word);
 const hasResult = (g) => g.teams.some((t) => t.some((p) => p.won === true));
 
@@ -42,7 +42,8 @@ function topThree(podium) {
   return `\`\`\`ansi\n${rows.join('\n')}\n\`\`\``;
 }
 
-export function seasonMessage(card, page, role) {
+// picture: its address on the site, as with the match cards (a file would need the Attach Files permission).
+export function seasonMessage(card, page, role, picture) {
   const link = (nick) => playerLink(nick, page);
   const [first] = card.podium;
   const url = `${page}#${slugOf(card.season)}`;
@@ -57,7 +58,7 @@ export function seasonMessage(card, page, role) {
   return {
     content: `${role ? `<@&${role}> ` : ''}🏆 **${sh(card.season)} je završena! Pobednik je ${mdName(first.nick)}!**`,
     allowed_mentions: { parse: [], roles: role ? [role] : [] },
-    embeds: [{ title: `${sh(card.season)}: pobednik je ${mdName(first.nick)}`, url, color: 0xff7a1a, description, image: { url: `attachment://${slugOf(card.season)}.png` } },
+    embeds: [{ title: `${sh(card.season)}: pobednik je ${mdName(first.nick)}`, url, color: 0xff7a1a, description, image: { url: picture } },
       ...(below ? [{ color: 0xff7a1a, description: below, footer: { text: `${card.games} mečeva · ${card.players} igrača` } }] : [])],
     components: [{ type: 1, components: [
       { type: 2, style: 5, label: `${sh(card.season)}: postolje i Top 10`, url, emoji: { name: '🏆' } },
@@ -68,13 +69,10 @@ export function seasonMessage(card, page, role) {
   };
 }
 
-async function send(env, message, slug, png) {
-  const form = new FormData();
-  form.append('payload_json', JSON.stringify({ ...message, attachments: [{ id: 0, filename: `${slug}.png` }] }));
-  form.append('files[0]', new Blob([png], { type: 'image/png' }), `${slug}.png`);
+async function send(env, message) {
   const r = await fetch(`https://discord.com/api/v10/channels/${env.CHANNEL_ID}/messages`, {
-    method: 'POST', body: form,
-    headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'User-Agent': 'DiscordBot (https://github.com/tvitovic/aoe-balkan-ladder, 1.0)' },
+    method: 'POST', body: JSON.stringify(message),
+    headers: { Authorization: `Bot ${env.DISCORD_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://github.com/tvitovic/aoe-balkan-ladder, 1.0)' },
   });
   if (!r.ok) throw new Error(`season message: ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
@@ -87,13 +85,13 @@ export async function announceSeason(env, R, following) {
   const done = await announced(env);
   if (done.includes(s.name)) return;
 
-  const slug = slugOf(s.name), get = (ext) => fetch(`${env.SITE}/data/seasons/${slug}.${ext}?t=${now}`, { headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } });
+  const slug = slugOf(s.name), facts = `${env.SITE}/data/seasons/${slug}.json?t=${now}`;
   const late = now > Date.parse(s.end) + LAST_GAME;
   if (!late) {
     const before = (iso) => iso && Date.parse(iso) < Date.parse(s.end);
     if ((await following()).some((st) => (st.phase === 'started' && before(st.started)) || (st.phase === 'starting' && before(st.goneAt)))) return;
   }
-  const r = await get('json');
+  const r = await fetch(facts, { headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } });
   if (!r.ok) return;
   const card = await r.json();
   if (!card.podium?.length) return;
@@ -104,10 +102,11 @@ export async function announceSeason(env, R, following) {
     // (Ended without a winner, e.g. a drop: not waited for longer than NO_RESULT.)
     if (live.some((g) => (hasResult(g) ? !card.known.includes(g.id) : !g.finished || now - Date.parse(g.finished) < NO_RESULT))) return;
   }
-  const img = await get('png');
+  // The address changes with every new result, so nobody gets an older picture from a cache.
+  const picture = `${env.SITE}/data/seasons/${slug}.png?v=${card.games}-${card.known.at(-1) ?? 0}`;
+  const img = await fetch(picture, { method: 'HEAD', headers: { 'User-Agent': 'aoe-balkan-ladder-bot' } });
   if (!img.ok) return;
-  const png = await img.arrayBuffer();
   await env.STATE.put(KEY, JSON.stringify([...done, s.name]));   // first, so a slow answer cannot make a second message
-  try { await send(env, seasonMessage(card, env.LADDER_URL || env.SITE, env.LOBBY_PING_ROLE), slug, png); }
+  try { await send(env, seasonMessage(card, env.LADDER_URL || env.SITE, env.LOBBY_PING_ROLE, picture)); }
   catch (e) { await env.STATE.put(KEY, JSON.stringify(done)); throw e; }
 }
