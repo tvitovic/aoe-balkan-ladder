@@ -3099,6 +3099,13 @@
    "k": "noLoom:2",
    "k2": "oneUnit:1",
    "who": "Ceki"
+  },
+  "531466541": {
+   "text": "**Zevonja**: 218 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Zevonja"
   }
  }
 }
