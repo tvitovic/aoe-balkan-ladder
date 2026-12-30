@@ -38,6 +38,11 @@ and commits the file when there are new games; it can also be started by hand fr
 The file keeps every Balkan game from `ratingStart` in `data/config.json`; after the first run only the
 last 7 days are downloaded again. Replay stats are made only for games from `seasonStart`.
 
+Seasons are the list `seasons` in `data/config.json` (name, start, end, startRating, minGames). The site, the bot and
+the match cards take the season from the game's start time, so a new season begins by itself. To end the last one,
+give it an `end` and add the next. To see a change of seasons early, on localhost only: `?season2=2026-12-26` or
+`?season2=in:20` (seconds) moves the start of the newest season. A past season has its own address: `#season-1`.
+
 Which games count (`skipReason` and `restoredGames` in `js/ladder.js`):
 - a 4v4 lobby with "balkan" in its name, at least 75% listed players, one winning team, at least 5 minutes
 - a game the match service never got: enter it whole (teams, winner) in `data/manual-games.json`

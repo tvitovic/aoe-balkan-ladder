@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261225142443">
-  <link rel="stylesheet" href="css/balkan.css?v=20261225142443">
+  <link rel="stylesheet" href="css/style.css?v=20261230152439">
+  <link rel="stylesheet" href="css/balkan.css?v=20261230152439">
   <link rel="icon" href="https://aoebalkan.com/brand/logo-96.webp">
   <script>
     // Serbian page: keep it hidden until js/i18n.js has translated it (no flash of English; shown anyway after 3 s).
@@ -107,7 +107,7 @@
     <section id="ranking" class="panel" role="tabpanel">
       <div class="panel-head">
         <div>
-          <h2 id="season-title">Season 1</h2>
+          <div class="season-head"><h2 id="season-title">Season</h2><span id="season-menu"></span></div>
           <p class="sub" id="season-line"></p>
         </div>
         <div class="head-tools">
@@ -119,6 +119,8 @@
       <div id="season" class="season" hidden></div>
       <div id="ongoing" class="ongoing"></div>
       <div id="lobbies" class="ongoing"></div>
+      <div id="feats" class="feats" data-lang="en" hidden></div>
+      <dialog id="feat-dialog" class="feat-dialog" data-lang="en"></dialog>
       <div class="stats" id="stats"></div>
 
       <div class="table-wrap">
@@ -195,7 +197,7 @@
               <th class="c-num">Games</th>
               <th class="c-wl">W–L</th>
               <th class="c-num">Win %</th>
-              <th class="c-num" title="Rating in the Season 1 ranking">Season 1</th>
+              <th class="c-num" title="Rating in the season ranking" id="real-season">Season</th>
             </tr>
           </thead>
           <tbody id="real-body"></tbody>
@@ -246,6 +248,6 @@
     Civilization icons via aoe2companion. Fan-made community page, not affiliated with Microsoft or World's Edge. Age of Empires is a trademark of Microsoft.
   </footer>
 
-  <script type="module" src="js/app.js?v=20261225142443"></script>
+  <script type="module" src="js/app.js?v=20261230152439"></script>
 </body>
 </html>

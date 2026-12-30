@@ -1,13 +1,13 @@
 // Prints the "ko je kriv" line for the last N site games with replay stats: node test/roast.mjs [N]
 import { readFileSync, existsSync } from 'node:fs';
-import { computeLadder } from '../../js/ladder.js';
+import { computeLadder, seasonCfg, seasonsOf } from '../../js/ladder.js';
 import { roast, RECENT_MAX } from '../src/roast.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const J = (f) => JSON.parse(readFileSync(new URL(f, ROOT), 'utf8'));
 const cfg = J('data/config.json'), players = J('data/players.json').players, games = J('data/games.json').games;
 const byProfile = new Map(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname])));
-const komCfg = { ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating };
+const komCfg = seasonCfg(cfg, seasonsOf(cfg)[0]);
 const counted = new Map(computeLadder(players, games, komCfg).counted.map((d) => [d.id, d]));
 const N = Number(process.argv[2] || 10);
 const list = games.filter((g) => existsSync(new URL(`data/replays/${g.id}.json`, ROOT))).slice(-N);

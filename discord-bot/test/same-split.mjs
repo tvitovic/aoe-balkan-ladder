@@ -4,7 +4,7 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import worker, { tick } from '../src/index.js';
-import { computeLadder, komunjaraEloCfg, skipReason } from '../../js/ladder.js';
+import { computeLadder, komunjaraEloCfg, skipReason, seasonsOf } from '../../js/ladder.js';
 import { rankSplits } from '../../js/split.js';
 import { slim } from '../src/aoe.js';
 
@@ -83,7 +83,7 @@ assert.equal(show(state().split.options), show(siteSplit(ids))); console.log('ok
 now += 40 * 60e3; liveDown = true; await tick(env); assert.equal(show(state().split.options), show(siteSplit(ids))); liveDown = false; console.log('ok  the last result is not forgotten');
 
 // Season points of a game the site saved while it was running.
-const s = real.filter((x) => x.started >= cfg.komunjara.seasonStart).at(-1);
+const s = real.filter((x) => x.started >= seasonsOf(cfg)[0].start).at(-1);
 if (s) {
   now = Date.parse(s.finished) + 60e3; kv.clear(); lobby = []; site = [...games.filter((x) => x.started < s.started), running(s)]; live = [raw(s)];
   kv.set(`lobby:${s.id}`, JSON.stringify({ id: s.id, name: 'balkan', total: 8, phase: 'started', started: s.started, players: s.teams.flat().map((p) => ({ profileId: p.id, name: p.name })), channelId: 'c', messageId: 'm' })); kv.set('active', `[${s.id}]`);

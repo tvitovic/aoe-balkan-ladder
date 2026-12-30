@@ -31,7 +31,6 @@ export default {
 
   // ---------- Ranking tab ----------
   'Season': 'Sezona',
-  'Season 1': 'Sezona 1',
   'Show inactive': 'Prikaži neaktivne',
   'Show hidden': 'Prikaži skrivene',
   'Show inactive ({n})': 'Prikaži neaktivne ({n})',
@@ -63,6 +62,16 @@ export default {
   '{a} and {b} are level at the top': '{a} i {b} dijele prvo mjesto',
   'The winner is announced when {date} runs out, at midnight CET.': 'Pobjednik se proglašava kad istekne {date}, u ponoć (CET).',
   '{season} is over': '{season} je završena',
+  'Right after that {next} starts, everyone from {r}.': 'Odmah zatim počinje {next}, svi od {r}.',
+  '{season} has begun': '{season} je počela',
+  'Everyone is back at {r}. The first games decide who takes the lead.': 'Svi su opet na {r}. Prvi mečevi odlučuju ko preuzima vodstvo.',
+  '{season} is over. The winner is announced as soon as the last games finish.': '{season} je završena. Pobjednika proglašavamo čim se završe posljednji mečevi.',
+  '{season} was won by {a}': '{season}: pobjednik je {a}',
+  'See the podium and the final table': 'Pogledaj postolje i konačnu tabelu',
+  'Choose a season': 'Izaberi sezonu',
+  'now': 'u toku',
+  '{season}: final podium': '{season}: postolje',
+  'The table fills up with the first games of the season.': 'Tabela se puni s prvim mečevima sezone.',
   'Waiting for the last games to finish. The winner comes right after.': 'Čekamo da se završe posljednji mečevi. Odmah zatim proglašavamo pobjednika.',
   'Winner of {season}': '{season}: pobjednik',
   'Champion': 'Šampion',
@@ -108,8 +117,8 @@ export default {
   'started {n} min ago': 'počela prije {n} min',
   'TEAM {n}': 'TIM {n}',
   'Team average, Komunjara Elo': 'Prosjek tima, Komunjara Elo',
-  'Rating points for this team, about the same for each player: Komunjara Elo and the Season 1 ranking each use their own ratings':
-    'Bodovi za ovaj tim, otprilike isti za svakog igrača: Komunjara Elo i rang lista Sezone 1 koriste svaka svoj rejting',
+  'Rating points for this team, about the same for each player: Komunjara Elo and the season ranking each use their own ratings':
+    'Bodovi za ovaj tim, otprilike isti za svakog igrača: Komunjara Elo i rang lista sezone koriste svaka svoj rejting',
   'Komunjara: win {w} · lose {l}': 'Komunjara: pobjeda {w} · poraz {l}',
   'Season: win {w} · lose {l}': 'Sezona: pobjeda {w} · poraz {l}',
   'Chance to win from Komunjara Elo (team averages {a} vs {b}), as in the Team Splitter':
@@ -138,7 +147,7 @@ export default {
   'Start': 'Start',
   'Starting point: halfway between the current official 1v1 Elo and the highest ever (all accounts), at least 50 below the highest. Recalculated every day.':
     'Polazna tačka: na pola puta između trenutnog zvaničnog 1v1 Elo rejtinga i najvišeg ikad (svi nalozi), najmanje 50 ispod najvišeg. Preračunava se svaki dan.',
-  'Rating in the Season 1 ranking': 'Rejting u rang listi Sezone 1',
+  'Rating in the season ranking': 'Rejting u rang listi sezone',
 
   // ---------- Achievements tab ----------
   'Who is who, read from the replays': 'Ko je ko, pročitano iz snimaka',

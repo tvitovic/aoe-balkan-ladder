@@ -3,6 +3,26 @@
 // Komunjara Elo (the rating the Team Splitter uses): all Balkan games from cfg.ratingStart.
 export const komunjaraEloCfg = (cfg) => ({ ...cfg, seasonStart: cfg.ratingStart || cfg.seasonStart });
 
+// Seasons (config "seasons", oldest first). A game belongs to the season it started in, so a game that runs
+// over midnight still counts for the old one. A season without an end runs until one is set.
+export const seasonsOf = (cfg) => cfg.seasons || [{ name: cfg.komunjara.seasonName, start: cfg.komunjara.seasonStart,
+  end: cfg.komunjara.seasonEnd, startRating: cfg.komunjara.startRating, minGames: cfg.komunjara.minGames }];
+export function seasonAt(cfg, time = Date.now()) {
+  const list = seasonsOf(cfg), at = new Date(time).getTime();
+  return list.findLast((s) => Date.parse(s.start) <= at) || list[0];
+}
+// Season ranking: same games and scoring as Komunjara Elo, but only its own games and everyone starts level.
+export const seasonCfg = (cfg, s) => ({ ...cfg, seasonStart: s.start, seasonEnd: s.end || null, flatStart: s.startRating });
+// Games a player needs to be listed: 1 when the season opens, one more for every 10 games played in it, up to minGames.
+export const listedFrom = (s, gamesPlayed) => Math.min(s.minGames ?? 0, Math.max(1, Math.floor(gamesPlayed / 10)));
+
+// The season's table as shown: enough games (listedFrom) and a game in the last inactiveDays (counted back from
+// the season's end once it is over).
+export function listedPlayers(cfg, s, ladder, now = Date.now()) {
+  const min = listedFrom(s, ladder.counted.length), at = s.end ? Math.min(now, Date.parse(s.end)) : now;
+  return ladder.table.filter((x) => x.lastPlayed && at - Date.parse(x.lastPlayed) <= (cfg.inactiveDays ?? 30) * 864e5 && x.wins + x.losses >= min);
+}
+
 // Komunjara Elo's starting point, from today's official 1v1 over all the player's accounts:
 // halfway between the current Elo and the highest ever, but at least `backOff` below the highest.
 // No 1v1 Elo: the team Elo, else 1000.

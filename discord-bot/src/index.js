@@ -1,18 +1,20 @@
 // AoE Balkan Discord bot (Cloudflare Worker).
 // - Every minute (cron): posts new Balkan lobbies with our players, keeps one message per lobby up to date;
 //   while a lobby is open the run checks it every 5 s until shortly before the next run
-//   (players → civs when the game starts → winners and Season 1 rating changes when it ends).
+//   (players → civs when the game starts → winners and season points when it ends).
 // - Button "Split teams" (only in a full lobby of 8): adds the best two team splits (Komunjara Elo) to the same message;
 //   when the players or their Elo change the split is made again by itself. Button "Osvježi": reads the lobby right now.
 // - /lobby [id]: finds a Balkan lobby (or the given one) and posts it in the channel where it was called.
+// - End of a season: the winner, with the podium picture (src/season.js); the site asks GET /season.json.
 // - /crna-lista: Deksterova crna lista (src/crna.js); the site reads it from GET /crna-lista.json.
 
-import { computeLadder, skipReason, komunjaraEloCfg } from '../../js/ladder.js';
+import { computeLadder, skipReason, komunjaraEloCfg, seasonAt, seasonCfg } from '../../js/ladder.js';
 import { rankSplits, parseLobbyId } from '../../js/split.js';
 import { crnaCommand, crnaAutocomplete, listJson } from './crna.js';
 import { openLobbies, watchLobbies, recentMatches, liveGames, ongoingMatch, slim, siteData } from './aoe.js';
 import { render, splitOptions, statsEmbeds, SPLIT_AT } from './render.js';
 import { roast, RECENT_MAX } from './roast.js';
+import { announceSeason, announced } from './season.js';
 
 const RATINGS_MAX_AGE = 30 * 60e3;   // names and ratings for messages: computed again after 30 min
 const FRESH_MAX_AGE = 10 * 60e3;     // ratings for a split: after 10 min, or as soon as a game has ended (freshRatings)
@@ -49,7 +51,7 @@ const save = (env, st) => env.STATE.put(`lobby:${st.id}`, JSON.stringify(st), { 
 const getActive = async (env) => (await env.STATE.get('active', 'json')) || [];
 const setActive = (env, list) => env.STATE.put('active', JSON.stringify([...new Set(list)]));
 
-// Ratings by nickname (Komunjara Elo for splits, Season 1 ranking for show) and nickname by profile id.
+// Ratings by nickname (Komunjara Elo, for splits) and nickname by profile id.
 // The site page adds the newest games live to its saved data; the bot does the same, or the two would make
 // different splits right after a game. Ratings are not rounded, for the same reason.
 //   done: recent finished games that are in these ratings.  extra: those the site's saved data does not have yet.
@@ -74,12 +76,10 @@ async function computeRatings(env, cached, live = null) {
     .filter((g) => g.started > since && hasResult(g) && !(saved.has(g.id) && hasResult(saved.get(g.id))));
   const all = [...mergeGames(games, extra).values()];
   const real = computeLadder(players, all, komunjaraEloCfg(cfg)).table;
-  const kom = computeLadder(players, all, komCfg(cfg)).table;
   const out = {
-    at: Date.now(), lobbyMatch: cfg.lobbyMatch,
+    at: Date.now(), lobbyMatch: cfg.lobbyMatch, seasons: (cfg.seasons || []).filter((s) => s.end).map(({ name, end }) => ({ name, end })),
     byProfile: Object.fromEntries(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname]))),
     real: Object.fromEntries(real.map((s) => [s.nickname, s.rating])),
-    kom: Object.fromEntries(kom.map((s) => [s.nickname, s.rating])),
     done: all.filter((g) => g.started > since && hasResult(g)).map((g) => g.id), extra,
   };
   await env.STATE.put('ratings', JSON.stringify(out));
@@ -99,7 +99,6 @@ async function freshRatings(env) {
   } catch (e) { console.warn(`fresh ratings: ${e.message}`); }
   return R;
 }
-const komCfg = (cfg) => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating });
 
 // The lobby closed full, or one short (the last player can join and the game start between two checks).
 const probablyPlayed = (st) => (st.players || []).length >= (st.total || 8) - 1;
@@ -133,17 +132,19 @@ function newState(R, l, channelId) {
   return { id: l.id, name: l.name, map: l.map, total: l.total, phase: 'lobby', players: withNick(R, l.players), channelId, created: new Date().toISOString() };
 }
 
-// Season 1 rating change of each listed player in a finished game (when it counts).
+// Season points of each listed player in a finished game (when it counts).
 async function komChanges(env, R, match) {
   const { cfg, players, games } = await siteData(env.SITE);
   // The site may have saved this game while it was still running: the result we have goes over it.
   const all = mergeGames(games, [...(R.extra || []), slim(match)]);
   const g = all.get(match.matchId);
+  const season = seasonAt(cfg, g.started), rules = seasonCfg(cfg, season);
   const byProfile = new Map(players.flatMap((p) => p.profileIds.map((id) => [id, p.nickname])));
-  if (skipReason(g, byProfile, komCfg(cfg))) return null;
-  const detail = computeLadder(players, [...all.values()], komCfg(cfg)).counted.find((x) => x.id === g.id);
+  if (skipReason(g, byProfile, rules)) return null;
+  const detail = computeLadder(players, [...all.values()], rules).counted.find((x) => x.id === g.id);
   if (!detail) return null;
   const changes = new Map(detail.rows.filter((r) => r.nickname).map((r) => [r.nickname, r.change]));
+  changes.season = season.name;
   changes.winProb = detail.rows.find((r) => r.won)?.expected ?? null; // winners' chance before the game
   return changes;
 }
@@ -155,7 +156,7 @@ async function applyMatch(env, R, st, m) {
   if (finished) {
     const ch = await komChanges(env, R, m).catch(() => null);
     if (ch) for (const p of teams.flat()) if (p.nick && ch.has(p.nick)) p.change = ch.get(p.nick);
-    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, winProb: ch?.winProb ?? null, byHand: !!m.byHand, statsPending: !!m.finished });
+    Object.assign(st, { phase: 'done', teams, started: m.started, finished: m.finished, map: m.mapName || st.map, counted: !!ch, season: ch?.season ?? null, winProb: ch?.winProb ?? null, byHand: !!m.byHand, statsPending: !!m.finished });
     await edit(env, st);
     return true;
   }
@@ -273,6 +274,7 @@ async function watch(env, R, startedAt, prevText) {
 async function tick(env) {
   const startedAt = Date.now();
   const R = await ratings(env);
+  await announceSeason(env, R, async () => (await Promise.all((await getActive(env)).map((id) => load(env, id)))).filter(Boolean)).catch((e) => console.error('season', e));
   const lobbies = await openLobbies(R.lobbyMatch);
   let active = await getActive(env);
   const keep = [];
@@ -469,6 +471,9 @@ a.b{display:inline-block;margin:14px 0;padding:12px 22px;border-radius:8px;backg
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'GET' && new URL(request.url).pathname === '/crna-lista.json') return listJson(env);
+    if (request.method === 'GET' && new URL(request.url).pathname === '/season.json') {
+      return new Response(JSON.stringify({ announced: await announced(env) }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'max-age=30' } });
+    }
     const jm = request.method === 'GET' && new URL(request.url).pathname.match(/^\/join\/(\d+)$/);
     if (jm) return joinPage(jm[1]);
     if (request.method !== 'POST') return new Response('AoE Balkan bot', { status: 200 });

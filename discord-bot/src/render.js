@@ -22,6 +22,8 @@ const who = (p, L) => {
     ? `[**${mdLink(p.nick)}**](${L.profile}#player=${urlPart(p.nick)})`
     : `[${mdLink(p.name)}](https://www.aoe2companion.com/players/${p.profileId}) *(gost)*`;
 };
+export const mdName = md;
+export const playerLink = (nick, page) => who({ nick }, { profile: page });
 // Embed field values are capped at 1024 characters: links (long URLs) are dropped when they do not fit.
 const fieldValue = (build, L) => {
   const v = build(L);
@@ -116,7 +118,7 @@ export function render(st, site, profile = site, join = null) {
   const done = st.phase === 'done';
   const played = playedOption(st.split, st.teams || []);
   embed.color = done ? GREEN : RED;
-  embed.footer.text = `Game ID: ${st.id}${done && st.counted ? ' · ± Season 1' : ''}`;
+  embed.footer.text = `Game ID: ${st.id}${done && st.counted ? ` · ± ${st.season || 'Season 1'}` : ''}`;
   const lines = [done ? '🏁 **Meč završen!**' : `⚔️ **Meč u toku** · počeo ${ts(st.started)}`, head];
   if (done && st.finished) {
     const sec = Math.round((Date.parse(st.finished) - Date.parse(st.started)) / 1000);

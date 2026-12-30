@@ -70,17 +70,81 @@
 .ladder-app .season .season-note { grid-column: 1 / -1; margin: 0; font-size: 15px; }
 .ladder-app .season.final { border-color: var(--gold); }
 .ladder-app .season.settling, .ladder-app .season.done { grid-template-columns: 1fr; padding-bottom: 18px; }
-.ladder-app .season.done { border-color: var(--gold); }
-.ladder-app .season-win { display: flex; align-items: center; gap: 18px; }
-.ladder-app .season-win .ava { width: 72px; height: 72px; font-size: 30px; }
-.ladder-app .season-winner { display: block; font-family: var(--heading); font-size: clamp(32px, 5vw, 46px); line-height: 1.1; }
+.ladder-app .season.open { padding-bottom: 18px; }
+.ladder-app .season-last { display: flex; align-items: center; gap: 12px; }
+.ladder-app .season-last p { margin: 0; color: var(--ink); }
+.ladder-app .season-last a { color: var(--gold); }
+.ladder-app .season.done { border-color: var(--gold); padding: 22px 22px 0; overflow: hidden; }
+.ladder-app .season.done h3 { text-align: center; }
+.ladder-app .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; align-items: end; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
+.ladder-app .podium .p1 { order: 2; }
+.ladder-app .podium .p2 { order: 1; }
+.ladder-app .podium .p3 { order: 3; }
+.ladder-app .podium .who { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 12px; }
+.ladder-app .podium .ava { width: 64px; height: 64px; font-size: 26px; box-shadow: 0 0 0 3px var(--metal); }
+.ladder-app .podium .p1 .ava { width: 88px; height: 88px; font-size: 36px; }
+.ladder-app .podium .crown { font-size: 34px; line-height: 1; color: var(--metal); }
+.ladder-app .podium b { margin-top: 10px; font-family: var(--heading); font-weight: 700; font-size: clamp(20px, 3vw, 28px); line-height: 1.1; overflow-wrap: anywhere; }
+.ladder-app .podium .p1 b { font-size: clamp(25px, 4vw, 38px); }
+.ladder-app .podium b a { color: var(--ink); }
+.ladder-app .podium .score { color: var(--ink-soft); }
+.ladder-app .podium .score strong { color: var(--ink); }
+.ladder-app .podium .block { display: grid; place-items: start center; padding-top: 10px; border-radius: 6px 6px 0 0; border-top: 4px solid var(--metal); background: linear-gradient(180deg, rgba(233, 223, 201, .13), rgba(233, 223, 201, .03)); transform-origin: bottom; animation: ladder-step-up .7s cubic-bezier(.2, .8, .3, 1) both; }
+.ladder-app .podium .block span { font-family: var(--heading); font-weight: 700; font-size: 44px; line-height: 1; color: var(--metal); }
+.ladder-app .podium .p1 { --metal: #FF8A2B; }
+.ladder-app .podium .p2 { --metal: #C3CAD3; }
+.ladder-app .podium .p3 { --metal: #C98149; }
+.ladder-app .podium .p1 .block { height: 124px; animation-delay: .3s; }
+.ladder-app .podium .p2 .block { height: 88px; animation-delay: .15s; }
+.ladder-app .podium .p3 .block { height: 64px; }
+@keyframes ladder-step-up { from { transform: scaleY(0); } to { transform: none; } }
+.ladder-app .feats[hidden] { display: none; }
+.ladder-app .feat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 34px; margin: 8px 0 26px; padding: 0; list-style: none; }
+.ladder-app .feat-list li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--parch-edge); }
+.ladder-app .feat-icon { flex: none; width: 34px; font-size: 26px; line-height: 1.2; text-align: center; }
+.ladder-app .feat-list h4 { margin: 0; font: inherit; font-size: 15px; color: var(--ink-soft); }
+.ladder-app .feat-list p { margin: 0; color: var(--ink-soft); }
+.ladder-app .feat-list .feat-who { font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.ladder-app .feat-list a { color: var(--gold); }
+.ladder-app .feat-list .feat-who a { color: var(--ink); }
+.ladder-app .feat-more { margin: 4px 0 0; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ladder-app .feat-more:hover { color: var(--gold-hi); }
+.ladder-app .feat-more:focus-visible, .ladder-app .feat-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ladder-app .feat-dialog { padding: 0; border: 1px solid var(--gold); border-radius: 10px; background: var(--parch-2); color: var(--ink); width: min(560px, 94vw); max-height: 88vh; overflow: auto; }
+.ladder-app .feat-dialog::backdrop { background: rgba(5, 7, 10, .8); }
+.ladder-app .feat-box { position: relative; padding: 20px 24px 14px; }
+.ladder-app .feat-box h3 { margin: 0 44px 0 0; font-family: var(--heading); font-size: 28px; line-height: 1.15; }
+.ladder-app .feat-box .feat-note { margin: 4px 0 8px; color: var(--ink-soft); }
+.ladder-app .feat-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 6px; background: none; color: var(--ink-soft); font-size: 20px; cursor: pointer; }
+.ladder-app .feat-close:hover { color: var(--ink); }
+.ladder-app .feat-box ol { margin: 0; padding: 0 0 0 34px; }
+.ladder-app .feat-box li { padding: 8px 0; border-top: 1px solid var(--parch-edge); }
+.ladder-app .feat-box li::marker { color: var(--gold); font-weight: 700; }
+.ladder-app .feat-box li b { display: block; font-size: 18px; line-height: 1.25; }
+.ladder-app .feat-box li b a { color: var(--ink); }
+.ladder-app .feat-box li span { color: var(--ink-soft); }
+.ladder-app .feat-box li span a { color: var(--gold); }
+.ladder-app .season-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ladder-app .season-pick { font: inherit; font-size: 15px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--parch-edge); background: var(--parch-2); color: var(--ink); cursor: pointer; }
+.ladder-app .season-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ladder-app .prof-season { align-self: center; }
+.ladder-app .past-season #ongoing, .ladder-app .past-season #lobbies, .ladder-app .past-season .live { display: none; }
 @media (max-width: 720px) {
   .ladder-app .season { grid-template-columns: 1fr; padding: 16px 14px 12px; }
   .ladder-app .season-clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .ladder-app .season-unit { min-width: 0; }
 }
+@media (max-width: 720px) {
+  .ladder-app .season.done { padding: 18px 10px 0; }
+  .ladder-app .podium { gap: 6px; }
+  .ladder-app .feat-list { grid-template-columns: 1fr; }
+  .ladder-app .prof-season { flex-basis: 100%; }
+  .ladder-app .prof-title:has(.season-pick) { flex-wrap: wrap; }
+  .ladder-app .prof-title:has(.season-pick) > div:not(.prof-season) { flex: 1; min-width: 0; }
+  .ladder-app .podium .score { font-size: 15px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .ladder-app .season-fuse i { animation: none; }
+  .ladder-app .season-fuse i, .ladder-app .podium .block { animation: none; }
 }
 .ladder-app .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0 22px; }
 .ladder-app .stat { position: relative; text-align: center; padding: 12px 10px 16px; background: linear-gradient(180deg, #7d1a17, #5a1210); color: #f3e3bd; border: 2px solid var(--gold); clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); box-shadow: inset 0 0 18px rgba(0, 0, 0, .45); animation: ladder-rise .6s ease-out both; }

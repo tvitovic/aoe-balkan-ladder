@@ -1,13 +1,13 @@
-import { computeLadder, komunjaraEloCfg } from './ladder.js?v=20261225142443';
-import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261225142443';
-import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261225142443';
-import { expectedWin } from './split.js?v=20261225142443';
-import { renderProfile } from './profile.js?v=20261225142443';
-import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261225142443';
-import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261225142443';
-import { asset, setTitle, scrollToTop } from './page.js?v=20261225142443';
-import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261225142443';
-import { renderSeason } from './season.js?v=20261225142443';
+import { computeLadder, komunjaraEloCfg, seasonsOf, seasonAt, seasonCfg, listedFrom, listedPlayers } from './ladder.js?v=20261230152439';
+import { initSplitter, refreshSplitter, setLobbyShortcuts, openLobby } from './splitter.js?v=20261230152439';
+import { fetchOngoing, fetchOpenLobbies, teamsOf } from './live.js?v=20261230152439';
+import { expectedWin } from './split.js?v=20261230152439';
+import { renderProfile } from './profile.js?v=20261230152439';
+import { loadReplayIndex, renderGossip, renderGame, playerReplayStats, playerTypes } from './replays.js?v=20261230152439';
+import { t, tn, num, int, tEn, tnEn, numEn, intEn, locale, applyStatic } from './i18n.js?v=20261230152439';
+import { asset, setTitle, scrollToTop } from './page.js?v=20261230152439';
+import { loadCrna, renderCrna, crnaOf } from './crna-view.js?v=20261230152439';
+import { renderSeason, renderFeats, seasonPhase, declareSeason } from './season.js?v=20261230152439';
 
 applyStatic();
 
@@ -45,10 +45,13 @@ let openGame = null;      // match id whose detail page is shown
 let byProfileAll = new Map();
 let showInactive = false;
 let ladder = { table: [], players: [] }; // Komunjara Elo (1v1 start since 1 Sep), shared with the splitter
-let home = { table: [], counted: [] };    // Season ranking: shown first
-// Season ranking: same games and scoring as Komunjara Elo, but its own season and everyone starts at 1000.
-// Games started after the season's end change only Komunjara Elo.
-const komCfg = () => ({ ...cfg, seasonStart: cfg.komunjara.seasonStart, seasonEnd: cfg.komunjara.seasonEnd, flatStart: cfg.komunjara.startRating });
+let home = { table: [], counted: [] };    // Season ranking on screen: shown first
+let current = home;                       // ranking of the season being played (points at stake in live games)
+let counts = new Map();                   // match id -> counted game with its season points, of every season
+let viewed = null;                        // name of the past season picked in the menu; null = the one being played
+let seasonShown = null;                   // name of the season on screen at the last render
+const season = () => (viewed && seasonsOf(cfg).find((s) => s.name === viewed)) || seasonAt(cfg);
+const isPast = (s) => s !== seasonAt(cfg);
 
 async function getJSON(url) {
   const r = await fetch(asset(url), { cache: 'no-cache' });
@@ -94,29 +97,31 @@ function setLive(state, text) {
 function render() {
   const all = [...games.values()];
   const real = computeLadder(players, all, komunjaraEloCfg(cfg));
-  const { table, counted } = computeLadder(players, all, komCfg());
+  const k = season(), past = isPast(k), started = seasonsOf(cfg).filter((s) => Date.parse(s.start) <= Date.now());
+  const ladders = new Map((started.length ? started : [k]).map((s) => [s, computeLadder(players, all, seasonCfg(cfg, s))]));
   ladder = { table: real.table, players };
-  home = { table, counted };
+  home = ladders.get(k);
+  current = ladders.get(seasonAt(cfg));
+  counts = new Map([...ladders.values()].flatMap((l) => l.counted.map((g) => [g.id, g])));
+  const { table, counted } = home;
+  if (seasonShown !== k.name) { shown = new Map(); lastRanks = null; openRow = null; seasonShown = k.name; renderSeasonLine(); }
   lastCounted = real.counted.filter((g) => g.started >= cfg.seasonStart);   // replay stats, awards and player types: from cfg.seasonStart
 
   // Rank movement: compare with the ladder before the most recent session (games within 12 h of the last one).
   const last = counted.at(-1);
   let prevRank = [];
-  if (last) {
+  if (last && !past) {
     const cutoff = new Date(new Date(last.started) - 12 * 3600e3).toISOString();
-    const before = computeLadder(players, all.filter((g) => g.started < cutoff), komCfg()).table;
+    const before = computeLadder(players, all.filter((g) => g.started < cutoff), seasonCfg(cfg, k)).table;
     prevRank = before;
   }
 
   // Players without a game in the last N days are hidden unless the switch is on. Ranks count visible players only.
   const days = cfg.inactiveDays ?? 30;
   const isActive = (s) => s.lastPlayed && Date.now() - Date.parse(s.lastPlayed) <= days * 864e5;
-  // Season ranking: counted back from the season's end once it is over, so the final table stays as it was.
-  const k = cfg.komunjara, seasonNow = k.seasonEnd ? Math.min(Date.now(), Date.parse(k.seasonEnd)) : Date.now();
-  // Ranked: a counted game in the last N days and at least k.minGames counted games this season.
-  const minGames = k.minGames ?? 0;
-  const inSeason = (s) => s.lastPlayed && seasonNow - Date.parse(s.lastPlayed) <= days * 864e5 && s.wins + s.losses >= minGames;
-  const ranked = table.filter(inSeason);
+  // Ranked: a counted game in the last N days and enough counted games this season (few while it is young: listedFrom).
+  const minGames = listedFrom(k, counted.length);
+  const ranked = listedPlayers(cfg, k, home);
   const visible = showInactive ? table : ranked;
   const hidden = table.length - ranked.length;
   visible.forEach((s, i) => { s.rank = i + 1; });
@@ -125,18 +130,29 @@ function render() {
   $('#inactive-label').textContent = t('Show hidden ({n})', { n: hidden });
   $('#inactive-toggle').closest('label').title = t('Hidden: no counted game in the last {days} days, or fewer than {min} counted games this season', { days, min: minGames });
 
-  if (k.seasonEnd) renderSeason($('#season'), { name: seasonName(k.seasonName), start: Date.parse(k.seasonStart), end: Date.parse(k.seasonEnd), table: ranked, esc, avatar });
-  renderStats(visible, counted);
+  const list = seasonsOf(cfg), before = list[list.indexOf(k) - 1], after = list[list.indexOf(k) + 1];
+  const top = (s) => listedPlayers(cfg, s, ladders.get(s));
+  renderSeason($('#season'), { name: seasonName(k.name), start: Date.parse(k.start), end: k.end ? Date.parse(k.end) : null, table: ranked, games: counted.length,
+    startRating: k.startRating, next: after && seasonName(after.name),
+    previous: before && ladders.has(before) ? { name: seasonName(before.name), end: Date.parse(before.end), href: seasonHref(before), table: top(before) } : null,
+    onEnd: () => { render(); refresh(); }, esc, avatar });
+  const over = past && seasonPhase(Date.parse(k.end), Date.now()) === 'done';
+  renderFeats($('#feats'), $('#feat-dialog'), over ? { name: k.name, table: ranked, counted, esc, avatar } : null);
+  $('#ranking').classList.toggle('past-season', past);
+  renderStats(over ? [] : visible, counted);   // a finished season has its podium and achievements instead
   renderTable(visible, prevRank);
   renderBattles(counted.slice(-8).reverse());
   lastRanks = new Map(visible.map((s) => [s.nickname, s.rank]));
   renderReal(real.table, isActive);
   loadReplayIndex().then((idx) => {
     const ci = countedReplays(idx);
-    renderGossip($('#gossip'), ci, byProfileAll, H());
+    // A past season's gossip is from its own games; otherwise from all replays, so a new season does not start empty.
+    renderGossip($('#gossip'), past ? onlyGames(ci, counted) : ci, byProfileAll, H());
     ptypes = playerTypes(ci, byProfileAll, cfg.awardMinGames);
     renderTable(visible, prevRank);
-    renderCrew(table);
+    // Best of the season being played first; players level in it (a new season) by Komunjara Elo.
+    const ke = new Map(real.table.map((s) => [s.nickname, s.rating]));
+    renderCrew([...current.table].sort((a, b) => b.rating - a.rating || ke.get(b.nickname) - ke.get(a.nickname)));
   });
   renderOfficial();
   refreshSplitter();
@@ -148,7 +164,7 @@ function renderStats(table, counted) {
   const top = table[0];
   if (!top) { $('#stats').innerHTML = ''; return; }
   const winPct = (s) => s.wins / (s.wins + s.losses);
-  const sharp = [...active].filter((s) => s.wins + s.losses >= 20).sort((a, b) => winPct(b) - winPct(a))[0];
+  const sharp = [...active].filter((s) => s.wins + s.losses >= Math.min(20, Math.max(3, counted.length / 5))).sort((a, b) => winPct(b) - winPct(a))[0];
   const streaker = [...active].sort((a, b) => b.streak - a.streak)[0];
   const veteran = [...active].sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))[0];
   const card = (label, value, note) => `<div class="stat"><div class="label">${label}</div><div class="value">${esc(value)}</div><div class="note">${esc(note)}</div></div>`;
@@ -183,7 +199,7 @@ function renderTable(table, prevRank) {
       <td class="c-form">${form || '–'}${streak}</td>
       <td class="c-last ${s.lastChange != null ? cls(s.lastChange) : ''}">${s.lastChange != null ? signed(s.lastChange, 1) : '–'}</td>
     </tr>`;
-  }).join('');
+  }).join('') || `<tr><td colspan="8" class="loading">${t('The table fills up with the first games of the season.')}</td></tr>`;
 
   // Count ratings up from what was on screen (season start on first load).
   for (const el of body.querySelectorAll('.rating')) {
@@ -320,12 +336,32 @@ function renderCrew(table) {
 // 'Season 1' from data/config.json -> 'Sezona 1'.
 const seasonName = (name) => String(name).replace(/^Season\b/, t('Season'));
 const longDate = (iso) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const seasonHref = (s) => `#${s.name.toLowerCase().replace(/\s+/g, '-')}`;   // "Season 1" -> #season-1
+const seasonFromHash = () => seasonsOf(cfg).find((s) => seasonHref(s) === location.hash && Date.parse(s.start) <= Date.now());
+// Menu with the seasons played so far, newest first; only once there is more than one.
+function seasonMenu() {
+  const list = seasonsOf(cfg).filter((s) => Date.parse(s.start) <= Date.now()).reverse();
+  if (list.length < 2) return '';
+  return `<select class="season-pick" aria-label="${t('Choose a season')}">${list.map((s) => `<option value="${esc(s.name)}"${s === season() ? ' selected' : ''}>${esc(seasonName(s.name))}${isPast(s) ? '' : ` · ${t('now')}`}</option>`).join('')}</select>`;
+}
+function pickSeason(name) {
+  const s = seasonsOf(cfg).find((x) => x.name === name);
+  viewed = s && isPast(s) ? s.name : null;
+  // On the ranking the season is in the address, so it can be shared; a profile keeps its own address.
+  if (!openProfile && !openGame) history.replaceState(null, '', viewed ? seasonHref(s) : location.pathname + location.search);
+  render();
+}
+document.addEventListener('change', (e) => { if (e.target.matches?.('.season-pick')) pickSeason(e.target.value); });
+const onlyGames = (idx, counted) => { const ids = new Set(counted.map((g) => String(g.id))); return { ...idx, games: Object.fromEntries(Object.entries(idx.games || {}).filter(([id]) => ids.has(id))) }; };
+
 function renderSeasonLine() {
-  const k = cfg.komunjara;
-  $('#season-title').textContent = seasonName(k.seasonName);
+  const k = season();
+  $('#season-title').textContent = seasonName(k.name);
+  $('#season-menu').innerHTML = seasonMenu();
   $('#season-line').textContent = t('{from} – {to} · everyone started at {r} · {players}', {
-    from: longDate(k.seasonStart), to: k.seasonEnd ? longDate(Date.parse(k.seasonEnd) - 1000) : t('ongoing'), r: k.startRating,
-    players: tn(players.length, '{n} players') });
+    from: longDate(k.start), to: k.end ? longDate(Date.parse(k.end) - 1000) : t('ongoing'), r: k.startRating,
+    players: tn(isPast(k) && home.table.length ? home.table.filter((s) => s.wins + s.losses > 0).length : players.length, '{n} players') });
+  $('#real-season').textContent = seasonName(seasonAt(cfg).name);
   $('#real-line').textContent = t('Used by the Team Splitter · every Balkan 4v4 since {date} · starts from the official 1v1 Elo', { date: longDate(cfg.ratingStart) });
 }
 
@@ -336,7 +372,7 @@ const realOf = (nick) => {
 
 // ---------- Komunjara Elo tab: the rating the Team Splitter uses ----------
 function renderReal(table, isActive) {
-  const komRating = new Map(home.table.map((s) => [s.nickname, s.rating]));
+  const komRating = new Map(current.table.map((s) => [s.nickname, s.rating]));
   const list = showInactive ? table : table.filter(isActive);
   $('#real-body').innerHTML = list.map((s, i) => {
     const n = s.wins + s.losses;
@@ -387,6 +423,7 @@ function showProfile(nick, scroll = true) {
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'profile'; });
   openGame = null;
   renderProfile($('#profile'), s, home.counted, H());
+  $('#profile .prof-title')?.insertAdjacentHTML('beforeend', `<div class="prof-season">${seasonMenu()}</div>`);
   const crna = crnaOf(nick);
   if (crna) $('#profile .prof-title .sub')?.insertAdjacentHTML('beforeend', ` · <a class="cl-badge" href="#crna" title="Deksterova crna lista: do oprosta ${crna.days} d">🏴 ${crna.nqq.toLocaleString('hr', { minimumFractionDigits: 1 })} nqq</a>`);
   loadReplayIndex().then((idx) => { if (openProfile === nick) fillReplayBox(nick, countedReplays(idx)); });
@@ -442,13 +479,19 @@ function showGame(id) {
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'game'; });
   setTitle(game.map || t('Game'));
   scrollToTop();
-  renderGame($('#game'), game, home.counted.find((g) => g.id === id) || lastCounted.find((g) => g.id === id), byProfileAll, H());
+  renderGame($('#game'), game, counts.get(id) || lastCounted.find((g) => g.id === id), byProfileAll, H());
   return true;
 }
 
 function route() {
   const gm = location.hash.match(/^#game=(\d+)$/);
   if (gm && showGame(Number(gm[1]))) return;
+  const sh = seasonFromHash();
+  if (sh && season() !== sh) { viewed = isPast(sh) ? sh.name : null; render(); if (!openProfile && !openGame) showTab('ranking'); scrollToTop(); }
+  else if (!location.hash && viewed) {
+    // "Back" from a profile or a game stays in the season it was opened from; otherwise the plain address is the current one.
+    if (openProfile || openGame) history.replaceState(null, '', seasonHref(season())); else { viewed = null; render(); }
+  }
   const p = location.hash.match(/^#player=(.+)$/);
   if (p && showProfile(decodeURIComponent(p[1]))) return;
   if (openProfile || openGame) {
@@ -491,7 +534,7 @@ function showTab(name) {
 for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {
     if (btn.dataset.tab === 'splitter' && !location.hash.startsWith('#split')) history.replaceState(null, '', '#split');
-    if (btn.dataset.tab === 'ranking') history.replaceState(null, '', location.pathname + location.search);
+    if (btn.dataset.tab === 'ranking') history.replaceState(null, '', viewed ? seasonHref(season()) : location.pathname + location.search);
     if (btn.dataset.tab === 'official') history.replaceState(null, '', '#official');
     if (btn.dataset.tab === 'crew') history.replaceState(null, '', '#crew');
     if (btn.dataset.tab === 'real') history.replaceState(null, '', '#real');
@@ -536,7 +579,7 @@ async function checkOngoing() {
   try { list = await fetchOngoing(cfg.lobbyMatch); } catch (e) { console.warn(e); return; }
   const byProfile = new Map();
   for (const p of players) for (const id of p.profileIds) byProfile.set(id, p.nickname);
-  const rating = new Map(home.table.map((s) => [s.nickname, s.rating]));
+  const rating = new Map(current.table.map((s) => [s.nickname, s.rating]));
   const kom = new Map(ladder.table.map((s) => [s.nickname, s.rating]));
   // Only games that will count: our players in it, and a 4v4 (cfg.teamSize).
   const size = cfg.teamSize ?? 4;
@@ -564,7 +607,7 @@ async function checkOngoing() {
     const side = (team, i) => `<div class="side live-side">
         <div class="result" title="${t('Team average, Komunjara Elo')}">${t('TEAM {n}', { n: i + 1 })}${two ? ` · ${r0(komAvg[i])}` : ''}</div>
         <ul>${team.map((p) => `<li class="${p.nick ? '' : 'guest'}"><span class="who">${civIcon(p.civKey, p.civ)}${esc(p.nick || p.name)} <span class="civ">${esc(p.civ || '')}</span></span><span title="Komunjara Elo">${p.kom != null ? r0(p.kom) : t('guest')}</span></li>`).join('')}</ul>
-        ${two ? `<div class="stake" title="${t('Rating points for this team, about the same for each player: Komunjara Elo and the Season 1 ranking each use their own ratings')}">${t('Komunjara: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - odds : odds))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - odds : odds)).toFixed(0)}</b>` })}<br>${t('Season: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b>` })}</div>` : ''}
+        ${two ? `<div class="stake" title="${t('Rating points for this team, about the same for each player: Komunjara Elo and the season ranking each use their own ratings')}">${t('Komunjara: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - odds : odds))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - odds : odds)).toFixed(0)}</b>` })}<br>${t('Season: win {w} · lose {l}', { w: `<b class="pos">+${(cfg.k * (1 - (i ? 1 - win : win))).toFixed(0)}</b>`, l: `<b class="neg">−${(cfg.k * (i ? 1 - win : win)).toFixed(0)}</b>` })}</div>` : ''}
       </div>`;
     return `<article class="ongoing-card">
       <header><span class="live-badge"><span class="dot"></span>${t('Battle in progress')}</span>
@@ -600,7 +643,18 @@ async function checkLobbies() {
 }
 
 // ---------- Start ----------
+// A season that has just ended: once the Discord bot has announced the winner, the page shows the podium too.
+async function checkWinner() {
+  const s = seasonsOf(cfg).find((x) => x.end && seasonPhase(Date.parse(x.end), Date.now()) === 'settling');
+  if (!s || !cfg.botUrl) return;
+  try {
+    const r = await fetch(`${cfg.botUrl}/season.json`, { cache: 'no-cache' });
+    if (r.ok && (await r.json()).announced.includes(s.name) && declareSeason(Date.parse(s.end))) render();
+  } catch (e) { console.warn(e); }
+}
+
 async function refresh() {
+  checkWinner();
   checkOngoing();
   checkLobbies();
   try {
@@ -613,6 +667,15 @@ async function refresh() {
   }
 }
 
+// On this computer only (localhost): ?season2=2026-12-26 or ?season2=in:20 (seconds) moves the start of the
+// newest season, to see the change of seasons before it happens.
+function tryOutSeason() {
+  const v = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('season2');
+  if (!v) return;
+  const list = seasonsOf(cfg), at = new Date(v.startsWith('in:') ? Date.now() + 1000 * v.slice(3) : v).toISOString();
+  list.at(-1).start = at; list.at(-2).end = at;
+}
+
 async function main() {
   embers();
   let pdata;
@@ -623,6 +686,8 @@ async function main() {
   for (const g of snap.games) games.set(g.id, g);
   avatarByNick = new Map(players.filter((p) => p.avatar).map((p) => [p.nickname, p.avatar]));
   for (const p of players) for (const id of p.profileIds) byProfileAll.set(id, p.nickname);
+  tryOutSeason();
+  if (seasonFromHash() && isPast(seasonFromHash())) viewed = seasonFromHash().name;
   renderSeasonLine();
   if (location.hash.startsWith('#split')) showTab('splitter');
   if (location.hash === '#official') showTab('official');

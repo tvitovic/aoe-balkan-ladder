@@ -3,6 +3,7 @@
   "ratingStart": "2026-01-01T00:00:00.000Z",
   "lobbyMatch": "balkan",
   "extraGames": [524703077],
+  "botUrl": "https://aoe-balkan-bot.uros-titovic-aa0.workers.dev",
   "crnaListaUrl": "https://aoe-balkan-bot.uros-titovic-aa0.workers.dev/crna-lista.json",
   "minListedShare": 0.75,
   "teamSize": 4,
@@ -18,12 +19,28 @@
   "inactiveDays": 30,
   "awardMinGames": 25,
   "komunjara": {
+    "_note": "Old format, only for the bot and pages from before the seasons list. Use seasons below.",
     "seasonName": "Season 1",
     "seasonStart": "2026-10-25T11:00:00.000Z",
     "seasonEnd": "2026-12-31T23:00:00.000Z",
     "startRating": 1000,
     "minGames": 10
   },
+  "seasons": [
+    {
+      "name": "Season 1",
+      "start": "2026-10-25T11:00:00.000Z",
+      "end": "2026-12-31T23:00:00.000Z",
+      "startRating": 1000,
+      "minGames": 10
+    },
+    {
+      "name": "Season 2",
+      "start": "2026-12-31T23:00:00.000Z",
+      "startRating": 1000,
+      "minGames": 10
+    }
+  ],
   "komunjaraElo": {
     "pullDistance": 150,
     "freeClimb": 150,

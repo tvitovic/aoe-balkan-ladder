@@ -1,4 +1,4 @@
-// End-of-match card (HTML) for one game, from the site data: teams with colour, civ, Season 1 change,
+// End-of-match card (HTML) for one game, from the site data: teams with colour, civ, season points,
 // age-up times, villagers, army, APM and main units; age timeline; army over time; match awards.
 // tools/match_cards.py turns it into data/cards/<id>.webp, which the Discord bot shows with the result.
 //   node tools/match_card.mjs <game id> <out.html>
@@ -6,7 +6,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { computeLadder } from '../js/ladder.js';
+import { computeLadder, seasonAt, seasonCfg, seasonsOf } from '../js/ladder.js';
 import { roast, RECENT_MAX } from '../discord-bot/src/roast.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -40,8 +40,8 @@ export function cardHtml(id) {
   const g = games.find((x) => x.id === id);
   if (!g) throw new Error(`game ${id} not in games.json`);
   const byProfile = new Map(players.flatMap((p) => p.profileIds.map((pid) => [pid, p.nickname])));
-  const komCfg = { ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating };
-  const det = computeLadder(players, games, komCfg).counted.find((x) => x.id === id);
+  const season = seasonAt(cfg, g.started);
+  const det = computeLadder(players, games, seasonCfg(cfg, season)).counted.find((x) => x.id === id);
   const change = new Map((det?.rows || []).filter((r) => r.nickname).map((r) => [r.nickname, r.change]));
   const gp = new Map(g.teams.flat().map((p) => [p.id, p]));
 
@@ -185,7 +185,7 @@ footer{margin-top:14px;display:flex;justify-content:space-between;color:#8C8474;
   <div class="map">${esc([...String(g.map || '?')][0])}<img src="${CDN}/maps/${mapSlug}.png" onerror="this.remove()"></div>
   <div><h1>${esc(cap(g.name || 'Balkan'))} <span>·</span> ${esc(String(g.map || '').replace(/\s*\(Custom\)$/i, ''))}</h1>
   <p><b>${teams.map((t) => t.length).join(' v ')}</b> · trajanje u igri <b>${mmss(L)}</b>${real ? ` · stvarno vrijeme <b>${Math.round(real / 60)} min</b>` : ''} · ${date}</p></div>
-  <div class="res">${winChange != null ? `<b>±${Math.abs(Math.round(winChange))} Elo</b><small>Season 1 · Komunjara</small>` : `<b>${known ? 'Kraj' : '?'}</b><small>ne broji se za Season 1</small>`}</div>
+  <div class="res">${winChange != null ? `<b>±${Math.abs(Math.round(winChange))} Elo</b><small>${esc(season.name)} · Komunjara</small>` : `<b>${known ? 'Kraj' : '?'}</b><small>ne broji se za ${esc(season.name)}</small>`}</div>
 </header>
 ${blame}
 ${table}
@@ -207,8 +207,7 @@ ${table}
 export function fillRoasts() {
   const cfg = J('data/config.json'), players = J('data/players.json').players, games = J('data/games.json').games;
   const byProfile = new Map(players.flatMap((p) => p.profileIds.map((pid) => [pid, p.nickname])));
-  const komCfg = { ...cfg, seasonStart: cfg.komunjara.seasonStart, flatStart: cfg.komunjara.startRating };
-  const counted = new Map(computeLadder(players, games, komCfg).counted.map((g) => [g.id, g]));
+  const counted = new Map(seasonsOf(cfg).flatMap((s) => computeLadder(players, games, seasonCfg(cfg, s)).counted.map((g) => [g.id, g])));
   let db = { recent: [], games: {} };
   try { db = JSON.parse(readFileSync(ROASTS, 'utf8')); } catch {}
   let tail = [...(db.recent || [])], made = 0;
