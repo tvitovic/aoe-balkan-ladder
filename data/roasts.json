@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lateCastle:2",
-   "k2": null,
-   "who": "Deskter"
-  },
-  {
    "k": "ecoNotArmy:5",
    "k2": "upset:5",
    "who": "Falcon"
@@ -199,6 +194,11 @@
    "k": "lateCastle:0",
    "k2": "flares:1",
    "who": "Acke"
+  },
+  {
+   "k": "earlyRush:0",
+   "k2": null,
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -3113,6 +3113,13 @@
    "k": "lateCastle:0",
    "k2": "flares:1",
    "who": "Acke"
+  },
+  "531486911": {
+   "text": "**Tomo** je napao već u 9:02. Drush koji je zaboravio da protivnici imaju Loom.",
+   "extra": null,
+   "k": "earlyRush:0",
+   "k2": null,
+   "who": "Tomo"
   }
  }
 }
