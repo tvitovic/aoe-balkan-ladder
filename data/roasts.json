@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "deadHeat:2",
-   "k2": null,
-   "who": "Pudjo"
-  },
-  {
    "k": "leftEarly:3",
    "k2": null,
    "who": "Flynorc"
@@ -199,6 +194,11 @@
    "k": "deadHeat:0",
    "k2": null,
    "who": "Pudjo"
+  },
+  {
+   "k": "ecoNotArmy:2",
+   "k2": "santaLost:0",
+   "who": "Deskter"
   }
  ],
  "games": {
@@ -3127,6 +3127,13 @@
    "k": "deadHeat:0",
    "k2": null,
    "who": "Pudjo"
+  },
+  "531502323": {
+   "text": "Poraženi su imali 755 villagera i 561 vojnika. **Deskter** je mislio da se pobjeđuje Wonderom.",
+   "extra": "**Pudjo** je slingovao 5.863 resursa saigračima. Djeda Mraz je došao, ali poklone niko nije znao iskoristiti.",
+   "k": "ecoNotArmy:2",
+   "k2": "santaLost:0",
+   "who": "Deskter"
   }
  }
 }
