@@ -1,0 +1,140 @@
+{
+ "look": 3,
+ "season": "Season 1",
+ "start": "2026-10-25T11:00:00.000Z",
+ "end": "2026-12-31T23:00:00.000Z",
+ "next": "Season 2",
+ "startRating": 1000,
+ "games": 262,
+ "players": 37,
+ "known": [
+  531256369,
+  531264327,
+  531466541,
+  531474525,
+  531486911,
+  531494472,
+  531502323
+ ],
+ "podium": [
+  {
+   "nick": "Zlatni židov",
+   "rating": 1226,
+   "wins": 65,
+   "losses": 41
+  },
+  {
+   "nick": "Ceepki",
+   "rating": 1205,
+   "wins": 58,
+   "losses": 48
+  },
+  {
+   "nick": "Jimmy",
+   "rating": 1124,
+   "wins": 97,
+   "losses": 81
+  }
+ ],
+ "feats": [
+  {
+   "icon": "🔥",
+   "title": "Longest Win Streak",
+   "who": [
+    "Hajduk"
+   ],
+   "raw": {
+    "n": 9
+   }
+  },
+  {
+   "icon": "🛡️",
+   "title": "Iron Man",
+   "who": [
+    "Jimmy"
+   ],
+   "raw": {
+    "w": 178,
+    "n": 262
+   }
+  },
+  {
+   "icon": "🧗",
+   "title": "Greatest Comeback",
+   "who": [
+    "Pudjo"
+   ],
+   "raw": {
+    "a": 939,
+    "b": 1262
+   }
+  },
+  {
+   "icon": "🤝",
+   "title": "Unbeatable Duo",
+   "who": [
+    "Sinatra",
+    "Zlatni židov"
+   ],
+   "raw": {
+    "w": 10,
+    "n": 13
+   }
+  },
+  {
+   "icon": "👻",
+   "title": "Worst Nightmare",
+   "who": [
+    "eXvision"
+   ],
+   "raw": {
+    "w": 14,
+    "n": 18
+   }
+  },
+  {
+   "icon": "🌲",
+   "title": "King of Rage Forest",
+   "who": [
+    "Zlatni židov"
+   ],
+   "raw": {
+    "w": 23,
+    "n": 33
+   }
+  },
+  {
+   "icon": "🦁",
+   "title": "King of African Clearing",
+   "who": [
+    "Jimmy"
+   ],
+   "raw": {
+    "w": 30,
+    "n": 49
+   }
+  },
+  {
+   "icon": "⛺",
+   "title": "King of Land Nomad",
+   "who": [
+    "Zupa"
+   ],
+   "raw": {
+    "w": 12,
+    "n": 16
+   }
+  },
+  {
+   "icon": "🗡️",
+   "title": "Giant Slayer",
+   "who": [
+    "Zlatni židov"
+   ],
+   "raw": {
+    "w": 20,
+    "n": 28
+   }
+  }
+ ]
+}
