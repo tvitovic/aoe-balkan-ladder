@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "ecoNotArmy:3",
-   "k2": null,
-   "who": "Pudjo"
-  },
-  {
    "k": "lateCastle:1",
    "k2": "wololo:0",
    "who": "Stojko"
@@ -199,6 +194,11 @@
    "k": "noImp:2",
    "k2": null,
    "who": "Tomo"
+  },
+  {
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Jasar"
   }
  ],
  "games": {
@@ -3141,6 +3141,13 @@
    "k": "noImp:2",
    "k2": null,
    "who": "Tomo"
+  },
+  "531938576": {
+   "text": "**Jasar**: 272 napada. Taunt 31 (\"Attack an enemy now\") je shvatio kao životni moto.",
+   "extra": null,
+   "k": "tooAggressive:1",
+   "k2": null,
+   "who": "Jasar"
   }
  }
 }
