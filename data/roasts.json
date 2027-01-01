@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lateCastle:1",
-   "k2": "wololo:0",
-   "who": "Stojko"
-  },
-  {
    "k": "noEco:0",
    "k2": null,
    "who": "Ceepki"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Jasar"
+  },
+  {
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "eXvision"
   }
  ],
  "games": {
@@ -3148,6 +3148,13 @@
    "k": "tooAggressive:1",
    "k2": null,
    "who": "Jasar"
+  },
+  "531946759": {
+   "text": "**eXvision** je 417 puta poslao vojsku u bazu protivnika. Negdje oko 80. napada protivnici su prestali i da flareuju.",
+   "extra": null,
+   "k": "tooAggressive:2",
+   "k2": null,
+   "who": "eXvision"
   }
  }
 }
