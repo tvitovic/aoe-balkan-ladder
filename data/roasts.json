@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "leftEarly:3",
-   "k2": null,
-   "who": "Flynorc"
-  },
-  {
    "k": "ecoNotArmy:3",
    "k2": null,
    "who": "Pudjo"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:2",
    "k2": "santaLost:0",
    "who": "Deskter"
+  },
+  {
+   "k": "noImp:2",
+   "k2": null,
+   "who": "Tomo"
   }
  ],
  "games": {
@@ -3134,6 +3134,13 @@
    "k": "ecoNotArmy:2",
    "k2": "santaLost:0",
    "who": "Deskter"
+  },
+  "531923263": {
+   "text": "53 minute igre, a **Tomo** i dalje u Castle Ageu. Ni vojske ni Impa, samo nada.",
+   "extra": null,
+   "k": "noImp:2",
+   "k2": null,
+   "who": "Tomo"
   }
  }
 }
