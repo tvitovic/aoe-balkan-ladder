@@ -3155,6 +3155,13 @@
    "k": "tooAggressive:2",
    "k2": null,
    "who": "eXvision"
+  },
+  "531963691": {
+   "text": "Pobjednici su napravili 7.284 vojnika, poraženi 7.896. **Jasar** je dao najmanji doprinos (1722).",
+   "extra": "**Brinouc** je prvog vojnika napravio u 29:51. Protivnici su imali 30 minuta da ga raziđu i nisu poslali ni Scouta.",
+   "k": "fallback:0",
+   "k2": "pacifist:3",
+   "who": "Jasar"
   }
  }
 }
