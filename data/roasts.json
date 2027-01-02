@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "lowApm:2",
-   "k2": "deletes:1",
-   "who": "Valanar"
-  },
-  {
    "k": "fallback:2",
    "k2": null,
    "who": "Zlatni židov"
@@ -199,6 +194,11 @@
    "k": "noEco:0",
    "k2": null,
    "who": "Jasar"
+  },
+  {
+   "k": "noImp:3",
+   "k2": "santaLost:1",
+   "who": "Brinouc"
   }
  ],
  "games": {
@@ -3176,6 +3176,13 @@
    "k": "noEco:0",
    "k2": null,
    "who": "Jasar"
+  },
+  "532212087": {
+   "text": "**Brinouc** je Imperial čekao kao papire na šalteru: \"dođite sutra\". Protivnici su ušli danas.",
+   "extra": "**Pudjo** je slingovao 7.357 resursa. Investicija bez povrata, kao Spies tech u 4v4.",
+   "k": "noImp:3",
+   "k2": "santaLost:1",
+   "who": "Brinouc"
   }
  }
 }
