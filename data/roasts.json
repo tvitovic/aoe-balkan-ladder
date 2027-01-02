@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "noEco:0",
-   "k2": null,
-   "who": "Ceepki"
-  },
-  {
    "k": "bigArmyLost:3",
    "k2": "pacifist:0",
    "who": "Ceki"
@@ -199,6 +194,11 @@
    "k": "tooAggressive:2",
    "k2": null,
    "who": "eXvision"
+  },
+  {
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Sinatra"
   }
  ],
  "games": {
@@ -3162,6 +3162,13 @@
    "k": "fallback:0",
    "k2": "pacifist:3",
    "who": "Jasar"
+  },
+  "531982826": {
+   "text": "**Sinatra** je igrao boom kao da je Treaty 60. Nije bio.",
+   "extra": null,
+   "k": "ecoNotArmy:3",
+   "k2": null,
+   "who": "Sinatra"
   }
  }
 }
