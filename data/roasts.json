@@ -1,11 +1,6 @@
 {
  "recent": [
   {
-   "k": "bigArmyLost:3",
-   "k2": "pacifist:0",
-   "who": "Ceki"
-  },
-  {
    "k": "lowApm:2",
    "k2": "deletes:1",
    "who": "Valanar"
@@ -199,6 +194,11 @@
    "k": "ecoNotArmy:3",
    "k2": null,
    "who": "Sinatra"
+  },
+  {
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Jasar"
   }
  ],
  "games": {
@@ -3169,6 +3169,13 @@
    "k": "ecoNotArmy:3",
    "k2": null,
    "who": "Sinatra"
+  },
+  "532198956": {
+   "text": "**Jasar** ni za 42 minute nije istražio Wheelbarrow. Villageri su drvo nosili u rukama, po starinski.",
+   "extra": null,
+   "k": "noEco:0",
+   "k2": null,
+   "who": "Jasar"
   }
  }
 }
